@@ -1,12 +1,10 @@
 package com.vke.core.rendering.rp2.queue;
 
-import com.carrotsearch.hppc.IntArrayList;
 import com.carrotsearch.hppc.ObjectIntHashMap;
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.schema.ConfigSchema;
-import com.vke.api.parsing.config.schema.SchemaMismatchException;
+import com.vke.api.parsing.xml.ConfigDocument;
+import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
@@ -15,17 +13,13 @@ import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
 import com.vke.core.assets.handles.LazyAssetHandle;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
-import com.vke.core.rendering.rp.MeshInstance;
-import com.vke.core.rendering.rp.RenderKeyable;
 import com.vke.core.services2.Services;
 import com.vke.utils.exception.Unreachable;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.function.Supplier;
 
 public class RenderQueueCollector {
 

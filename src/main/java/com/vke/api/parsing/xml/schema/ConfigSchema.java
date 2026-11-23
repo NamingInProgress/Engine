@@ -1,8 +1,6 @@
-package com.vke.api.parsing.config.schema;
+package com.vke.api.parsing.xml.schema;
 
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.ConfigParser;
-import com.vke.api.parsing.config.node.ConfigNode;
+import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.FileIdentifier;
 import com.vke.core.parsing.config.schema.VkeSchema;
 

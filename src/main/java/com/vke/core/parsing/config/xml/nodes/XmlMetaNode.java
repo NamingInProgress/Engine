@@ -1,7 +1,5 @@
 package com.vke.core.parsing.config.xml.nodes;
 
-import com.vke.api.parsing.config.node.NamedConfigNode;
-
 import java.util.HashMap;
 import java.util.Map;
 

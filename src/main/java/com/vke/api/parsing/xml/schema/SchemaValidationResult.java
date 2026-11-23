@@ -1,10 +1,6 @@
-package com.vke.api.parsing.config.schema;
+package com.vke.api.parsing.xml.schema;
 
-import com.vke.api.parsing.config.node.ConfigNode;
-
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class SchemaValidationResult {

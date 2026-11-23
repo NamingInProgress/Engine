@@ -2,7 +2,6 @@ package com.vke.core.assets.pipeline.converters.audio.preload;
 
 import com.vke.api.assets.Protocols;
 import com.vke.api.assets.anot.Converter;
-import com.vke.api.parsing.config.node.ConfigArrayNode;
 import com.vke.core.Context;
 import com.vke.core.assets.AssetException;
 import com.vke.core.assets.pipeline.StageElement;

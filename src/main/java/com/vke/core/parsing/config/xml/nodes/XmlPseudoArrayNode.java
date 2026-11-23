@@ -1,6 +1,6 @@
 package com.vke.core.parsing.config.xml.nodes;
 
-import com.vke.api.parsing.config.node.*;
+import com.vke.api.parsing.xml.node.*;
 
 import java.util.ArrayList;
 import java.util.List;

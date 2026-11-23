@@ -1,7 +1,6 @@
 package com.vke.core.assets.pipeline;
 
 import com.vke.api.assets.Protocols;
-import com.vke.api.parsing.config.node.ConfigNode;
 import com.vke.core.parsing.config.utils.EmptyConfigArray;
 import com.vke.core.assets.AssetException;
 import com.vke.core.assets.meta.AssetMetaAttributes;

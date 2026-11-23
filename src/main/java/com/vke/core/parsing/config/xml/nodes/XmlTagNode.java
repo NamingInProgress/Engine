@@ -1,10 +1,8 @@
 package com.vke.core.parsing.config.xml.nodes;
 
-import com.vke.api.parsing.config.node.*;
-
 import java.util.*;
 
-public class XmlTagNode implements NamedConfigObjectNode, ConfigArrayNode, WriteAttribNode, ConfigValueNode, ConfigNumberNode, ConfigBooleanNode {
+public class XmlTagNode implements ConfigArrayNode, WriteAttribNode, ConfigValueNode, ConfigNumberNode, ConfigBooleanNode, ConfigObjectNode, NamedConfigNode {
     private final String name;
     private final HashMap<String, String> attributes;
     private final HashMap<String, XmlPseudoArrayNode> children;

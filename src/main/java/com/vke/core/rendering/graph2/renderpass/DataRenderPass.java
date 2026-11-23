@@ -1,6 +1,5 @@
 package com.vke.core.rendering.graph2.renderpass;
 
-import com.vke.api.parsing.config.node.ConfigArrayNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.core.rendering.graph2.RenderGraph;
 

@@ -1,12 +1,8 @@
 package com.vke.core.assets.meta;
 
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.node.ConfigArrayNode;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.node.ConfigObjectNode;
-import com.vke.api.parsing.config.node.ConfigValueNode;
-import com.vke.api.parsing.config.schema.ConfigSchema;
+import com.vke.api.parsing.xml.ConfigDocument;
+import com.vke.api.parsing.xml.schema.ConfigSchema;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;

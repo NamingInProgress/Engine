@@ -128,8 +128,8 @@ public class DemoScene extends Scene {
 
             bear2.getTransform().addChild(sphere);
 
-            PlayingAudio audio = GameAudio.playAudio(bear2, "preloaded.wav");
-            audio.setLooping(true);
+            //PlayingAudio audio = GameAudio.playAudio(bear2, "preloaded.wav");
+            //audio.setLooping(true);
 
             cube = GameObjects.staticMesh(context);
             cube.getTransform().setXYZ(-30, 0, 0);

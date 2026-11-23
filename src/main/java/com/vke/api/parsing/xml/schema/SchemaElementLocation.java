@@ -1,4 +1,4 @@
-package com.vke.api.parsing.config.schema;
+package com.vke.api.parsing.xml.schema;
 
 import java.util.ArrayDeque;
 

@@ -1,14 +1,10 @@
 package com.vke.core.parsing.config.schema;
 
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.ConfigParser;
-import com.vke.api.parsing.config.Configs;
-import com.vke.api.parsing.config.node.ConfigArrayNode;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.schema.ConfigSchema;
-import com.vke.api.parsing.config.schema.SchemaElementLocation;
-import com.vke.api.parsing.config.schema.SchemaMismatchException;
-import com.vke.api.parsing.config.schema.SchemaValidationResult;
+import com.vke.api.parsing.xml.ConfigDocument;
+import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.SchemaElementLocation;
+import com.vke.api.parsing.xml.schema.SchemaMismatchException;
+import com.vke.api.parsing.xml.schema.SchemaValidationResult;
 import com.vke.core.FileIdentifier;
 import com.vke.core.parsing.config.json.JsonParser;
 import com.vke.core.parsing.config.schema.elements.SchemaHeader;

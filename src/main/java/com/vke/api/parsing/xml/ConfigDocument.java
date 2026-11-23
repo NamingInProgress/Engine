@@ -1,13 +1,9 @@
-package com.vke.api.parsing.config;
+package com.vke.api.parsing.xml;
 
-import com.vke.api.parsing.config.node.ConfigArrayNode;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.node.ConfigObjectNode;
-import com.vke.api.parsing.config.schema.ConfigSchema;
-import com.vke.api.parsing.config.schema.SchemaMismatchException;
-import com.vke.api.parsing.config.schema.SchemaValidationResult;
+import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.SchemaMismatchException;
+import com.vke.api.parsing.xml.schema.SchemaValidationResult;
 import com.vke.core.FileIdentifier;
-import com.vke.core.Identifier;
 import com.vke.utils.Utils;
 
 import java.io.IOException;

@@ -1,6 +1,6 @@
 package com.vke.core.assets.pipeline.apis;
 
-import com.vke.api.parsing.config.ConfigDocument;
+import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.vkz.VkzArchive;
 import com.vke.core.FileIdentifier;

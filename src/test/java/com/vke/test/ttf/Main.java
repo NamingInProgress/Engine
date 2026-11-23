@@ -1,7 +1,6 @@
 package com.vke.test.ttf;
 
-import com.vke.api.parsing.config.ConfigParser;
-import com.vke.api.parsing.config.schema.SchemaMismatchException;
+import com.vke.api.parsing.xml.schema.SchemaMismatchException;
 import com.vke.api.vkz.VkzArchive;
 import com.vke.api.vkz.VkzEditor;
 import com.vke.api.window.WindowCreateInfo;
@@ -11,10 +10,8 @@ import com.vke.core.VKEngine;
 import com.vke.core.scene.SceneApp;
 import com.vke.core.services2.Services;
 import com.vke.core.vkz.service.Vkz;
-import com.vke.utils.Utils;
 
 import java.io.*;
-import java.nio.file.Path;
 
 public class Main {
 

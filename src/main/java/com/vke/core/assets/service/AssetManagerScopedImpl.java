@@ -1,10 +1,7 @@
 package com.vke.core.assets.service;
 
 import com.vke.api.assets.*;
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.ConfigParser;
-import com.vke.api.parsing.config.node.ConfigArrayNode;
-import com.vke.api.parsing.config.node.ConfigNode;
+import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
@@ -13,12 +10,9 @@ import com.vke.core.assets.pipeline.AssetPipeline;
 import com.vke.core.assets.pipeline.AssetPipelinePhase;
 import com.vke.core.assets.AssetException;
 import com.vke.core.assets.pipeline.PipelineContext;
-import com.vke.core.parsing.config.xml.XmlParser;
 import com.vke.core.services2.Services;
-import com.vke.utils.Utils;
 import com.vke.utils.iter.Iter;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 

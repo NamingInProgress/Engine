@@ -2,10 +2,7 @@ package com.vke.core.assets.pipeline.protocols;
 
 import com.vke.api.assets.Protocols;
 import com.vke.api.assets.anot.Protocol;
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.node.ConfigArrayNode;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.node.ConfigObjectNode;
+import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.assets.AssetException;

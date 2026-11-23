@@ -1,15 +1,11 @@
 package com.vke.core.assets.pipeline.stages;
 
 import com.vke.api.logger.LogLevel;
-import com.vke.api.parsing.config.node.ConfigValueNode;
 import com.vke.core.assets.AssetException;
 import com.vke.core.assets.pipeline.PipelineContext;
 import com.vke.core.assets.pipeline.StageElement;
-import com.vke.api.parsing.config.node.ConfigArrayNode;
-import com.vke.api.parsing.config.node.ConfigNode;
 import com.vke.core.assets.pipeline.apis.AssetProtocol;
 import com.vke.core.assets.pipeline.apis.AssetUri;
-import com.vke.core.logger.LoggerFactory;
 
 import java.net.URI;
 import java.util.ArrayList;

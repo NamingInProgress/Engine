@@ -1,6 +1,5 @@
 package com.vke.core.parsing.config.schema.vks.parser.type;
 
-import com.vke.api.parsing.config.node.ConfigNode;
 import com.vke.core.parsing.config.utils.StringConfigValue;
 
 import java.util.Map;

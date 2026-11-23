@@ -1,4 +1,4 @@
-package com.vke.api.parsing.config.schema;
+package com.vke.api.parsing.xml.schema;
 
 public class SchemaMismatchException extends Exception {
     public SchemaMismatchException(String message) {

@@ -1,6 +1,5 @@
 package com.vke.core.rendering.graph2;
 
-import com.vke.api.parsing.config.node.ConfigArrayNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
@@ -11,13 +10,11 @@ import com.vke.core.Identifier;
 import com.vke.core.rendering.graph2.parse.RenderPassReconstructor;
 import com.vke.core.rendering.graph2.renderpass.DataRenderPass;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
-import com.vke.core.scene.loading.RectLoadingScene;
 import com.vke.utils.io.SegmentedPath;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 
 public class RenderGraph {

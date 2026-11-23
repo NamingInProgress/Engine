@@ -1,11 +1,8 @@
 package com.vke.core.parsing.config.schema.elements.types;
 
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.schema.SchemaElementLocation;
-import com.vke.api.parsing.config.schema.SchemaValidationResult;
+import com.vke.api.parsing.xml.schema.SchemaElementLocation;
+import com.vke.api.parsing.xml.schema.SchemaValidationResult;
 import com.vke.core.parsing.config.schema.elements.SchemaHeader;
-
-import java.util.ArrayDeque;
 
 public class SchemaMetaType extends SchemaType {
     public SchemaMetaType(ConfigNode node, SchemaHeader ctx) {

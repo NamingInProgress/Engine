@@ -1,7 +1,5 @@
 package com.vke.core.parsing.config.schema.elements;
 
-import com.vke.api.parsing.config.Configs;
-import com.vke.api.parsing.config.node.ConfigNode;
 import com.vke.core.parsing.config.schema.elements.types.SchemaType;
 
 public class SchemaTypedef {

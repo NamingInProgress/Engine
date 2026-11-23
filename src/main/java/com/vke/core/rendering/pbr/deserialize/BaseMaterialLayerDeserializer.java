@@ -1,7 +1,6 @@
 package com.vke.core.rendering.pbr.deserialize;
 
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.config.node.ConfigNode;
 import com.vke.api.rendering.pbr.BaseLayer;
 import com.vke.core.Context;
 import com.vke.core.color.Color;

@@ -1,6 +1,5 @@
 package com.vke.api.scene;
 
-import com.vke.api.parsing.config.node.ConfigNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.core.Context;

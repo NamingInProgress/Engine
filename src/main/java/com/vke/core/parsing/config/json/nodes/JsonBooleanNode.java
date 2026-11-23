@@ -1,7 +1,5 @@
 package com.vke.core.parsing.config.json.nodes;
 
-import com.vke.api.parsing.config.node.ConfigBooleanNode;
-
 public class JsonBooleanNode implements ConfigBooleanNode {
     private final boolean value;
 

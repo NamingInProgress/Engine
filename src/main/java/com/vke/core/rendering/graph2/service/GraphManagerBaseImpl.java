@@ -2,14 +2,12 @@ package com.vke.core.rendering.graph2.service;
 
 import com.vke.api.event.EventListener;
 import com.vke.api.event.SubscribeEvent;
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.schema.SchemaMismatchException;
+import com.vke.api.parsing.xml.ConfigDocument;
+import com.vke.api.parsing.xml.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.services2.ScopedServiceImpl;
 import com.vke.api.window.Window;
-import com.vke.api.window.WindowResizeEvent;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;

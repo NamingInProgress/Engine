@@ -10,7 +10,6 @@ import com.vke.core.assets.meta.FullAssetMeta;
 import com.vke.core.assets.pipeline.apis.AssetProtocol;
 import com.vke.core.assets.pipeline.protocols.loader.PipelinedLoader;
 import com.vke.core.assets.pipeline.stages.CompoundPipelineStage;
-import com.vke.api.parsing.config.node.ConfigArrayNode;
 
 public class AssetPipelinePhase extends CompoundPipelineStage {
     private final String name;

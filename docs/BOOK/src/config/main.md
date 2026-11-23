@@ -126,7 +126,7 @@ The `validate()` function is highly detailed. If we modify the JSON to introduce
 Calling `doc.validate(schema, "person.json")` will fail and throw a highly descriptive exception showing you exactly what went wrong and where:
 
 ```text
-Exception in thread "main" com.vke.api.parsing.config.schema.SchemaMismatchException: There were validation errors when validating input with schema:
+Exception in thread "main" com.vke.api.parsing.xml.schema.SchemaMismatchException: There were validation errors when validating input with schema:
 Illegal field found "Name"!
     at: 
     at: person.json

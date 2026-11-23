@@ -1,13 +1,13 @@
 package com.vke.api.assets.r;
 
 import com.vke.api.font.FontFace;
-import com.vke.api.parsing.config.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.ConfigSchema;
 import com.vke.api.rendering.abstraction.renderer.pipeline.ComputePipeline;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.core.audio.source.AudioClip;
 import com.vke.core.image.Bitmap;
 import com.vke.core.mesh.MeshPrefab;
-import com.vke.api.parsing.config.ConfigDocument;
+import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.rendering.abstraction.renderer.shader.Shader;

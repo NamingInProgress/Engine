@@ -1,6 +1,6 @@
 package com.vke.core.parsing.config.utils.stringify;
 
-import com.vke.api.parsing.config.node.*;
+import com.vke.api.parsing.xml.node.*;
 
 import java.util.Map;
 

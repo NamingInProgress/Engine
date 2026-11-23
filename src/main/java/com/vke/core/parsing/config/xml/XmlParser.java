@@ -1,8 +1,6 @@
 package com.vke.core.parsing.config.xml;
 
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.ConfigParser;
-import com.vke.api.parsing.config.node.ConfigNode;
+import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.FileIdentifier;
 import com.vke.core.file.deflate.decompress.BitUtils;
 import com.vke.core.parsing.ParseUtils;

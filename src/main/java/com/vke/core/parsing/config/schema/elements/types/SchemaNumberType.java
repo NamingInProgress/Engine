@@ -1,11 +1,7 @@
 package com.vke.core.parsing.config.schema.elements.types;
 
-import com.vke.api.parsing.config.Configs;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.node.ConfigNumberNode;
-import com.vke.api.parsing.config.node.ConfigObjectNode;
-import com.vke.api.parsing.config.schema.SchemaElementLocation;
-import com.vke.api.parsing.config.schema.SchemaValidationResult;
+import com.vke.api.parsing.xml.schema.SchemaElementLocation;
+import com.vke.api.parsing.xml.schema.SchemaValidationResult;
 import com.vke.core.parsing.config.schema.JsonMarker;
 import com.vke.core.parsing.config.schema.elements.SchemaHeader;
 

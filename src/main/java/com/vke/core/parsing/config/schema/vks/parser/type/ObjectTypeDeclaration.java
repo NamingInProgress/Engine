@@ -1,8 +1,5 @@
 package com.vke.core.parsing.config.schema.vks.parser.type;
 
-import com.vke.api.parsing.config.node.ConfigArrayNode;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.node.ConfigObjectNode;
 import com.vke.core.parsing.config.schema.vks.parser.VksPullParser;
 import com.vke.core.parsing.config.schema.vks.parser.tkn.VksTT;
 import com.vke.core.parsing.config.utils.BooleanConfigValue;

@@ -1,7 +1,5 @@
 package com.vke.core.parsing.config.json.nodes;
 
-import com.vke.api.parsing.config.node.ConfigNumberNode;
-
 public class JsonNumberNode implements ConfigNumberNode {
     private float value;
 

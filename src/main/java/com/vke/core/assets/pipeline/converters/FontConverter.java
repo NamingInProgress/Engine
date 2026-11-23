@@ -5,7 +5,6 @@ import com.vke.api.assets.Protocols;
 import com.vke.api.assets.anot.Converter;
 import com.vke.api.font.Font;
 import com.vke.api.font.FontFaceImpl;
-import com.vke.api.parsing.config.node.ConfigArrayNode;
 import com.vke.api.vkz.VkzArchive;
 import com.vke.api.vkz.VkzFileHandle;
 import com.vke.core.Context;

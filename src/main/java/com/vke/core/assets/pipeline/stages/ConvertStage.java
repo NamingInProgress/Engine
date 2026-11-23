@@ -1,7 +1,6 @@
 package com.vke.core.assets.pipeline.stages;
 
 import com.vke.core.assets.pipeline.PipelineContext;
-import com.vke.api.parsing.config.node.ConfigNode;
 import com.vke.core.assets.AssetException;
 import com.vke.core.assets.pipeline.StageElement;
 import com.vke.core.assets.pipeline.apis.AssetData;

@@ -1,9 +1,6 @@
 package com.vke.core.language;
 
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.node.ConfigObjectNode;
-import com.vke.api.parsing.config.node.ConfigValueNode;
+import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.utils.io.SegmentedPath;
 
 import java.util.Locale;
