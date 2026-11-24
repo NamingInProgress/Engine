@@ -1,10 +1,9 @@
 package com.vke.core.parsing.config.json;
 
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.FileIdentifier;
 import com.vke.core.file.deflate.decompress.BitUtils;
 import com.vke.core.parsing.ParseUtils;
-import com.vke.core.parsing.SourceCursor;
+import com.vke.api.parsing.SourceCursor;
 import com.vke.core.parsing.config.json.nodes.*;
 import com.vke.core.parsing.config.json.tokens.JsonToken;
 import com.vke.core.parsing.config.json.tokens.JsonTokenizer;

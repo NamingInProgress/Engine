@@ -1,6 +1,5 @@
 package com.vke.core.parsing.config.schema.vks.doc;
 
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.FileIdentifier;
 import com.vke.utils.Utils;
 

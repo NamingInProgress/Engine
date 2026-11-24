@@ -1,6 +1,6 @@
 package com.vke.core.parsing.config.schema.vks.parser.tkn;
 
-import com.vke.core.parsing.SourceCursor;
+import com.vke.api.parsing.SourceCursor;
 import com.vke.core.parsing.config.schema.vks.parser.VksTokenizer;
 import org.jetbrains.annotations.Nullable;
 

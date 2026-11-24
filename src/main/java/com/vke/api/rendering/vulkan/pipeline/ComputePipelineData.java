@@ -1,7 +1,6 @@
 package com.vke.api.rendering.vulkan.pipeline;
 
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.api.rendering.abstraction.renderer.shader.ShaderProgram;
 import com.vke.api.rendering.vulkan.descriptors.info.DescriptorsInfo;
 import com.vke.core.Identifier;

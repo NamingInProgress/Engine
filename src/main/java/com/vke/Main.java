@@ -16,7 +16,7 @@ public class Main {
 
     public static final CoreLogger LOG = LoggerFactory.get("VkEngine");
 
-    public static void main(String[] args) throws InterruptedException, ConfigParser.ConfigParseException, IOException, SchemaMismatchException {
+    public static void main(String[] args) throws InterruptedException, IOException, SchemaMismatchException {
         EngineCreateInfo createInfo = new EngineCreateInfo("CUBE", "vke");
 //        createInfo.releaseMode = false;
         createInfo.windowCreateInfo = new WindowCreateInfo("BEAR test!");

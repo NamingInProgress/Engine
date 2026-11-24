@@ -2,7 +2,6 @@ package com.vke.core.assets.pipeline.protocols.pipeline;
 
 import com.vke.api.assets.Protocols;
 import com.vke.api.assets.anot.Protocol;
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.api.rendering.abstraction.renderer.RenderDevice;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.pipeline.ComputePipeline;

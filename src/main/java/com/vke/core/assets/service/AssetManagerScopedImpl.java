@@ -1,7 +1,6 @@
 package com.vke.core.assets.service;
 
 import com.vke.api.assets.*;
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;

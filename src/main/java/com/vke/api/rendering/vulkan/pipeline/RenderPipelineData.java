@@ -8,8 +8,6 @@ import com.vke.api.rendering.vulkan.descriptors.info.DescriptorsInfo;
 import com.vke.api.rendering.abstraction.renderer.enums.CompareOp;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
 import com.vke.api.assets.AssetHandle;
-import com.vke.api.parsing.xml.ConfigDocument;
-import com.vke.api.parsing.xml.node.*;
 import com.vke.core.Identifier;
 import com.vke.core.rendering.vulkan.shader.VKShaderProgram;
 import com.vke.utils.iter.Iter;

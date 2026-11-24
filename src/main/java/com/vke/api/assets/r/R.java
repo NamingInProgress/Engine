@@ -1,13 +1,12 @@
 package com.vke.api.assets.r;
 
 import com.vke.api.font.FontFace;
-import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.XmlSchema;
 import com.vke.api.rendering.abstraction.renderer.pipeline.ComputePipeline;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.core.audio.source.AudioClip;
 import com.vke.core.image.Bitmap;
 import com.vke.core.mesh.MeshPrefab;
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.rendering.abstraction.renderer.shader.Shader;
@@ -26,7 +25,7 @@ public class R {
     public static Category<Shader> shaders = new Category<>();
     public static Category<MeshPrefab> meshprefabs = new Category<>();
     public static Category<AudioClip> audios = new Category<>();
-    public static Category<ConfigSchema> schemas = new Category<>();
+    public static Category<XmlSchema> schemas = new Category<>();
     public static Category<Material> materials = new Category<>();
     public static Category<FontFace> fonts = new Category<>();
 }

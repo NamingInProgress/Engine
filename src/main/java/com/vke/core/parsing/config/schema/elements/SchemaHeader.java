@@ -1,6 +1,5 @@
 package com.vke.core.parsing.config.schema.elements;
 
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.FileIdentifier;
 import com.vke.core.parsing.config.schema.VkeSchemaLib;
 import com.vke.core.parsing.config.schema.elements.types.SchemaType;

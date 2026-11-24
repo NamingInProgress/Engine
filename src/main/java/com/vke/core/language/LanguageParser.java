@@ -1,6 +1,5 @@
 package com.vke.core.language;
 
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.utils.io.SegmentedPath;
 
 import java.util.Locale;

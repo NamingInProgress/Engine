@@ -1,6 +1,6 @@
 package com.vke.test.parsing;
 
-import com.vke.core.parsing.SourceCursor;
+import com.vke.api.parsing.SourceCursor;
 
 import java.io.IOException;
 
@@ -15,7 +15,7 @@ public class SourceCursorTest {
         next(cursor);
         next(cursor);
         next(cursor);
-        cursor.error_Unexpected(';', '+', '-');
+        cursor.error_UnexpectedChar(';', '+', '-');
     }
 
     private static void next(SourceCursor cursor) throws IOException {

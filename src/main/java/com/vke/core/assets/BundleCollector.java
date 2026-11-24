@@ -14,8 +14,6 @@ import com.vke.core.assets.pipeline.PipelineContext;
 import com.vke.core.assets.pipeline.StageElement;
 import com.vke.core.assets.pipeline.apis.AssetData;
 import com.vke.core.assets.pipeline.stages.PipelineStage;
-import com.vke.api.parsing.xml.ConfigDocument;
-import com.vke.api.parsing.xml.node.*;
 import com.vke.core.color.Color;
 import com.vke.utils.io.FileUtils;
 import com.vke.utils.iter.helpers.Option;

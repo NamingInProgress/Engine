@@ -2,7 +2,6 @@ package com.vke.core.rendering.graph2.service;
 
 import com.vke.api.event.EventListener;
 import com.vke.api.event.SubscribeEvent;
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.api.parsing.xml.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;

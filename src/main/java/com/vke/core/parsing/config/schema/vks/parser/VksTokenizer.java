@@ -1,7 +1,7 @@
 package com.vke.core.parsing.config.schema.vks.parser;
 
 import com.vke.core.parsing.ParseUtils;
-import com.vke.core.parsing.SourceCursor;
+import com.vke.api.parsing.SourceCursor;
 import com.vke.core.parsing.config.schema.vks.parser.tkn.VksT;
 import com.vke.core.parsing.config.schema.vks.parser.tkn.VksTT;
 
@@ -32,7 +32,7 @@ public class VksTokenizer {
             case '.' -> {
                 char dot = source.nextChar();
                 if (dot != '.') {
-                    source.error_Unexpected('.');
+                    source.error_UnexpectedChar('.');
                 }
                 yield new VksT(VksTT.DotDot);
             }
@@ -50,7 +50,7 @@ public class VksTokenizer {
 
             default -> {
                 if (!isStrOrNumPart(next)) {
-                    source.error_Unexpected("A valid number or string");
+                    source.error_UnexpectedChar("A valid number or string");
                 }
 
                 boolean isNumber = true;

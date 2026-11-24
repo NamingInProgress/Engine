@@ -1,6 +1,5 @@
 package com.vke.core.parsing.config.xml;
 
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.core.FileIdentifier;
 
 public class XmlDocument implements ConfigDocument {

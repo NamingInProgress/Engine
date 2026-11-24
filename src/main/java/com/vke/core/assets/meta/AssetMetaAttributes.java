@@ -1,8 +1,7 @@
 package com.vke.core.assets.meta;
 
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.ConfigDocument;
-import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.XmlSchema;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
@@ -15,8 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AssetMetaAttributes {
-    private static final LazyAssetHandle<ConfigSchema> SCHEMA = R.schemas.get("asset-meta.vks");
-    private static ConfigSchema schema;
+    private static final LazyAssetHandle<XmlSchema> SCHEMA = R.schemas.get("asset-meta.vks");
+    private static XmlSchema schema;
 
     private final String tag;
     private final Identifier overrideName;

@@ -1,6 +1,8 @@
-package com.vke.core.parsing;
+package com.vke.api.parsing;
 
+import java.io.CharArrayWriter;
 import java.io.IOException;
+import java.io.Reader;
 import java.util.Arrays;
 
 public class SourceCursor {
@@ -26,8 +28,16 @@ public class SourceCursor {
         this.filename = filename;
     }
 
-    public char nextChar() throws EOF {
-        if (st.index >= source.length) throw new EOF();
+    public static SourceCursor ofReader(Reader reader, String filename) throws IOException {
+        CharArrayWriter writer = new CharArrayWriter();
+        reader.transferTo(writer);
+        return new SourceCursor(writer.toCharArray(), 0, filename);
+    }
+
+    public char nextChar() throws IOException {
+        if (st.index >= source.length) {
+            error_EndOfFile();
+        }
         st.lastChar = source[st.index++];
         st.onChar();
         return st.lastChar;
@@ -42,7 +52,7 @@ public class SourceCursor {
         return source[st.index + dist];
     }
 
-    public void skipWhitespaces() throws EOF {
+    public void skipWhitespaces() throws IOException {
         while (true) {
             char p = peekChar();
             if (Character.isWhitespace(p)) {
@@ -70,13 +80,23 @@ public class SourceCursor {
         }
     }
 
-    public void error_Unexpected(char... expected) throws IOException {
+    public void error_UnexpectedChar(char... expected) throws IOException {
         errorMessage = String.format("Found '%s', expected: %s", st.lastChar, Arrays.toString(expected));
         buildError();
     }
 
-    public void error_Unexpected(String expected) throws IOException {
-        errorMessage = String.format("Found '%s', expected: %s", st.lastChar, expected);
+    public void error_UnexpectedChar(String expected) throws IOException {
+        errorMessage = String.format("Found '%s' -> %s", st.lastChar, expected);
+        buildError();
+    }
+
+    public void error_EndOfFile() throws IOException {
+        errorMessage = "Unexpected end of file reached, more content is required to continue parsing.";
+        buildError();
+    }
+
+    public void error(String msg) throws IOException {
+        errorMessage = msg;
         buildError();
     }
 

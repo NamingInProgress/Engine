@@ -2,7 +2,7 @@ package com.vke.core.assets.pipeline.protocols;
 
 import com.vke.api.assets.Protocols;
 import com.vke.api.assets.anot.Protocol;
-import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.XmlSchema;
 import com.vke.core.assets.AssetException;
 import com.vke.core.assets.pipeline.Op;
 import com.vke.core.assets.pipeline.apis.AssetData;
@@ -11,7 +11,7 @@ import com.vke.core.assets.pipeline.apis.AssetUri;
 import com.vke.core.assets.pipeline.protocols.loader.UnsupportedLoader;
 
 @Protocol
-public class SchemaProtocol implements AssetProtocol<ConfigSchema> {
+public class SchemaProtocol implements AssetProtocol<XmlSchema> {
     @Override
     public String getProtocolName() {
         return Protocols.SCHEMA;

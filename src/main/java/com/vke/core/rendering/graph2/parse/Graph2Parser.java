@@ -1,8 +1,7 @@
 package com.vke.core.rendering.graph2.parse;
 
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.ConfigDocument;
-import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.XmlSchema;
 import com.vke.api.parsing.xml.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
 import com.vke.core.Context;
@@ -16,8 +15,8 @@ import com.vke.core.rendering.graph2.renderpass.RenderPass;
 import com.vke.utils.io.SegmentedPath;
 
 public class Graph2Parser {
-    private static final LazyAssetHandle<ConfigSchema> RENDER_PASS_SCHEMA = R.schemas.get("render-pass.vks");
-    private static final LazyAssetHandle<ConfigSchema> RENDER_GRAPH_SCHEMA = R.schemas.get("render-graph.vks");
+    private static final LazyAssetHandle<XmlSchema> RENDER_PASS_SCHEMA = R.schemas.get("render-pass.vks");
+    private static final LazyAssetHandle<XmlSchema> RENDER_GRAPH_SCHEMA = R.schemas.get("render-graph.vks");
 
     public static RenderPass.Def parseRenderPass(Context context, ConfigDocument document) throws SchemaMismatchException {
         ConfigNode node = document.getRoot().getObject("render-pass");

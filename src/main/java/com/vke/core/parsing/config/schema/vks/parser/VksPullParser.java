@@ -1,7 +1,7 @@
 package com.vke.core.parsing.config.schema.vks.parser;
 
 import com.vke.core.FileIdentifier;
-import com.vke.core.parsing.SourceCursor;
+import com.vke.api.parsing.SourceCursor;
 import com.vke.core.parsing.config.schema.vks.parser.tkn.VksT;
 import com.vke.core.parsing.config.schema.vks.parser.tkn.VksTT;
 import com.vke.core.parsing.config.schema.vks.parser.tkn.VksTokens;
@@ -88,7 +88,7 @@ public class VksPullParser {
         if (next != null && next.getType() == vksTT) {
             return next();
         }
-        tokens.cursor().error_Unexpected(vksTT.name());
+        tokens.cursor().error_UnexpectedChar(vksTT.name());
         throw new Unreachable();
     }
 
@@ -98,7 +98,7 @@ public class VksPullParser {
             parser.next();
             return next.getDataAs();
         }
-        parser.tokens.cursor().error_Unexpected("String");
+        parser.tokens.cursor().error_UnexpectedChar("String");
         throw new Unreachable();
     }
 
@@ -108,7 +108,7 @@ public class VksPullParser {
             parser.next();
             return next.getDataAs();
         }
-        parser.tokens.cursor().error_Unexpected("QuotString");
+        parser.tokens.cursor().error_UnexpectedChar("QuotString");
         throw new Unreachable();
     }
 
@@ -118,7 +118,7 @@ public class VksPullParser {
             parser.next();
             return next.getDataAs();
         }
-        parser.tokens.cursor().error_Unexpected("Number");
+        parser.tokens.cursor().error_UnexpectedChar("Number");
         throw new Unreachable();
     }
 
@@ -146,7 +146,7 @@ public class VksPullParser {
                 }else if (parser.peek(VksTT.LBrace)) {
                     base = new ObjectTypeDeclaration(parser);
                 } else {
-                    parser.tokens.cursor().error_Unexpected("Valid type declaration");
+                    parser.tokens.cursor().error_UnexpectedChar("Valid type declaration");
                     throw new Unreachable();
                 }
             }

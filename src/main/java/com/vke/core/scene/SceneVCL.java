@@ -1,6 +1,5 @@
 package com.vke.core.scene;
 
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.api.scene.SceneException;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;

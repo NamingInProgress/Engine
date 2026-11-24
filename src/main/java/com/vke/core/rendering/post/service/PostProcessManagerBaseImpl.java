@@ -2,8 +2,7 @@ package com.vke.core.rendering.post.service;
 
 import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.ConfigDocument;
-import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.XmlSchema;
 import com.vke.api.parsing.xml.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
@@ -28,7 +27,7 @@ import java.util.List;
 
 public class PostProcessManagerBaseImpl extends ScopedServiceImpl<PostProcessManagerScopedImpl> implements PostProcessManager {
     private final HashMap<Identifier, PostEffectProvider> providers;
-    private static final LazyAssetHandle<ConfigSchema> SCHEMA = R.schemas.get("post-stages.vks");
+    private static final LazyAssetHandle<XmlSchema> SCHEMA = R.schemas.get("post-stages.vks");
 
     public PostProcessManagerBaseImpl(VKEngine engine) {
         super(Services.POST_PROCESS, engine);

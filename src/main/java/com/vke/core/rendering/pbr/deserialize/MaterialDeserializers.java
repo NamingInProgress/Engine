@@ -1,6 +1,5 @@
 package com.vke.core.rendering.pbr.deserialize;
 
-import com.vke.api.parsing.xml.ConfigDocument;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.api.rendering.pbr.MaterialLayer;

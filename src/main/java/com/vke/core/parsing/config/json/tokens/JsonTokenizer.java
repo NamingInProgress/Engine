@@ -1,7 +1,7 @@
 package com.vke.core.parsing.config.json.tokens;
 
 import com.vke.core.parsing.ParseUtils;
-import com.vke.core.parsing.SourceCursor;
+import com.vke.api.parsing.SourceCursor;
 
 import java.util.ArrayDeque;
 

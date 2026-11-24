@@ -1,7 +1,6 @@
 package com.vke.core.parsing.config.schema;
 
-import com.vke.api.parsing.xml.ConfigDocument;
-import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.XmlSchema;
 import com.vke.api.parsing.xml.schema.SchemaElementLocation;
 import com.vke.api.parsing.xml.schema.SchemaMismatchException;
 import com.vke.api.parsing.xml.schema.SchemaValidationResult;
@@ -15,8 +14,8 @@ import com.vke.utils.Utils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class VkeSchema implements ConfigSchema {
-    private static final ConfigSchema masterSchema;
+public class VkeSchema implements XmlSchema {
+    private static final XmlSchema masterSchema;
     static {
         try {
             FileIdentifier ident = FileIdentifier.of("schema/master/master.schema.json");

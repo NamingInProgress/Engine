@@ -2,8 +2,7 @@ package com.vke.core.rendering.rp2.queue;
 
 import com.carrotsearch.hppc.ObjectIntHashMap;
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.ConfigDocument;
-import com.vke.api.parsing.xml.schema.ConfigSchema;
+import com.vke.api.parsing.xml.schema.XmlSchema;
 import com.vke.api.parsing.xml.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
@@ -23,8 +22,8 @@ import java.util.HashMap;
 
 public class RenderQueueCollector {
 
-    private static final LazyAssetHandle<ConfigSchema> RENDER_QUEUES_SCHEMA = R.schemas.get("render-queues.vks");
-    private static final LazyAssetHandle<ConfigSchema> RENDER_QUEUE_PROVIDERS_SCHEMA = R.schemas.get("render-queue-providers.vks");
+    private static final LazyAssetHandle<XmlSchema> RENDER_QUEUES_SCHEMA = R.schemas.get("render-queues.vks");
+    private static final LazyAssetHandle<XmlSchema> RENDER_QUEUE_PROVIDERS_SCHEMA = R.schemas.get("render-queue-providers.vks");
 
     private final ObjectIntHashMap<Identifier> nameToIndex = new ObjectIntHashMap<>();
     private final HashMap<Identifier, RenderQueueProvider> nameToQueue = new HashMap<>();
