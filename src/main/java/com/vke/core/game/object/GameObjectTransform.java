@@ -23,17 +23,19 @@ public class GameObjectTransform extends ComponentProxy<TransformC> {
     private CRef<TransformC> comp;
     private CRef<WorldTransformC> world;
 
-    public GameObjectTransform(GameObject owner, NodeHierarchy hierarchy) {
+    private final int transformComponentId;
+
+    public GameObjectTransform(GameObject owner, int transformComponentId, NodeHierarchy hierarchy) {
         this.owner = owner;
         this.hierarchy = hierarchy;
+        this.transformComponentId = transformComponentId;
     }
 
-    public CRef<TransformC> transformComponent() {
+    public void transformComponent() {
         if (comp == null) {
-            comp = owner.getComponent(TransformC.ID);
+            comp = owner.getComponent(transformComponentId);
             comp.linkProxy(this);
         }
-        return comp;
     }
 
     public CRef<WorldTransformC> worldComponent() {
