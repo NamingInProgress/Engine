@@ -40,7 +40,7 @@
         <!-- Start loading toc.js asap -->
         <script src="../toc.js"></script>
     </head>
-    <body>
+    <block>
     <div id="mdbook-help-container">
         <div id="mdbook-help-popup">
             <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
@@ -52,7 +52,7 @@
             </div>
         </div>
     </div>
-    <div id="body-container">
+    <div id="block-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
@@ -87,7 +87,7 @@
         <script>
             let sidebar = null;
             const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
-            if (document.body.clientWidth >= 1080) {
+            if (document.block.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
@@ -258,5 +258,5 @@ Identifier myId = ctx.id("vke:example/something");</code></pre>
 
 
     </div>
-    </body>
+    </block>
 </html>

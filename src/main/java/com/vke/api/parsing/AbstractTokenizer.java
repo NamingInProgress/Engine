@@ -1,11 +1,13 @@
 package com.vke.api.parsing;
 
+import com.carrotsearch.hppc.predicates.CharPredicate;
+import com.vke.utils.StringUtils;
 import com.vke.utils.Utils;
-import com.vke.utils.iter.Iter;
 
 import java.io.IOException;
 import java.util.ArrayDeque;
-import java.util.function.Function;
+import java.util.ArrayList;
+import java.util.List;
 
 public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenType> {
     protected final SourceCursor cursor;
@@ -17,6 +19,15 @@ public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenTyp
     }
 
     protected abstract T tokenize() throws IOException;
+
+    public List<T> collectTokens() throws IOException {
+        T next;
+        List<T> list = new ArrayList<>();
+        while ((next = next()) != null) {
+            list.add(next);
+        }
+        return list;
+    }
 
     public T next() throws IOException {
         if (!buffer.isEmpty()) {
@@ -49,7 +60,7 @@ public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenTyp
                 cursor.error(errorMsg.toString());
             } else {
                 errorMsg.append("', allowed are ");
-                errorMsg.append(joinNiceLanguage(types, TokenType::repr));
+                errorMsg.append(StringUtils.joinNiceLanguage(types, false, TokenType::repr));
                 errorMsg.append('.');
                 cursor.error(errorMsg.toString());
             }
@@ -66,54 +77,96 @@ public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenTyp
             return buffer.getFirst();
         }
         T next = tokenize();
-        buffer.addFirst(next);
+        if (next != null) buffer.addFirst(next);
         return next;
     }
 
     public boolean peek(TT tt) throws IOException {
         T next = peek();
+        if (next == null) return false;
         return next.getTokenType().equals(tt);
     }
 
+    @SafeVarargs
+    public final boolean matches(TT... tts) throws IOException {
+        List<T> peeked = new ArrayList<>();
+        for (TT tt : tts) {
+            T next = next();
+            if (next == null || !next.getTokenType().equals(tt)) {
+                for (int i = peeked.size() - 1; i >= 0; i--) {
+                    T t = peeked.get(i);
+                    buffer.addFirst(t);
+                }
+                return false;
+            }
+            peeked.add(next);
+        }
+        for (int i = peeked.size() - 1; i >= 0; i--) {
+            T t = peeked.get(i);
+            buffer.addFirst(t);
+        }
+        return true;
+    }
+
+    public void consume() throws IOException {
+        consume(1);
+    }
+
+    public void consume(int len) throws IOException {
+        for (int i = 0; i < len; i++) {
+            next();
+        }
+    }
+
     protected String collectNameNoDigitStart() throws IOException {
-        return collectNameNoDigitStart("");
+        return collectNameNoDigitStart("", true);
     }
 
-    protected String collectNameNoDigitStart(String extraAllow) throws IOException {
-        return collectNameNoDigitStart(extraAllow, "");
+    protected String collectNameNoDigitStart(String extraAllow, boolean stopOnIllegal) throws IOException {
+        return collectNameNoDigitStart(extraAllow, "", stopOnIllegal);
     }
 
-    protected String collectNameNoDigitStart(String extraAllow, String ban) throws IOException {
-        return collectNameNoDigitStart(extraAllow, ban, ban + '\0');
+    protected String collectNameNoDigitStart(String extraAllow, String ban, boolean stopOnIllegal) throws IOException {
+        return collectNameNoDigitStart(extraAllow, ban, ban + '\0', stopOnIllegal);
     }
 
-    protected String collectNameNoDigitStart(String extraAllow, String ban, String stop) throws IOException {
+    protected String collectNameNoDigitStart(String extraAllow, String ban, String stop, boolean stopOnIllegal) throws IOException {
         char next = cursor.peekChar();
         if (next == '\0') {
             if (sc(stop, next)) {
-                return "";
+                cursor.error("Empty names are not allowed!");
             }
             cursor.error_EndOfFile();
         }
+
         if (Character.isDigit(next)) {
             cursor.error_UnexpectedChar("any non-digit chars");
         }
-        cursor.nextChar();
-        StringBuilder ret = new StringBuilder().append(next);
+        StringBuilder ret = new StringBuilder();
         next = cursor.peekChar();
         while (!sc(stop, next)) {
             if (next == '\0') {
                 cursor.error_EndOfFile();
             }
-            cursor.nextChar();
             if (sc(ban, next)) {
+                if (stopOnIllegal) {
+                    break;
+                }
                 cursor.error_UnexpectedChar("this character is explicitly banned, allowed is " + getAllowedMsgName(extraAllow));
             }
             if (Character.isLetterOrDigit(next) || sc(extraAllow, next)) {
                 ret.append(next);
             } else {
+                if (stopOnIllegal) {
+                    break;
+                }
                 cursor.error_UnexpectedChar("allowed is " + getAllowedMsgName(extraAllow));
             }
+            cursor.nextChar();
+            next = cursor.peekChar();
+        }
+        if (ret.isEmpty()) {
+            cursor.error("Empty names are not allowed!");
         }
         return ret.toString();
     }
@@ -122,8 +175,8 @@ public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenTyp
         if (allow.isEmpty()) {
             return "any letter or digit";
         } else {
-            Character[] chars = charObjs(allow);
-            return "any letter, digit or one of " + joinNiceLanguage(chars);
+            Character[] chars = StringUtils.charObjs(allow);
+            return "any letter, digit or one of " + StringUtils.joinNiceLanguage(chars, false);
         }
     }
 
@@ -142,35 +195,7 @@ public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenTyp
         return false;
     }
 
-    private static <T> String joinNiceLanguage(T[] objects) {
-        return joinNiceLanguage(objects, Object::toString);
-    }
 
-    private static <T> String joinNiceLanguage(T[] objects, Function<T, String> toRepr) {
-        if (objects.length == 0) return "";
-        StringBuilder builder = new StringBuilder()
-                .append('\'')
-                .append(toRepr.apply(objects[0]))
-                .append('\'');
-
-        for (int i = 1; i < objects.length; i++) {
-            if (i == objects.length - 1) {
-                builder.append(" or ");
-            } else {
-                builder.append(", ");
-            }
-            builder.append('\'')
-                    .append(toRepr.apply(objects[i]))
-                    .append('\'');
-        }
-        return builder.toString();
-    }
-
-    private static Character[] charObjs(String s) {
-        return Iter.of(s.chars().boxed())
-                .<Character>cast()
-                .toArray();
-    }
 
     protected String collectDigits() throws IOException {
         StringBuilder result = new StringBuilder();
@@ -187,8 +212,8 @@ public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenTyp
             result.append(cursor.nextChar());
         }
         if (result.isEmpty()) {
-            Character[] chars = charObjs(allow);
-            cursor.error_UnexpectedChar("expected " + joinNiceLanguage(chars));
+            Character[] chars = StringUtils.charObjs(allow);
+            cursor.error_UnexpectedChar("expected " + StringUtils.joinNiceLanguage(chars, false));
         }
         return result.toString();
     }
@@ -199,9 +224,25 @@ public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenTyp
             result.append(cursor.nextChar());
         }
         if (result.isEmpty()) {
-            Character[] chars = charObjs(allow);
-            cursor.error_UnexpectedChar("expected (in any casing) " + joinNiceLanguage(chars));
+            Character[] chars = StringUtils.charObjs(allow);
+            cursor.error_UnexpectedChar("expected (in any casing) " + StringUtils.joinNiceLanguage(chars, false));
         }
         return result.toString();
+    }
+
+    protected String collectWhile(CharPredicate predicate) throws IOException {
+        StringBuilder builder = new StringBuilder();
+        char c;
+        while ((c = cursor.peekChar()) != '\0' && predicate.apply(c)) {
+            builder.append(cursor.nextChar());
+        }
+        return builder.toString();
+    }
+
+    public boolean peek(TT... allowed) throws IOException {
+        T peeked = peek();
+        if (peeked == null) return false;
+        TT tt = peeked.getTokenType();
+        return Utils.TsContain(tt, allowed);
     }
 }

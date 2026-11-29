@@ -8,7 +8,7 @@ While the engine ships with default implementations for every service, the syste
 
 ## Service Types
 
-Services are divided into three core interfaces depending on their lifecycle and state requirements:
+Services are divided into three core interfaces depending on their lifecycle and mode requirements:
 
 ### `Service`
 A standard service whose implementation **can be swapped at runtime**. Any active references in the engine will automatically adjust when the implementation changes.
@@ -17,7 +17,7 @@ A standard service whose implementation **can be swapped at runtime**. Any activ
 A strict service that **cannot change its implementation** after the engine's initial startup phase. This is reserved for critical, low-level systems.
 
 ### `StatefulService<S>`
-A specialized service that holds a transfer state `S`. When a new implementation replaces the old one, this state is passed along to initialize the new instance.
+A specialized service that holds a transfer mode `S`. When a new implementation replaces the old one, this mode is passed along to initialize the new instance.
 
 > *Note: Stateful services are handled internally by **vke** and are generally not important for the average developer.*
 

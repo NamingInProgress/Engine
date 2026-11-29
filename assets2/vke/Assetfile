@@ -1,0 +1,43 @@
+:texture: {
+    decode {
+        target: bitmap,
+        decoder: arg(decoder)
+    },
+    convert: texture,
+    rename: format({
+        loc: nameof(~),
+        text: "$loc"
+    })
+}
+
+/**/*.png {
+    :texture: {
+        decoder: png-bmp
+    }
+}
+
+/**/*.exr {
+    :texture: {
+        decoder: exr-bmp
+    }
+}
+
+/materials/**/*.xml mat {
+    ~//**/*.*\~ {
+        rename: format({
+            matname: nameof(~mat),
+            filename: resolve(~, ~mat),
+            text: "$matname/$filename"
+        }),
+        log {
+            level: trace,
+            text: name()
+        }
+    },
+    decode: xml,
+    convert: material,
+    rename: format {
+        matname: nameof(~),
+        text: "$matname"
+    }
+}

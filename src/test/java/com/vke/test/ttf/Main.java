@@ -1,6 +1,6 @@
 package com.vke.test.ttf;
 
-import com.vke.api.parsing.xml.schema.SchemaMismatchException;
+import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.vkz.VkzArchive;
 import com.vke.api.vkz.VkzEditor;
 import com.vke.api.window.WindowCreateInfo;

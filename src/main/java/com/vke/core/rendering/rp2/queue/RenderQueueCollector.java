@@ -2,8 +2,8 @@ package com.vke.core.rendering.rp2.queue;
 
 import com.carrotsearch.hppc.ObjectIntHashMap;
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.schema.XmlSchema;
-import com.vke.api.parsing.xml.schema.SchemaMismatchException;
+import com.vke.api.parsing.schema.XmlSchema;
+import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;

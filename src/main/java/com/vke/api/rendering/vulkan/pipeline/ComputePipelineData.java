@@ -1,6 +1,8 @@
 package com.vke.api.rendering.vulkan.pipeline;
 
 import com.vke.api.assets.r.R;
+import com.vke.api.parsing.xml.XmlDocument;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.shader.ShaderProgram;
 import com.vke.api.rendering.vulkan.descriptors.info.DescriptorsInfo;
 import com.vke.core.Identifier;
@@ -24,8 +26,8 @@ public class ComputePipelineData {
             RUNTIME_SIZE_ARRAYS_NAME_NAME = "name",
             RUNTIME_SIZE_ARRAYS_SIZE_NAME = "size";
 
-    public static ComputePipelineData fromConfig(ConfigDocument document) {
-        ConfigNode root = document.getRoot();
+    public static ComputePipelineData fromConfig(XmlDocument document) {
+        XmlNode root = document.getRoot();
         ComputePipelineData cd = new ComputePipelineData();
         cd.shader = shaders(root);
         cd.additionalDescriptorInfo = descriptorsInfo(root);
@@ -33,31 +35,30 @@ public class ComputePipelineData {
         return cd;
     }
 
-    private static ShaderProgram shaders(ConfigNode parent) {
-        Option<String> shaderIdentPath = parent.getStringOption(SHADER_NAME);
+    private static ShaderProgram shaders(XmlNode parent) {
+        Option<String> shaderIdentPath = parent.getAttr(SHADER_NAME).asStringOption();
         if (shaderIdentPath.isNone()) throw new IllegalStateException("Cannot create compute pipeline without a shader!");
         Identifier ident = Identifier.of(shaderIdentPath.unwrap());
 
         return new ShaderProgram(R.shaders.get(ident), ident);
     }
 
-    public static DescriptorsInfo descriptorsInfo(ConfigNode parent) {
+    public static DescriptorsInfo descriptorsInfo(XmlNode parent) {
         DescriptorsInfo di = new DescriptorsInfo();
 
-        Option<ConfigArrayNode> dynamicBufferOptional = parent.getArrayOption(DYNAMIC_BUFFERS_ARRAY_NAME);
-        if (dynamicBufferOptional.isSome()) {
-            for (ConfigNode n : dynamicBufferOptional.unwrap().values()) {
-                String name = n.asString();
+        XmlNode dynamicBuffers = parent.find(DYNAMIC_BUFFERS_ARRAY_NAME);
+        if (dynamicBuffers != null) {
+            for (XmlNode n : dynamicBuffers.down()) {
+                String name = n.getContentText();
                 di.dynamicBuffers.add(name);
             }
         }
 
-        Option<ConfigArrayNode> runtimeSizeArraysOptional = parent.getArrayOption(RUNTIME_SIZE_ARRAYS_NAME);
-        if (runtimeSizeArraysOptional.isSome()) {
-            for (ConfigNode n : runtimeSizeArraysOptional.unwrap().values()) {
-                ConfigObjectNode obj = n.asObject();
-                String name = obj.getString(RUNTIME_SIZE_ARRAYS_NAME_NAME);
-                int size = obj.getInt(RUNTIME_SIZE_ARRAYS_SIZE_NAME);
+        XmlNode runtimeSizeArrays = parent.find(RUNTIME_SIZE_ARRAYS_NAME);
+        if (runtimeSizeArrays != null) {
+            for (XmlNode n : runtimeSizeArrays.down()) {
+                String name = n.getAttrText(RUNTIME_SIZE_ARRAYS_NAME_NAME);
+                int size = n.getAttr(RUNTIME_SIZE_ARRAYS_SIZE_NAME).asInt();
 
                 if (size < 1) throw new IllegalStateException("Cannot create runtime size array of size " + size);
 

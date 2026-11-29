@@ -1,7 +1,7 @@
 package com.vke.api.assets.r;
 
 import com.vke.api.font.FontFace;
-import com.vke.api.parsing.xml.schema.XmlSchema;
+import com.vke.api.parsing.schema.XmlSchema;
 import com.vke.api.rendering.abstraction.renderer.pipeline.ComputePipeline;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.core.audio.source.AudioClip;

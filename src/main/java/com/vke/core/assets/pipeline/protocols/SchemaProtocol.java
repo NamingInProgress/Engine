@@ -2,7 +2,7 @@ package com.vke.core.assets.pipeline.protocols;
 
 import com.vke.api.assets.Protocols;
 import com.vke.api.assets.anot.Protocol;
-import com.vke.api.parsing.xml.schema.XmlSchema;
+import com.vke.api.parsing.schema.XmlSchema;
 import com.vke.core.assets.AssetException;
 import com.vke.core.assets.pipeline.Op;
 import com.vke.core.assets.pipeline.apis.AssetData;

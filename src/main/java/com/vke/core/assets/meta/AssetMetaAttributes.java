@@ -1,7 +1,7 @@
 package com.vke.core.assets.meta;
 
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.schema.XmlSchema;
+import com.vke.api.parsing.schema.XmlSchema;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;

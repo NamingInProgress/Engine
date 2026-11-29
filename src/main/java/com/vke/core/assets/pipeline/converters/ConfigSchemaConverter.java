@@ -2,7 +2,7 @@ package com.vke.core.assets.pipeline.converters;
 
 import com.vke.api.assets.Protocols;
 import com.vke.api.assets.anot.Converter;
-import com.vke.api.parsing.xml.schema.XmlSchema;
+import com.vke.api.parsing.schema.XmlSchema;
 import com.vke.core.Context;
 import com.vke.core.assets.AssetException;
 import com.vke.core.assets.pipeline.StageElement;

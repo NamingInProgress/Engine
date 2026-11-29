@@ -25,7 +25,7 @@ public class ConfigLangConverter implements AssetConverter {
     @Override
     public AssetData performConversion(Context context, StageElement input, ConfigArrayNode arguments) throws AssetException {
         ConfigDocument document = input.getAssetData().getDataAs();
-        Language language = LanguageParser.parseFromConfig(document);
+        Language language = LanguageParser.parseFromXml(document);
         return AssetData.lang(language);
     }
 }

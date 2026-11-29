@@ -1,8 +1,8 @@
 package com.vke.core.rendering.graph2.parse;
 
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.schema.XmlSchema;
-import com.vke.api.parsing.xml.schema.SchemaMismatchException;
+import com.vke.api.parsing.schema.XmlSchema;
+import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
 import com.vke.core.Context;
 import com.vke.core.Identifier;

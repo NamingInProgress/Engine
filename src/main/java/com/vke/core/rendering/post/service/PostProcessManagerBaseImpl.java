@@ -2,8 +2,8 @@ package com.vke.core.rendering.post.service;
 
 import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.schema.XmlSchema;
-import com.vke.api.parsing.xml.schema.SchemaMismatchException;
+import com.vke.api.parsing.schema.XmlSchema;
+import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.services2.ScopedServiceImpl;

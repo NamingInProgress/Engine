@@ -7,6 +7,8 @@ public enum XmlTT implements TokenType {
     RTri,
     QMark,
     Chars,
+    ContentChars,
+    QuotedChars,
     Entity,
     Colon,
     Eq,
@@ -20,6 +22,8 @@ public enum XmlTT implements TokenType {
             case RTri -> ">";
             case QMark -> "?";
             case Chars -> "#CHARACTERS";
+            case ContentChars -> "#CONTENT_CHARACTERS";
+            case QuotedChars -> "#QUOTED_CHARACTERS";
             case Entity -> "#ENTITY";
             case Colon -> ":";
             case Eq -> "=";

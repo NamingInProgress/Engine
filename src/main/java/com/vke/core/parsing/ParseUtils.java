@@ -1,12 +1,16 @@
 package com.vke.core.parsing;
 
-import com.vke.utils.functionalinterface.FaultySupplier;
+import com.vke.api.parsing.SourceCursor;
+import com.vke.utils.exception.Unreachable;
+
+import java.io.IOException;
 
 public class ParseUtils {
-    public static <E extends Throwable> char escape(char c, FaultySupplier<Character, E> nextChar) throws E {
+    public static char escape(SourceCursor cursor) throws IOException {
+        char c = cursor.nextChar();
         if (c == '\\') {
-            char escaped = nextChar.get();
-            char literal = switch (escaped) {
+            char escaped = cursor.nextChar();
+            return switch (escaped) {
                 case '\\' -> '\\';
                 case 't'  -> '\t';
                 case 'r'  -> '\r';
@@ -18,15 +22,14 @@ public class ParseUtils {
                 case '"'  -> '"';
                 case 'u'  -> {
                     int value =
-                            (hexof(nextChar.get()) << 12) |
-                                    (hexof(nextChar.get()) <<  8) |
-                                    (hexof(nextChar.get()) <<  4) |
-                                    hexof(nextChar.get());
+                            (hexof(cursor.nextChar()) << 12) |
+                                    (hexof(cursor.nextChar()) <<  8) |
+                                    (hexof(cursor.nextChar()) <<  4) |
+                                    hexof(cursor.nextChar());
                     yield (char) value;
                 }
-                default -> 'L';
+                default -> throw new Unreachable(cursor.error("Invalid escape sequence!"));
             };
-            return literal;
         }
         return c;
     }

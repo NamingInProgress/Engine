@@ -1,17 +1,27 @@
 package com.vke.api.parsing.xml.node;
 
+import com.vke.core.Identifier;
+
 import java.util.List;
 import java.util.Objects;
 
 public interface XmlNode {
-    String getName();
+    String DEFAULT_NAMESPACE = "xml";
 
+    default String describePositionInDoc() {
+        return "";
+    }
+    Identifier getName();
+    boolean isMeta();
     XmlContent getContent();
     default String getContentText() {
         return getContent().asStringOption().expect("Text content must exist!");
     }
 
-    XmlContent getAttr(String attr);
+    default XmlContent getAttr(String attr) {
+        return getAttr(Identifier.ofSafe(attr, DEFAULT_NAMESPACE));
+    }
+    XmlContent getAttr(Identifier attr);
     default String getAttrText(String attr) {
         return getAttr(attr).asStringOption().expect("Attribute '" + attr + "' must exist!");
     }
@@ -20,6 +30,10 @@ public interface XmlNode {
     List<XmlNode> down();
 
     default XmlNode find(String name) {
+        return find(Identifier.ofSafe(name, DEFAULT_NAMESPACE));
+    }
+
+    default XmlNode find(Identifier name) {
         for (XmlNode child : down()) {
             if (Objects.equals(name, child.getName())) {
                 return child;

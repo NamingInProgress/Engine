@@ -1,7 +1,7 @@
 package com.vke;
 
 import com.vke.api.event.EventBus;
-import com.vke.api.parsing.xml.schema.SchemaMismatchException;
+import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.window.WindowCreateInfo;
 import com.vke.core.EngineCreateInfo;
 import com.vke.core.VKEngine;
@@ -13,7 +13,6 @@ import com.vke.core.services2.Services;
 import java.io.IOException;
 
 public class Main {
-
     public static final CoreLogger LOG = LoggerFactory.get("VkEngine");
 
     public static void main(String[] args) throws InterruptedException, IOException, SchemaMismatchException {
@@ -26,6 +25,7 @@ public class Main {
 //        ev.register(new DebugLogFeature());
 //        ev.register(new DebugMemoryTrackingFeature());
         //engine.PROFILER = engine.service(Services.PROFILER);
+
 
         engine.start(new SceneApp("main"));
     }

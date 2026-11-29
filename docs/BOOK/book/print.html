@@ -41,7 +41,7 @@
         <!-- Start loading toc.js asap -->
         <script src="toc.js"></script>
     </head>
-    <body>
+    <block>
     <div id="mdbook-help-container">
         <div id="mdbook-help-popup">
             <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
@@ -53,7 +53,7 @@
             </div>
         </div>
     </div>
-    <div id="body-container">
+    <div id="block-container">
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
@@ -88,7 +88,7 @@
         <script>
             let sidebar = null;
             const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
-            if (document.body.clientWidth >= 1080) {
+            if (document.block.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
@@ -230,13 +230,13 @@ Identifier d = testContext.id("vke:hello");  // Result -&gt; "vke:hello"</code><
 <p>While the engine ships with default implementations for every service, the system is designed to be completely flexible. You can swap in custom implementations at any time—and for some services, you can even swap them dynamically at runtime.</p>
 <hr />
 <h2 id="service-types"><a class="header" href="#service-types">Service Types</a></h2>
-<p>Services are divided into three core interfaces depending on their lifecycle and state requirements:</p>
+<p>Services are divided into three core interfaces depending on their lifecycle and mode requirements:</p>
 <h3 id="service"><a class="header" href="#service"><code>Service</code></a></h3>
 <p>A standard service whose implementation <strong>can be swapped at runtime</strong>. Any active references in the engine will automatically adjust when the implementation changes.</p>
 <h3 id="pinnedservice"><a class="header" href="#pinnedservice"><code>PinnedService</code></a></h3>
 <p>A strict service that <strong>cannot change its implementation</strong> after the engine's initial startup phase. This is reserved for critical, low-level systems.</p>
 <h3 id="statefulservices"><a class="header" href="#statefulservices"><code>StatefulService&lt;S&gt;</code></a></h3>
-<p>A specialized service that holds a transfer state <code>S</code>. When a new implementation replaces the old one, this state is passed along to initialize the new instance.</p>
+<p>A specialized service that holds a transfer mode <code>S</code>. When a new implementation replaces the old one, this mode is passed along to initialize the new instance.</p>
 <blockquote>
 <p><em>Note: Stateful services are handled internally by <strong>vke</strong> and are generally not important for the average developer.</em></p>
 </blockquote>
@@ -473,5 +473,5 @@ via the <code>GraphContext</code> provided in the <code>Scene</code>'s <code>onP
         </script>
 
     </div>
-    </body>
+    </block>
 </html>

@@ -81,7 +81,7 @@
             }
         </style>
     </head>
-    <body>
+    <block>
 
         <noscript><iframe class="status" title="Site status" src="/status/latest"></iframe></noscript>
 <div class="vue-embed" data-component="Status"></div>
@@ -5497,7 +5497,7 @@ Table of Contents
       The cHRM chunk is used, together with the gAMA chunk, to convey
       precise color information so that a PNG image can be displayed or
       printed with better color fidelity than is possible without this
-      information.  The preceding chapters state how this information is
+      information.  The preceding chapters mode how this information is
       encoded in a PNG image.  This tutorial briefly outlines the
       underlying color theory for those who might not be familiar with
       it.
@@ -6760,5 +6760,5 @@ Boutell, et. al.             Informational                    [Page 102]
 </script>
 <noscript><p><img src="//analytics.ietf.org/matomo.php?idsite=7" style="border:0;" alt="" /></p></noscript>
 
-    <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cf76a20dc2011c6',t:'MTc3MTM1MzY0MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+    <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cf76a20dc2011c6',t:'MTc3MTM1MzY0MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.block){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.block.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></block>
 </html>

@@ -5,7 +5,13 @@ import com.vke.utils.iter.helpers.Option;
 import java.util.function.Function;
 
 public interface XmlContent {
+    XmlContent MISSING = new XmlMissingContent();
+
     String ERROR_WHEN_MISSING = "XmlContent must exist";
+
+    default boolean has() {
+        return asStringOption().isSome();
+    }
 
     Option<String> asStringOption();
 
@@ -27,4 +33,8 @@ public interface XmlContent {
     default Long asLong() { return asLongOption().expect(ERROR_WHEN_MISSING); }
     default Option<Boolean> asBooleanOption() { return asGenericOption(Boolean::parseBoolean); }
     default Boolean asBoolean() { return asBooleanOption().expect(ERROR_WHEN_MISSING); }
+
+    default <T> Option<T> map(Function<String, T> mapper) {
+        return asStringOption().map(mapper);
+    }
 }

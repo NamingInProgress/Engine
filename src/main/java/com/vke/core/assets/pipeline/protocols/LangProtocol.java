@@ -44,7 +44,7 @@ public class LangProtocol implements AssetProtocol<Language> {
         @Override
         public AssetData load(Context context, FileIdentifier identifier, PipelineStage.ExecutionTarget executionTarget) throws AssetException {
             ConfigDocument document = new ConfigProtocol.ConfigProtocolLoader().load(context, identifier, executionTarget).getDataAs();
-            return AssetData.lang(LanguageParser.parseFromConfig(document));
+            return AssetData.lang(LanguageParser.parseFromXml(document));
         }
     }
 }

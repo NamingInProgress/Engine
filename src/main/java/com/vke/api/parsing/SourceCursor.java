@@ -1,5 +1,8 @@
 package com.vke.api.parsing;
 
+import com.vke.utils.Infallible;
+import org.jetbrains.annotations.NotNull;
+
 import java.io.CharArrayWriter;
 import java.io.IOException;
 import java.io.Reader;
@@ -7,7 +10,6 @@ import java.util.Arrays;
 
 public class SourceCursor {
     private static final int ERROR_HISTORY_SIZE = 30;
-
     private final char[] source;
     private State st;
     private State marker;
@@ -17,13 +19,14 @@ public class SourceCursor {
 
     public SourceCursor(char[] source, int index) {
         this.source = source;
-        this.st = new State();
+        this.st = new State(this);
         st.index = index;
     }
 
     public SourceCursor(char[] source, int index, String filename) {
         this.source = source;
-        this.st = new State();
+        this.st = new State(this);
+        st.filename = filename;
         st.index = index;
         this.filename = filename;
     }
@@ -38,9 +41,9 @@ public class SourceCursor {
         if (st.index >= source.length) {
             error_EndOfFile();
         }
-        st.lastChar = source[st.index++];
         st.onChar();
-        return st.lastChar;
+        char c = source[st.index++];
+        return c;
     }
 
     public char peekChar() {
@@ -53,9 +56,23 @@ public class SourceCursor {
     }
 
     public void skipWhitespaces() throws IOException {
+        skipWhitespaces(true);
+    }
+
+    public void skipWhitespaces(boolean includeNewlines) throws IOException {
         while (true) {
             char p = peekChar();
             if (Character.isWhitespace(p)) {
+                if (!includeNewlines && p == '\n') {
+                    break;
+                }
+                if (!includeNewlines && p == '\r') {
+                    char bn = nextChar();
+                    if (bn != '\n') {
+                        error_UnexpectedChar("expected a \\n");
+                    }
+                    break;
+                }
                 nextChar();
             } else {
                 break;
@@ -64,40 +81,46 @@ public class SourceCursor {
     }
 
     public void mark() {
-        this.marker = new State();
+        this.marker = new State(this);
         marker.index = st.index;
         marker.col = st.col;
         marker.row = st.row;
-        marker.history = st.history;
-        marker.historyIndex = st.historyIndex;
-        marker.historyFull = st.historyFull;
+        marker.filename = st.filename;
     }
 
     public void reset() {
         this.st = marker;
         if (st == null) {
-            st = new State();
+            st = new State(this);
         }
     }
 
-    public void error_UnexpectedChar(char... expected) throws IOException {
-        errorMessage = String.format("Found '%s', expected: %s", st.lastChar, Arrays.toString(expected));
+    @SuppressWarnings("all")
+    public @NotNull Infallible error_UnexpectedChar(char... expected) throws IOException {
+        errorMessage = String.format("Found '%s', expected: %s", st.cursor.source[st.index], Arrays.toString(expected));
         buildError();
+        return Infallible.loop();
     }
 
-    public void error_UnexpectedChar(String expected) throws IOException {
-        errorMessage = String.format("Found '%s' -> %s", st.lastChar, expected);
+    @SuppressWarnings("all")
+    public @NotNull Infallible error_UnexpectedChar(String expected) throws IOException {
+        errorMessage = String.format("Found '%s' -> %s", st.cursor.source[st.index], expected);
         buildError();
+        return Infallible.loop();
     }
 
-    public void error_EndOfFile() throws IOException {
+    @SuppressWarnings("all")
+    public @NotNull Infallible error_EndOfFile() throws IOException {
         errorMessage = "Unexpected end of file reached, more content is required to continue parsing.";
         buildError();
+        return Infallible.loop();
     }
 
-    public void error(String msg) throws IOException {
+    @SuppressWarnings("all")
+    public @NotNull Infallible error(String msg) throws IOException {
         errorMessage = msg;
         buildError();
+        return Infallible.loop();
     }
 
     private void buildError() throws IOException {
@@ -117,53 +140,80 @@ public class SourceCursor {
         throw new IOException(message);
     }
 
-    public static class EOF extends IOException {}
+    public boolean peekMatches(String match) {
+        return peekMatches(0, match);
+    }
 
-    private static class State {
+    public boolean peekMatches(int dist, String match) {
+        for (int i = 0; i < match.length(); i++) {
+            if (peekChar(dist + i) != match.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void consume(int n) throws IOException {
+        for (int i = 0; i < n; i++) {
+            nextChar();
+        }
+    }
+
+    public State copyState() {
+        return st.copy();
+    }
+
+    public void skipUntilNewline() throws IOException {
+        while (peekChar() != '\n' && peekChar() != '\r') {
+            if (peekChar() == '\0') break;
+            nextChar();
+        }
+        while (peekChar() == '\n' || peekChar() == '\r') {
+            if (peekChar() == '\0') break;
+            nextChar();
+        }
+    }
+
+    public int getLine() {
+        return st.row;
+    }
+
+    public static class State {
+        private final SourceCursor cursor;
         private int index;
         private int col, row;
-        private char lastChar;
-        private char[] history;
-        private int historyIndex;
-        private boolean historyFull;
+        private String filename;
 
-        private State() {
-            this.history = new char[ERROR_HISTORY_SIZE];
+        private State(SourceCursor cursor) {
+            this.cursor = cursor;
             this.col = 0;
             this.row = 1;
         }
 
         private void onChar() {
-            if (lastChar == '\n') {
+            if (cursor.source[index] == '\n') {
                 row++;
                 col = 1;
             } else {
                 col++;
             }
-
-            history[historyIndex] = lastChar;
-            historyIndex++;
-            if (historyIndex >= ERROR_HISTORY_SIZE) {
-                historyIndex = 0;
-                historyFull = true;
-            }
         }
 
-        private String buildHistory() {
-            if (historyFull) {
-                StringBuilder builder = new StringBuilder(ERROR_HISTORY_SIZE);
-                for (int i = 0; i < ERROR_HISTORY_SIZE; i++) {
-                    builder.append(history[(i + historyIndex) % ERROR_HISTORY_SIZE]);
-                }
-                return builder.toString();
-            } else {
-                int length = historyIndex == 0 ? ERROR_HISTORY_SIZE : historyIndex;
-                StringBuilder builder = new StringBuilder(length);
-                for (int i = 0; i < length; i++) {
-                    builder.append(history[i]);
-                }
-                return builder.toString();
-            }
+        public String buildHistory() {
+            int histStart = Math.max(0, index - ERROR_HISTORY_SIZE);
+            return new String(cursor.source, histStart, index - histStart);
+        }
+
+        public String createExceptionMessage(String message) {
+            return String.format("%s [%d:%d]: %s%n%s <<< HERE", filename, row, col, message, buildHistory());
+        }
+
+        public State copy() {
+            State copy = new State(cursor);
+            copy.col = col;
+            copy.row = row;
+            copy.index = index;
+            return copy;
         }
     }
 }
