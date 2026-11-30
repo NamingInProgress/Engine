@@ -1,7 +1,6 @@
 package com.vke.api.assets;
 
-import com.vke.core.assets.AssetException;
-
+import java.io.IOException;
 import java.util.Collection;
 
 public interface BundleExchange {
@@ -11,5 +10,5 @@ public interface BundleExchange {
     void forceUnload(String bundle);
     void forceUnload(Collection<String> bundles);
 
-    void commit() throws AssetException;
+    void commit() throws IOException;
 }

@@ -4,7 +4,6 @@ import com.vke.api.app.App;
 import com.vke.api.app.Version;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.window.Window;
-import com.vke.core.assets.CacheHandler;
 import com.vke.core.framable.service.FramableManager;
 import com.vke.core.mesh.MeshPrefab;
 import com.vke.api.event.EventBus;
@@ -45,6 +44,8 @@ public class VKEngine extends Context {
 
     private final List<String> namespaces;
 
+    private final Map<String, String> properties;
+
     public VKEngine(EngineCreateInfo createInfo) {
         super(Namespace.of(VKE_NAMESPACE));
 
@@ -66,6 +67,8 @@ public class VKEngine extends Context {
 
         framableManager = service(Services.FRAMABLE_MANAGER);
         windowManager = service(Services.WINDOW_MANAGER);
+
+        this.properties = new HashMap<>();
 
         registerSerializers();
     }
@@ -146,11 +149,20 @@ public class VKEngine extends Context {
         return new ModuleContext(Namespace.of(namespace), this);
     }
 
+    @Override
+    public void setProperty(String name, String value) {
+        properties.put(name, value);
+    }
+
+    @Override
+    public String getProperty(String name) {
+        return properties.get(name);
+    }
+
     private void registerSerializers() {
         MeshPrefab.registerSerializers();
         Identifier.registerSerializers();
         FileIdentifier.registerSerializers();
-        CacheHandler.registerSerializers();
     }
 
     public EngineCreateInfo getCreateInfo() {

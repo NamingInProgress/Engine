@@ -47,6 +47,18 @@ public abstract class Context implements Namespace {
 
     public abstract VKEngine getEngine();
 
+    public void setProperty(String name, String value) {
+        getEngine().setProperty(name, value);
+    }
+
+    public String getProperty(String name) {
+        return getEngine().getProperty(name);
+    }
+
+    public boolean hasProperty(String name) {
+        return getProperty(name) != null;
+    }
+
     @SuppressWarnings("unchecked")
     public <T extends Service> T service(String key) {
         Service service = getEngine().getServiceManager().service(key);
