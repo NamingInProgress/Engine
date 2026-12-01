@@ -197,4 +197,18 @@ public class Option<T> {
         if (isSome()) return value;
         return null;
     }
+
+    public Option<T> or(Option<T> fallback) {
+        if (isNone()) {
+            return fallback;
+        }
+        return this;
+    }
+
+    public Option<T> orElse(Supplier<Option<T>> fallback) {
+        if (isNone()) {
+            return fallback.get();
+        }
+        return this;
+    }
 }
