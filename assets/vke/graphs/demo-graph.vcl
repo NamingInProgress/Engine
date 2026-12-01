@@ -21,17 +21,20 @@
             </outputs>
         </render-pass>
 
-<!--        <render-pass name="post" parent="vke:post">-->
-<!--            <inputs>-->
-<!--                <input name="colorIn" source="skybox.colorOut"/>-->
-<!--            </inputs>-->
-<!--            <data>-->
-<!--                <stages>-->
-<!--                    <stage name="bloom"/>-->
-<!--                </stages>-->
-<!--            </data>-->
-<!--        </render-pass>-->
+        <render-pass name="post" parent="vke:post">
+            <inputs>
+                <input name="colorIn" source="skybox.colorOut"/>
+                <input name="depthIn" source="skybox.depthOut"/>
+                <input name="normalIn" source="main.gbuf_normal"/>
+            </inputs>
+            <data>
+                <stages>
+                    <stage name="bloom"/>
+<!--                    <stage name="normal-render"/>-->
+                </stages>
+            </data>
+        </render-pass>
 
-        <image-to-screen source="skybox.colorOut"/>
+        <image-to-screen source="post.colorOut"/>
     </passes>
 </render-graph>

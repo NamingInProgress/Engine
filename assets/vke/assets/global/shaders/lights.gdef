@@ -118,8 +118,6 @@ vec3 calculateLighting(vec3 N, vec3 V, vec3 fragPos, MaterialInputs mat) {
         }
         vec3 H = normalize(V + L);
 
-//        float attenuation = 1.0f / (distance * distance);
-//        vec3 radiance = l.color * getAttenuation(l, distance) * l.intensity;
         vec3 radiance = getRadiance(l, L) * getAttenuation(l, distance);
 
         vec3 F = fresnelSchlick(max(dot(H, V), 0.0), defaultF0(mat.baseColor, mat.metallic));

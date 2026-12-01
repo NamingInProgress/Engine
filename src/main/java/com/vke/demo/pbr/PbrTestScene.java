@@ -21,6 +21,7 @@ import com.vke.impl.gameobject.controller.FreecamController;
 import com.vke.impl.gameobject.convenientapi.GameAudio;
 import com.vke.impl.gameobject.convenientapi.GameMeshes;
 import com.vke.impl.gameobject.convenientapi.GameObjects;
+import com.vke.impl.rendering.debug.DebugContext;
 import org.joml.Vector3f;
 
 import java.io.IOException;
@@ -47,46 +48,46 @@ public class PbrTestScene extends Scene {
     public void onLoad() throws Exception {
         GameObject go, g1, g2;
         go = GameObjects.staticMesh(context);
-//        g1 = GameObjects.staticMesh(context);
-//        g2 = GameObjects.staticMesh(context);
+        g1 = GameObjects.staticMesh(context);
+        g2 = GameObjects.staticMesh(context);
+
+        GameMeshes.setMeshStatic(go, context.id("models/ball.obj"));
+        GameMeshes.setMeshStatic(g1, context.id("models/support.obj"));
+        GameMeshes.setMeshStatic(g2, context.id("models/ring.obj"));
+
+        GameMeshes.setMaterialStatic(go, "materials/ball_base.vcl");
+        GameMeshes.setMaterialStatic(g1, "materials/support.vcl");
+        GameMeshes.setMaterialStatic(g2, "materials/ring.vcl");
+
+//        GameMeshes.setMeshStatic(go, "sphere.obj");
 //
-//        GameMeshes.setMeshStatic(go, context.id("models/ball.obj"));
-//        GameMeshes.setMeshStatic(g1, context.id("models/support.obj"));
-//        GameMeshes.setMeshStatic(g2, context.id("models/ring.obj"));
+//        BaseLayer base = new BaseLayer(RgbColor.WHITE, BaseLayer.ALBEDO, BaseLayer.NORMAL, BaseLayer.METALLIC_ROUGHNESS, BaseLayer.METALLIC_ROUGHNESS, BaseLayer.OCCLUSION, BaseLayer.EMISSIVE, BaseLayer.SPECULAR);
 //
-//        GameMeshes.setMaterialStatic(go, "materials/ball_base.vcl");
-//        GameMeshes.setMaterialStatic(g1, "materials/support.vcl");
-//        GameMeshes.setMaterialStatic(g2, "materials/ring.vcl");
-
-        GameMeshes.setMeshStatic(go, "sphere.obj");
-
-        BaseLayer base = new BaseLayer(RgbColor.WHITE, BaseLayer.ALBEDO, BaseLayer.NORMAL, BaseLayer.METALLIC_ROUGHNESS, BaseLayer.METALLIC_ROUGHNESS, BaseLayer.OCCLUSION, BaseLayer.EMISSIVE, BaseLayer.SPECULAR);
-
-        for (int row = 0; row < nrRows; ++row) {
-            for (int col = 0; col < nrColumns; ++col) {
-                BaseLayer m = (BaseLayer) base.copy();
-                GameObject g = go.duplicate();
-
-                m.roughnessScale = Math.clamp((float)col / (float)nrColumns, 0.05f, 1.0f);
-                m.metallicScale = (float)row / (float)nrRows;
-
-                Material mat = new Material(getRenderSystem(), List.of(m));
-                getRenderSystem().materialManager().registerMaterial(mat);
-
-                if (row == 0 && col == 0) {
-                    GameMeshes.setMaterialStatic(g, "vke:materials/rusty_ball.vcl");
-                } else {
-                    GameMeshes.setMaterialStatic(g, mat);
-                }
-
-                g.getTransform().setXYZ(
-                        (float)(col - (nrColumns / 2)) * spacing,
-                        (float)(row - (nrRows / 2)) * spacing,
-                        -2.0f);
-            }
-        }
-
-        go.destroy();
+//        for (int row = 0; row < nrRows; ++row) {
+//            for (int col = 0; col < nrColumns; ++col) {
+//                BaseLayer m = (BaseLayer) base.copy();
+//                GameObject g = go.duplicate();
+//
+//                m.roughnessScale = Math.clamp((float)col / (float)nrColumns, 0.05f, 1.0f);
+//                m.metallicScale = (float)row / (float)nrRows;
+//
+//                Material mat = new Material(getRenderSystem(), List.of(m));
+//                getRenderSystem().materialManager().registerMaterial(mat);
+//
+//                if (row == 0 && col == 0) {
+//                    GameMeshes.setMaterialStatic(g, "vke:materials/rusty_ball.vcl");
+//                } else {
+//                    GameMeshes.setMaterialStatic(g, mat);
+//                }
+//
+//                g.getTransform().setXYZ(
+//                        (float)(col - (nrColumns / 2)) * spacing,
+//                        (float)(row - (nrRows / 2)) * spacing,
+//                        -2.0f);
+//            }
+//        }
+//
+//        go.destroy();
 
         PointLightGameObject lightBase = new PointLightGameObject(context);
         lightBase.spawn();
@@ -109,6 +110,7 @@ public class PbrTestScene extends Scene {
 
 //        getEnvironment().setEnvironmentMap("cubemaps/something.png");
         getEnvironment().setEnvironmentMap("cubemaps/output.exr");
+//        getEnvironment().setEnvironmentMap("Blobbies.exr");
         setupInputAndCamera();
     }
 
@@ -148,6 +150,10 @@ public class PbrTestScene extends Scene {
     @Override
     public void onPrepareRendering(GraphContext context) {
         handleInput();
+
+        DebugContext.arrow(new Vector3f(0, 0, 0), new Vector3f(1, 0, 0), RgbColor.RED);
+        DebugContext.arrow(new Vector3f(0, 0, 0), new Vector3f(0, 1, 0), RgbColor.GREEN);
+        DebugContext.arrow(new Vector3f(0, 0, 0), new Vector3f(0, 0, 1), RgbColor.BLUE);
     }
 
     private void handleInput() {

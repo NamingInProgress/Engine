@@ -89,7 +89,8 @@ public class DemoScene extends Scene {
 
         setupInputAndCamera();
 
-        getEnvironment().setEnvironmentMap("cubemaps/output.exr");
+//        getEnvironment().setEnvironmentMap("cubemaps/output.exr");
+        getEnvironment().setEnvironmentMap("cubemaps/testMap.exr");
 //        getEnvironment().setEnvironmentMap("cubemaps/something.png");
     }
 
@@ -98,7 +99,7 @@ public class DemoScene extends Scene {
             bear1 = GameObjects.staticMesh(context);
             GameMeshes.setMeshStatic(bear1, "vke:bear.obj");
 
-//            GameMeshes.setMaterialStatic(bear1, "materials/rusty_ball.vcl");
+            GameMeshes.setMaterialStatic(bear1, "materials/ring.vcl");
 
 //            bear2 = bear1.duplicate();
 //            GameMeshes.setMaterialStatic(bear2, "vke:materials/bear.vcl");

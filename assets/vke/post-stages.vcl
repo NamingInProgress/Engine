@@ -18,4 +18,12 @@
         <name>bloom</name>
         <class>com.vke.impl.rendering.post.BloomPostEffect</class>
     </custom-stage>
+    <custom-stage>
+        <name>depth-render</name>
+        <class>com.vke.impl.rendering.post.DepthRenderingPostEffect</class>
+    </custom-stage>
+    <custom-stage>
+        <name>normal-render</name>
+        <class>com.vke.impl.rendering.post.NormalRenderingPostEffect</class>
+    </custom-stage>
 </stages>
