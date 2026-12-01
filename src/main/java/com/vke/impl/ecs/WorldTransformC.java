@@ -15,10 +15,13 @@ public class WorldTransformC implements Component {
 
     @Span(16)
     public float[] worldMatrix;
+    @Span(16)
+    public float[] hierarchyMatrix;
 
     @Override
     public void initialize(int i) {
         System.arraycopy(Inner.ID_MAT, 0, worldMatrix, i, 16);
+        System.arraycopy(Inner.ID_MAT, 0, hierarchyMatrix, i, 16);
     }
 
     @Contract(mutates = "param2")

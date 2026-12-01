@@ -99,7 +99,7 @@ public class DemoScene extends Scene {
             bear1 = GameObjects.staticMesh(context);
             GameMeshes.setMeshStatic(bear1, "vke:bear.obj");
 
-            GameMeshes.setMaterialStatic(bear1, "materials/ring.vcl");
+//            GameMeshes.setMaterialStatic(bear1, "materials/rusty_ball.vcl");
 
 //            bear2 = bear1.duplicate();
 //            GameMeshes.setMaterialStatic(bear2, "vke:materials/bear.vcl");

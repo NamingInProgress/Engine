@@ -54,7 +54,7 @@ public class LightManagerImpl implements LightManager {
 
         @Override
         public ComponentMask getMask() {
-            return new ComponentMask(DirectionalLightC.ID, TransformC.ID);
+            return new ComponentMask(DirectionalLightC.ID, WorldTransformC.ID);
         }
 
         @Override
@@ -90,7 +90,7 @@ public class LightManagerImpl implements LightManager {
 
         @Override
         public ComponentMask getMask() {
-            return new ComponentMask(SpotLightC.ID, TransformC.ID);
+            return new ComponentMask(SpotLightC.ID, WorldTransformC.ID);
         }
 
         @Override
@@ -129,7 +129,7 @@ public class LightManagerImpl implements LightManager {
 
         @Override
         public ComponentMask getMask() {
-            return new ComponentMask(PointLightC.ID, TransformC.ID);
+            return new ComponentMask(PointLightC.ID, WorldTransformC.ID);
         }
 
         @Override

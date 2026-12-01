@@ -9,6 +9,7 @@ import com.vke.core.game.object.controller.GameObjectController;
 import com.vke.core.game.scene.service.HierarchyManager;
 import com.vke.core.game.scene.NodeHierarchy;
 import com.vke.core.services2.Services;
+import com.vke.impl.ecs.LocalTransformC;
 import com.vke.impl.ecs.TransformC;
 import com.vke.impl.ecs.WorldTransformC;
 import com.vke.utils.StringUtils;
@@ -18,7 +19,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 
 public abstract class AbstractGameObject implements GameObject {
-    public static final int[] TRANSFORM_IDS = {TransformC.ID, WorldTransformC.ID};
+    public static final int[] TRANSFORM_IDS = {TransformC.ID, LocalTransformC.ID, WorldTransformC.ID};
 
     protected final Context ctx;
     protected final EcsManager ecs;
@@ -29,6 +30,7 @@ public abstract class AbstractGameObject implements GameObject {
     private ComponentMask mask;
 
     private final GameObjectTransform transform;
+    private final GameObjectTransform localTransform;
     private final NodeHierarchy hierarchy;
 
     public AbstractGameObject(Context ctx) {
@@ -41,7 +43,8 @@ public abstract class AbstractGameObject implements GameObject {
         this.activeRefs = new HashSet<>();
         this.mask = createMask();
 
-        this.transform = new GameObjectTransform(this, hierarchy);
+        this.transform = new GameObjectTransform(this, TransformC.ID, hierarchy);
+        this.localTransform = new GameObjectTransform(this, LocalTransformC.ID, hierarchy);
     }
 
     protected abstract ComponentMask createMask();
@@ -69,6 +72,12 @@ public abstract class AbstractGameObject implements GameObject {
         }
     }
 
+    private void setupComponents() {
+        //initialize the component
+        getTransform().transformComponent();
+        getLocalTransform().transformComponent();
+    }
+
     @Override
     public void spawn() {
         if (this.entityId != -1) throw new IllegalStateException("Cannot spawn 2 entities from the same game object.");
@@ -80,8 +89,7 @@ public abstract class AbstractGameObject implements GameObject {
             }
         })[0];
 
-        //initialize the component
-        getTransform().transformComponent();
+        setupComponents();
 
         hierarchy.addChild(-1, entityId);
         hierarchy.spawned(entityId, this);
@@ -92,6 +100,11 @@ public abstract class AbstractGameObject implements GameObject {
     @Override
     public GameObjectTransform getTransform() {
         return transform;
+    }
+
+    @Override
+    public GameObjectTransform getLocalTransform() {
+        return localTransform;
     }
 
     @Override
@@ -143,7 +156,9 @@ public abstract class AbstractGameObject implements GameObject {
             }
             GameObject obj = _createFromSpawnedEntity(entityId);
             //init transform as well
-            obj.getTransform().transformComponent();
+            if (obj instanceof AbstractGameObject ago) {
+                ago.setupComponents();
+            }
 
             obj.onSpawned();
             hierarchy.addChild(-1, entityId);
