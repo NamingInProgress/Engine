@@ -25,15 +25,11 @@ public class AssetEvents {
 
     public static class AssetLoaded extends Event {
         public final AssetHandle<?> handle;
-        public final Identifier assetName;
-        public final String namespace;
         public final BundleLoad bundleLoadEvent;
         public final int queuePosition;
 
-        public AssetLoaded(AssetHandle<?> handle, Identifier assetName, String namespace, BundleLoad bundleLoadEvent, int queuePosition) {
+        public AssetLoaded(AssetHandle<?> handle, BundleLoad bundleLoadEvent, int queuePosition) {
             this.handle = handle;
-            this.assetName = assetName;
-            this.namespace = namespace;
             this.bundleLoadEvent = bundleLoadEvent;
             this.queuePosition = queuePosition;
         }
@@ -61,16 +57,10 @@ public class AssetEvents {
 
     public static class AssetUnloaded extends Event {
         public final AssetHandle<?> handle;
-        public final Identifier assetName;
-        public final String namespace;
-        public final BundleUnload bundleUnloadEvent;
         public final int queuePosition;
 
-        public AssetUnloaded(AssetHandle<?> handle, Identifier assetName, String namespace, BundleUnload bundleUnloadEvent, int queuePosition) {
+        public AssetUnloaded(AssetHandle<?> handle, int queuePosition) {
             this.handle = handle;
-            this.assetName = assetName;
-            this.namespace = namespace;
-            this.bundleUnloadEvent = bundleUnloadEvent;
             this.queuePosition = queuePosition;
         }
     }

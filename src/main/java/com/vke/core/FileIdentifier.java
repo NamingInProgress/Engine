@@ -3,7 +3,6 @@ package com.vke.core;
 import com.vke.api.serializer.Loader;
 import com.vke.api.serializer.Saver;
 import com.vke.api.serializer.Serializer;
-import com.vke.core.assets.AssetException;
 import com.vke.core.serializer.LoadException;
 import com.vke.core.serializer.SaveException;
 import com.vke.utils.Utils;
@@ -69,9 +68,9 @@ public class FileIdentifier {
         return new FileIdentifier(isJavaEmbed, path.extendRaw(extra), prefix);
     }
 
-    public FileIdentifier addCachePath() throws AssetException {
+    public FileIdentifier addCachePath() throws IOException {
         if (isJavaEmbed) {
-            throw new AssetException("Cannot create cache path for embedded resource");
+            throw new IOException("Cannot create cache path for embedded resource");
         }
         return new FileIdentifier(isJavaEmbed, path, prefix + "/.cache");
     }

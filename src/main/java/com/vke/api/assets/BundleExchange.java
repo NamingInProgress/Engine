@@ -1,14 +1,16 @@
 package com.vke.api.assets;
 
+import com.vke.core.Identifier;
+
 import java.io.IOException;
 import java.util.Collection;
 
 public interface BundleExchange {
-    void load(String bundle);
-    void loadAll(Collection<String> bundles);
+    void load(Identifier bundle);
+    void loadAll(Collection<Identifier> bundles);
 
-    void forceUnload(String bundle);
-    void forceUnload(Collection<String> bundles);
+    void forceUnload(Identifier bundle);
+    void forceUnload(Collection<Identifier> bundles);
 
     void commit() throws IOException;
 }

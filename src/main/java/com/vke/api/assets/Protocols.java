@@ -1,12 +1,15 @@
 package com.vke.api.assets;
 
 public class Protocols {
+    public static final String PRIMITIVE_BOOL = "bool";
+    public static final String PRIMITIVE_INT = "int";
+    public static final String PRIMITIVE_FLOAT = "float";
+    public static final String PRIMITIVE_COLOR = "color";
+
     public static final String ANY = "any";
     public static final String PATH = "path";
     public static final String FILE = "file";
     public static final String META = "meta";
-    public static final String PRIMITIVE_BOOL = "bool";
-    public static final String PRIMITIVE_NUMBER = "number";
     public static final String PLAIN = "plain";
     public static final String CONFIG = "config";
     public static final String LANG = "lang";
@@ -31,7 +34,6 @@ public class Protocols {
     public static final String AUDIO_STREAMING = "audio_stream";
     public static final String WAV = "wav";
     public static final String SCHEMA = "schema";
-    public static final String PRIMITIVE_COLOR = "color";
 
     public static final String VKZ = "vkz";
 

@@ -148,6 +148,10 @@ public interface Iter<T> extends Iterable<T> {
         return new Cast<>(this, ignore);
     }
 
+    default Iter<T> exclude(T exclude) {
+        return new Exclude<>(this, exclude);
+    }
+
     //term methods
 
     default void forEach(Consumer<? super T> f) {

@@ -2,22 +2,33 @@ package com.vke.core.assets2.bundle;
 
 import com.vke.api.assets.AssetHandle;
 import com.vke.core.Identifier;
+import com.vke.core.assets2.AssetEvents;
 import com.vke.core.assets2.Assets;
+import com.vke.core.assets2.service.AssetManagerBaseImpl;
+import com.vke.core.thread.Task;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 public class Bundle {
     private final Identifier bundleName;
     private final HashMap<String, AssetHandle<?>> handles;
+    private final AssetManagerBaseImpl baseImpl;
 
-    public Bundle(Identifier name) {
+    public Bundle(Identifier name, AssetManagerBaseImpl baseImpl) {
         this.bundleName = name;
+        this.baseImpl = baseImpl;
         this.handles = new HashMap<>();
     }
 
     public String getNamespace() {
         return bundleName.getNamespace();
+    }
+
+    public Identifier getBundleName() {
+        return bundleName;
     }
 
     public void extend(Bundle bundle) {
@@ -37,13 +48,46 @@ public class Bundle {
         handles.put(assetName.getPath(), assetHandle);
     }
 
-    public void preload() {
-
+    public synchronized void preload() {
+        int totalAssets = handles.size();
+        baseImpl.getAssetThread().addTask(() -> {
+            AssetEvents.BundleLoad bundleLoadEvent = new AssetEvents.BundleLoad(bundleName, totalAssets);
+            baseImpl.fireEvent(bundleLoadEvent);
+            int pos = 0;
+            for (AssetHandle<?> handle : handles.values()) {
+                baseImpl.fireEvent(new AssetEvents.AssetLoaded(handle, bundleLoadEvent, pos));
+                pos++;
+            }
+            baseImpl.fireEvent(new AssetEvents.BundleLoaded(bundleName, totalAssets));
+        });
     }
 
     public void unload() {
+        int totalAssets = handles.size();
+        baseImpl.fireEvent(new AssetEvents.BundleUnload(bundleName, totalAssets));
+        int pos = 0;
         for (AssetHandle<?> handle : handles.values()) {
             handle.free();
+            baseImpl.fireEvent(new AssetEvents.AssetUnloaded(handle, pos));
+            pos++;
         }
+        baseImpl.fireEvent(new AssetEvents.BundleUnloaded(bundleName, totalAssets));
+    }
+
+    public AssetHandle<?> findAsset(String assetName) {
+        return handles.get(assetName);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof Bundle other) {
+            return Objects.equals(bundleName, other.bundleName);
+        }
+        return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return bundleName.hashCode();
     }
 }

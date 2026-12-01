@@ -8,6 +8,13 @@ import java.util.Objects;
 public interface XmlNode {
     String DEFAULT_NAMESPACE = "xml";
 
+    static Identifier ensureNamespace(Identifier identifier, String namespace) {
+        if (DEFAULT_NAMESPACE.equals(identifier.getNamespace())) {
+            return new Identifier(namespace, identifier.getPath());
+        }
+        return identifier;
+    }
+
     default String describePositionInDoc() {
         return "";
     }
