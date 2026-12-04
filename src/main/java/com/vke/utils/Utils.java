@@ -4,6 +4,7 @@ import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.utils.OSType;
+import com.vke.core.assets2.assetfile.function.ValueType;
 import com.vke.core.file.jpeg.jfif.JfifMarker;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
 import com.vke.utils.functionalinterface.FaultySupplier;
@@ -384,5 +385,10 @@ public class Utils {
             if (nullable == null) return name;
         }
         return null;
+    }
+
+    @SafeVarargs
+    public static <T> T[] arr(T... arr) {
+        return arr;
     }
 }

@@ -3,19 +3,18 @@ package com.vke.core.rendering.texture;
 import com.vke.api.event.EventBus;
 import com.vke.api.event.EventListener;
 import com.vke.api.event.SubscribeEvent;
-import com.vke.api.rendering.abstraction.renderer.data.TextureManager;
 import com.vke.api.rendering.abstraction.renderer.data.Sampler;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.TextureManager;
 import com.vke.api.rendering.vulkan.descriptors2.handles.other.array.CISArrayHandle;
 import com.vke.core.Context;
-import com.vke.core.event.events.assets.AssetLoadEvent;
-import com.vke.core.rendering.vulkan.descriptor.EngineDescriptorSetsManager;
+import com.vke.core.assets2.AssetEvents;
 import com.vke.core.rendering.Samplers;
+import com.vke.core.rendering.vulkan.descriptor.EngineDescriptorSetsManager;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import com.vke.core.rendering.vulkan.service.VulkanRenderer;
 import com.vke.core.services2.Services;
 
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
@@ -45,8 +44,8 @@ public class VulkanTextureManager implements TextureManager, EventListener {
     }
 
     @SubscribeEvent
-    public void onAssetLoad(AssetLoadEvent e) {
-        var obj = e.desc.handle().get();
+    public void onAssetLoad(AssetEvents.AssetLoaded e) {
+        var obj = e.handle.get();
         if (obj instanceof Texture tex) {
             registerTexture(tex);
         }

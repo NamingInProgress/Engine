@@ -62,7 +62,6 @@ public class VkeXmlParser extends AbstractParser<XmlDocument> implements XmlPars
     }
 
     private XmlNode parseNode(XmlTokenizer tokenizer, XmlNode parent) throws IOException {
-        tokenizer.setMode(XmlTokenizer.Mode.Head);
         tokenizer.expectAnyOf(XmlTT.LTri);
         if (tokenizer.peek(XmlTT.QMark)) {
             tokenizer.consume(1);
@@ -107,15 +106,18 @@ public class VkeXmlParser extends AbstractParser<XmlDocument> implements XmlPars
     }
 
     private void parseChars0(XmlTokenizer tokenizer, XmlTT tt, boolean allowEntities, StringBuilder dst) throws IOException {
-        if (allowEntities) {
-            if (tokenizer.peek(XmlTT.Entity)) {
+        while (true) {
+            if (allowEntities && tokenizer.peek(XmlTT.Entity)) {
                 String resolved = resolveEntity(tokenizer.next().getContent());
                 dst.append(resolved);
-                parseChars0(tokenizer, tt, true, dst);
+            } else if (tokenizer.peek(tt)) {
+                dst.append(tokenizer.next().getContent());
+                if (!allowEntities) {
+                    return;
+                }
+            } else {
+                return;
             }
-        }
-        while (tokenizer.peek(tt)) {
-            dst.append(tokenizer.next().getContent());
         }
     }
 

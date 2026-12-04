@@ -4,21 +4,16 @@ import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
 import com.vke.utils.Utils;
 import com.vke.utils.iter.Iter;
-import com.vke.utils.iter.helpers.Option;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.util.*;
-import java.util.jar.JarEntry;
-import java.util.jar.JarFile;
 import java.util.stream.Stream;
 
 public class FileUtils {
@@ -211,19 +206,19 @@ public class FileUtils {
 
     public record WalkedFile(String name, boolean isFile) {}
 
-    public static String getFileName(Path path) {
+    public static String getFilename(Path path) {
         return path.getFileName().toString();
     }
 
     public static String getExtension(Path path) {
-        String filename = getFileName(path);
+        String filename = getFilename(path);
         int dot = filename.lastIndexOf('.');
         if (dot == -1) return null;
         return filename.substring(dot + 1);
     }
 
     public static String getFileNickname(Path path) {
-        String filename = getFileName(path);
+        String filename = getFilename(path);
         int dot = filename.lastIndexOf('.');
         if (dot == -1) return null;
         return filename.substring(0, dot);

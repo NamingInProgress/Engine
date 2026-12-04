@@ -1,16 +1,18 @@
 package com.vke.core.rendering.rp.queue;
 
 import com.carrotsearch.hppc.ObjectIntHashMap;
+import com.vke.api.assets.LazyAssetHandle;
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.config.ConfigDocument;
-import com.vke.api.parsing.config.node.ConfigNode;
-import com.vke.api.parsing.config.schema.ConfigSchema;
-import com.vke.api.parsing.config.schema.SchemaMismatchException;
+import com.vke.api.parsing.schema.SchemaMismatchException;
+import com.vke.api.parsing.schema.XmlSchema;
+import com.vke.api.parsing.xml.XmlDocument;
+import com.vke.api.parsing.xml.XmlParser;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
-import com.vke.core.assets.handles.LazyAssetHandle;
+import com.vke.core.parsing.config.xml.VkeXmlParser;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
 import com.vke.core.rendering.rp.RenderKeyable;
 
@@ -20,7 +22,7 @@ import java.util.Arrays;
 
 public class RenderQueueHandler {
 
-    private static final LazyAssetHandle<ConfigSchema> SCHEMA = R.schemas.get("render-queues.vks");
+    private static final LazyAssetHandle<XmlSchema> SCHEMA = R.schemas.get("render-queues.vks");
     private static final int VKE_RENDER_QUEUE_COUNT = 2;
 
     public final ObjectIntHashMap<Identifier> map = new ObjectIntHashMap<>();
@@ -64,15 +66,17 @@ public class RenderQueueHandler {
         if (!file.existsFile()) return;
 
         try {
-            ConfigDocument doc = ConfigDocument.parseIdentifier(file);
-            doc.validate(SCHEMA.assume(ctx), file);
+            XmlParser parser = new VkeXmlParser();
+            parser.setSource(file);
+            XmlDocument doc = parser.parse(ctx);
+            doc.validate(SCHEMA.assume(ctx));
 
-            ConfigNode root = doc.getRoot().getObject("render-queues");
-            for (ConfigNode renderQueue : root.asArray().values()) {
-                String name = renderQueue.getString("name");
+            XmlNode root = doc.getRoot();
+            for (XmlNode renderQueue : root.down()) {
+                String name = renderQueue.getAttrText("name");
                 Identifier ident = ctx.id(name);
 
-                String className = renderQueue.getString("class");
+                String className = renderQueue.getAttrText("class");
                 Class<? extends RenderQueueExecutor<?>> executorClass = (Class<? extends RenderQueueExecutor<?>>) Class.forName(className);
 
                 registerExecutor(ctx, executorClass, ident);

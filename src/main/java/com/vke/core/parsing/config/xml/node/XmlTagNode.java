@@ -33,6 +33,6 @@ public class XmlTagNode extends XmlAbstractNode {
 
     @Override
     public String describePositionInDoc() {
-        return cursorState.buildHistory() + " <<< HERE";
+        return cursorState.buildHistory();
     }
 }

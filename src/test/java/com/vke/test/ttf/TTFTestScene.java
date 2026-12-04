@@ -1,12 +1,12 @@
 package com.vke.test.ttf;
 
+import com.vke.api.assets.LazyAssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.font.FontFace;
 import com.vke.api.rendering.abstraction.draw.VertexConsumer;
 import com.vke.api.scene.Scene;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
-import com.vke.core.assets.handles.LazyAssetHandle;
 import com.vke.core.color.RgbColor;
 import com.vke.core.draw.ShapeRenderer;
 import com.vke.core.draw.ShapeRendererVertex;

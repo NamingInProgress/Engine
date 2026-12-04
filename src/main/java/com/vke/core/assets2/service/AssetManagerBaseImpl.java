@@ -5,12 +5,15 @@ import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.BundleExchange;
 import com.vke.api.event.Event;
 import com.vke.api.event.EventBus;
-import com.vke.api.services2.ServiceImpl;
+import com.vke.api.services2.ScopedServiceImpl;
+import com.vke.core.Context;
 import com.vke.core.Identifier;
 import com.vke.core.VKEngine;
 import com.vke.core.assets2.AssetContext;
 import com.vke.core.assets2.AssetEvents;
 import com.vke.core.assets2.AssetfileExecutor;
+import com.vke.core.assets2.assetfile.function.builtin.__BuiltinFunctions;
+import com.vke.core.assets2.assetfile.stage.builtin.__BuiltinStages;
 import com.vke.core.assets2.bundle.Bundle;
 import com.vke.core.assets2.bundle.BundleCollector;
 import com.vke.core.assets2.bundle.NamespaceBundles;
@@ -21,7 +24,7 @@ import com.vke.core.thread.TaskProcessor;
 import java.io.IOException;
 import java.util.*;
 
-public class AssetManagerBaseImpl extends ServiceImpl implements AssetManager {
+public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedImpl> implements AssetManager {
     private EventBus ev;
     private AssetContext context;
     private Scoped<NamespaceBundles> bundles;
@@ -37,6 +40,8 @@ public class AssetManagerBaseImpl extends ServiceImpl implements AssetManager {
         this.ev = engine.EVENT_BUS;
         this.context = new AssetContext(engine);
         VkeInPlaceAssets.register(context);
+        __BuiltinFunctions.register(context);
+        __BuiltinStages.register(context);
 
         this.bundles = new Scoped<>(namespace -> new NamespaceBundles(namespace, this));
         this.assetfiles = new Scoped<>(namespace -> new AssetfileExecutor(namespace, context));
@@ -54,16 +59,17 @@ public class AssetManagerBaseImpl extends ServiceImpl implements AssetManager {
     }
 
     @Override
-    public AssetHandle<?> getAsset(Identifier name) {
+    @SuppressWarnings("unchecked")
+    public <T> AssetHandle<T> getAsset(Identifier name) {
         NamespaceBundles bs = bundles.lowkForNamespace(name.getNamespace());
         if (bs != null) {
-            return bs.findAsset(name.getPath());
+            return (AssetHandle<T>) bs.findAsset(name.getPath());
         }
         return null;
     }
 
     @Override
-    public AssetHandle<?> getAsset(String name) {
+    public <T> AssetHandle<T> getAsset(String name) {
         return getAsset(engine.id(name));
     }
 
@@ -151,5 +157,10 @@ public class AssetManagerBaseImpl extends ServiceImpl implements AssetManager {
 
     public void fireEvent(Event event) {
         ev.fire(event);
+    }
+
+    @Override
+    protected AssetManagerScopedImpl createScoped(Context context) {
+        return new AssetManagerScopedImpl(context, this);
     }
 }

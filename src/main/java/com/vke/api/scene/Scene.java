@@ -1,5 +1,6 @@
 package com.vke.api.scene;
 
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.core.Context;
@@ -55,5 +56,5 @@ public abstract class Scene implements Disposable {
         this.loadingScene = loadingScene;
     }
 
-    public void acceptConfig(ConfigNode node) {}
+    public void acceptConfig(XmlNode node) {}
 }

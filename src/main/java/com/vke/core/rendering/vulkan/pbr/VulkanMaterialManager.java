@@ -9,7 +9,7 @@ import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.data.MaterialManager;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.FieldArrayResource;
 import com.vke.api.rendering.pbr.Material;
-import com.vke.core.event.events.assets.AssetLoadEvent;
+import com.vke.core.assets2.AssetEvents;
 import com.vke.core.services2.Services;
 
 public class VulkanMaterialManager implements MaterialManager, EventListener {
@@ -31,8 +31,8 @@ public class VulkanMaterialManager implements MaterialManager, EventListener {
     }
 
     @SubscribeEvent
-    public void onAssetLoad(AssetLoadEvent e) {
-        var obj = e.desc.handle().get();
+    public void onAssetLoad(AssetEvents.AssetLoaded e) {
+        var obj = e.handle.get();
         if (obj instanceof Material mat) {
             registerMaterial(mat);
         }

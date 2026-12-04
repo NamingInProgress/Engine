@@ -1,16 +1,15 @@
 package com.vke.api.scene;
 
 import com.vke.api.assets.BundleExchange;
-import com.vke.api.assets.BundleLoadingCallback;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
-import com.vke.core.assets.service.AssetManagerScopedImpl;
+import com.vke.core.assets2.service.AssetManager;
 import com.vke.core.scene.loading.ConsoleLoadingScene;
 import com.vke.core.services2.Services;
 import com.vke.utils.functionalinterface.FaultyRunnable;
 
-public abstract class LoadingScene extends Scene implements BundleLoadingCallback {
-    protected final AssetManagerScopedImpl assetManager;
+public abstract class LoadingScene extends Scene {
+    protected final AssetManager assetManager;
     private FaultyRunnable onComplete;
 
     public LoadingScene(Identifier name, Context context) {
@@ -32,18 +31,16 @@ public abstract class LoadingScene extends Scene implements BundleLoadingCallbac
         throw new UnsupportedOperationException("LoadingScenes cannot have a loading scene lol!");
     }
 
-    public void loadBundles(java.util.List<String> bundleNames, FaultyRunnable onComplete) throws Exception {
+    public void loadBundles(java.util.List<Identifier> bundleNames, FaultyRunnable onComplete) throws Exception {
         onLoad();
         this.onComplete = onComplete;
-        assetManager.registerLoadCallback(this);
-        BundleExchange exchange = assetManager.beginExchange();
+        BundleExchange exchange = assetManager.beginBundleExchange();
         exchange.loadAll(bundleNames);
         exchange.commit();
     }
 
     protected void completeLoading() throws Exception {
         onUnload();
-        assetManager.removeLoadCallback(this);
         if (onComplete != null) onComplete.run();
     }
 }

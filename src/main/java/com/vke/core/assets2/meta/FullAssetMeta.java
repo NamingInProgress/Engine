@@ -1,31 +1,19 @@
 package com.vke.core.assets2.meta;
 
-import com.vke.api.assets.AssetMeta;
+import com.vke.api.assets.ConfiguredAssetMeta;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.core.Identifier;
 
-public class FullAssetMeta implements AssetMeta {
-    private final String protocol;
-    private final String bundleName;
-    private final Identifier assetName;
+public class FullAssetMeta extends BasicAssetMeta implements ConfiguredAssetMeta {
+    private final XmlNode config;
 
-    public FullAssetMeta(String protocol, String bundleName, Identifier assetName) {
-        this.protocol = protocol;
-        this.bundleName = bundleName;
-        this.assetName = assetName;
+    public FullAssetMeta(String bundleName, Identifier assetName, XmlNode config) {
+        super(bundleName, assetName);
+        this.config = config;
     }
 
     @Override
-    public String getProtocol() {
-        return protocol;
-    }
-
-    @Override
-    public String getBundleName() {
-        return bundleName;
-    }
-
-    @Override
-    public Identifier getAssetName() {
-        return assetName;
+    public XmlNode getConfiguration() {
+        return config;
     }
 }

@@ -3,7 +3,7 @@ package com.vke.core.color;
 import com.carrotsearch.hppc.IntStack;
 import com.vke.api.assets.AssetHandle;
 import com.vke.core.Context;
-import com.vke.core.assets.service.AssetManager;
+import com.vke.core.assets2.service.AssetManager;
 import com.vke.core.geom.GeomUtils;
 import com.vke.core.services2.Services;
 import com.vke.impl.color.HslColor;

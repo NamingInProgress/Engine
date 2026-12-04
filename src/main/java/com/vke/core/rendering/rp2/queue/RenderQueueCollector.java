@@ -1,16 +1,20 @@
 package com.vke.core.rendering.rp2.queue;
 
 import com.carrotsearch.hppc.ObjectIntHashMap;
+import com.vke.api.assets.LazyAssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.parsing.schema.XmlSchema;
 import com.vke.api.parsing.schema.SchemaMismatchException;
+import com.vke.api.parsing.xml.XmlDocument;
+import com.vke.api.parsing.xml.XmlParser;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
-import com.vke.core.assets.handles.LazyAssetHandle;
+import com.vke.core.parsing.config.xml.VkeXmlParser;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
 import com.vke.core.services2.Services;
 import com.vke.utils.exception.Unreachable;
@@ -80,15 +84,18 @@ public class RenderQueueCollector {
         if (!file.existsFile()) return;
 
         try {
-            ConfigDocument doc = ConfigDocument.parseIdentifier(file);
-            doc.validate(RENDER_QUEUE_PROVIDERS_SCHEMA.assume(ctx), file);
+            XmlParser parser = new VkeXmlParser();
+            parser.setSource(file);
+            XmlDocument doc = parser.parse(ctx);
 
-            ConfigNode root = doc.getRoot().getObject("queue-providers");
-            for (ConfigNode provider : root.asArray().values()) {
-                String name = provider.getString("name");
+            doc.validate(RENDER_QUEUE_PROVIDERS_SCHEMA.assume(ctx));
+
+            XmlNode root = doc.getRoot();
+            for (XmlNode provider : root.down()) {
+                String name = provider.getAttrText("name");
                 Identifier ident = ctx.id(name);
 
-                String className = provider.getString("class");
+                String className = provider.getAttrText("class");
                 Class<? extends RenderQueueProvider> providerClass =
                         (Class<? extends RenderQueueProvider>) Class.forName(className);
 
@@ -117,16 +124,18 @@ public class RenderQueueCollector {
         if (!file.existsFile()) return;
 
         try {
-            ConfigDocument doc = ConfigDocument.parseIdentifier(file);
-            doc.validate(RENDER_QUEUES_SCHEMA.assume(ctx), file);
+            XmlParser parser = new VkeXmlParser();
+            parser.setSource(file);
+            XmlDocument doc = parser.parse(ctx);
+            doc.validate(RENDER_QUEUES_SCHEMA.assume(ctx));
 
-            ConfigNode root = doc.getRoot().getObject("render-queues");
-            for (ConfigNode renderQueue : root.asArray().values()) {
-                String name = renderQueue.getString("name");
+            XmlNode root = doc.getRoot();
+            for (XmlNode renderQueue : root.down()) {
+                String name = renderQueue.getAttrText("name");
                 Identifier ident = ctx.id(name);
 
-                String className = renderQueue.getString("class");
-                String type = renderQueue.getString("type");
+                String className = renderQueue.getAttrText("class");
+                String type = renderQueue.getAttrText("type");
                 Identifier typeIdent = ctx.id(type);
                 Class<? extends RenderQueueExecutor<?>> executorClass =
                         (Class<? extends RenderQueueExecutor<?>>) Class.forName(className);

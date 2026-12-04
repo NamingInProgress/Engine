@@ -1,5 +1,7 @@
 package com.vke.core.rendering.pbr.deserialize;
 
+import com.vke.api.parsing.xml.XmlDocument;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.api.rendering.pbr.MaterialLayer;
@@ -19,15 +21,13 @@ public class MaterialDeserializers {
         DESERIALIZERS.put("base-material", new BaseMaterialLayerDeserializer());
     }
 
-    public static Material parse(Context ctx, Identifier id, ConfigDocument doc) {
+    public static Material parse(Context ctx, Identifier id, XmlDocument doc) {
         //doc.validate(SCHEMA.assume(ctx, id.toString()));
 
-        ConfigObjectNode materialNode = doc.getRoot().getObject("material");
+        XmlNode materialNode = doc.getRoot();
         List<MaterialLayer> layers = new ArrayList<>();
-        for (ConfigNode value : materialNode.asArray().values()) {
-            if (!(value instanceof ConfigObjectNode)) continue;
-
-            String parent = value.getStringOption("parent")
+        for (XmlNode value : materialNode.down()) {
+            String parent = value.getAttr("parent").asStringOption()
                     .unwrapOrPanic(new IllegalArgumentException("Material layer must have a parent!"));
 
             MaterialLayerDeserializer<?> deserializer = DESERIALIZERS.get(parent);

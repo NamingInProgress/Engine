@@ -20,6 +20,8 @@ public class Decoders {
         decoders.put(PngDecoder.KEY, PngDecoder::new);
         decoders.put(ObjDecoder.KEY, ObjDecoder::new);
         decoders.put(ExrBmpDecoder.KEY, ExrBmpDecoder::new);
+        decoders.put(XmlDecoder.KEY, XmlDecoder::new);
+        decoders.put(VkzImmDecoder.KEY, VkzImmDecoder::new);
     }
 
     @SuppressWarnings("unchecked")

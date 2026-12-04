@@ -2,12 +2,12 @@ package com.vke.core.services2;
 
 import com.vke.core.EngineCreateInfo;
 import com.vke.core.VKEngine;
+import com.vke.core.assets2.service.AssetManagerAPI;
+import com.vke.core.assets2.service.AssetManagerBaseImpl;
 import com.vke.core.color.service.ColorManagerAPI;
 import com.vke.core.color.service.ColorManagerImpl;
 import com.vke.core.language.service.LanguageManagerAPI;
 import com.vke.core.language.service.LanguageManagerBaseImpl;
-import com.vke.core.assets.service.AssetManagerAPI;
-import com.vke.core.assets.service.AssetManagerBaseImpl;
 import com.vke.core.audio.playback.service.AudioManagerMasterAPI;
 import com.vke.core.audio.playback.service.AudioManagerMasterImpl;
 import com.vke.core.audio.playback2d.service.AudioManager2DAPI;

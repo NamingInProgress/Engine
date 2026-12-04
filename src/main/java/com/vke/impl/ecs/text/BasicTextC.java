@@ -1,9 +1,9 @@
 package com.vke.impl.ecs.text;
 
+import com.vke.api.assets.LazyAssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.font.FontFace;
 import com.vke.core.Identifier;
-import com.vke.core.assets.handles.LazyAssetHandle;
 import com.vke.core.color.RgbColor;
 import com.vke.core.ecs.component.Component;
 import com.vke.core.rendering.DefaultRenderAssets;

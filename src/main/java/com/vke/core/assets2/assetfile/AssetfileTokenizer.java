@@ -19,12 +19,14 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
         skipComments();
         cursor.skipWhitespaces();
         if (cursor.peekChar() == '\0') return null;
+        cursor.mark();
         char c = cursor.nextChar();
 
         return switch (c) {
             case '/' -> new AssetfileT(AssetfileTT.Slash);
             case '*' -> new AssetfileT(AssetfileTT.Star);
             case ':' -> new AssetfileT(AssetfileTT.Colon);
+            case '+' -> new AssetfileT(AssetfileTT.Plus);
             case '\\' -> new AssetfileT(AssetfileTT.Backslash);
             case '(' -> new AssetfileT(AssetfileTT.LParen);
             case ')' -> new AssetfileT(AssetfileTT.RParen);
@@ -46,6 +48,7 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
                     cursor.consume(1);
                     yield new AssetfileT(AssetfileTT.QuotChars, builder.toString());
                 }
+                cursor.reset();
                 String name = collectNameNoDigitStart(".-_", true);
                 yield new AssetfileT(AssetfileTT.Chars, name);
             }
@@ -64,6 +67,7 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
         } else {
             return;
         }
+        cursor.skipWhitespaces();
         skipComments();
     }
 }

@@ -15,6 +15,7 @@ import com.vke.utils.io.FileUtils;
 import com.vke.utils.iter.Iter;
 
 import java.io.IOException;
+import java.util.List;
 
 public class BundleCollector {
     private final AssetContext context;
@@ -26,7 +27,7 @@ public class BundleCollector {
     }
 
     private FileIdentifier baseFid(String namespace) {
-        return new FileIdentifier(false, new Identifier(namespace, "assets"), "./assets");
+        return Assets.getAssetsForNamespace(namespace);
     }
 
     public void collectBundles(Scoped<NamespaceBundles> target) throws IOException {
@@ -38,9 +39,15 @@ public class BundleCollector {
             FileIdentifier base = baseFid(namespace);
             for (FileIdentifier bundleFid : base.walkDirectories(1)) {
                 String bundleName = FileUtils.getFilename(bundleFid);
+                if ("global".equals(bundleName)) continue;
                 Bundle bundle = processBundle(bundleName, namespace);
                 bs.insertBundle(bundle);
             }
+
+            AssetfileExecutor executor = baseImpl.getAssetfile(namespace);
+            executor.executeInNamespace((handle, bundleName) -> {
+                bs.findBundle(bundleName).insertAsset(handle);
+            });
         }
     }
 
@@ -56,25 +63,17 @@ public class BundleCollector {
                 throw new IOException("Expected a bundle at location '" + fid + "', but it doesnt exist!");
             }
         }
-        FileIdentifier xmlFid = fid.extend("bundle.xml");
+        Bundle bundle = new Bundle(new Identifier(namespace, name), baseImpl);
+
+        FileIdentifier xmlFid = fid.extend(Assets.BUNDLE_XML_FILE);
         if (!xmlFid.existsFile()) {
-            throw new IOException("Expected a '" + xmlFid + "', but it doesnt exist!");
+            return bundle;
         }
         XmlParser parser = new VkeXmlParser();
         parser.setSource(xmlFid);
         XmlDocument doc = parser.parse(context);
 
-        Bundle bundle = new Bundle(new Identifier(namespace, name), baseImpl);
         BundleXML.parseXML(doc, namespace, bundle, context);
-        processFiles(bundle, namespace, fid.walkFiles().exclude(xmlFid));
         return bundle;
-    }
-
-    private void processFiles(Bundle target, String namespace, Iter<FileIdentifier> files) throws IOException {
-        AssetfileExecutor executor = baseImpl.getAssetfile(namespace);
-        for (FileIdentifier fid : files) {
-            AssetHandle<?> handle = executor.executeToAssetHandle(fid);
-            target.insertAsset(handle);
-        }
     }
 }

@@ -8,7 +8,7 @@ import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
 import com.vke.core.VKEngine;
-import com.vke.core.scene.SceneVCL;
+import com.vke.core.scene.SceneXml;
 import com.vke.core.services2.Services;
 import com.vke.utils.Utils;
 import com.vke.utils.io.FileUtils;
@@ -44,23 +44,23 @@ public class SceneManagerBaseImpl extends ScopedServiceImpl<SceneManagerScopedIm
 
     private void registerScene(FileIdentifier sceneFile, Context context) {
         try {
-            SceneVCL sceneVCL = new SceneVCL(sceneFile, context);
-            Identifier thisName = sceneVCL.name;
+            SceneXml sceneXml = new SceneXml(sceneFile, context);
+            Identifier thisName = sceneXml.name;
 
-            Class<?> clazz = sceneVCL.clazz;
+            Class<?> clazz = sceneXml.clazz;
             verifyClassHierarchy(clazz);
 
             @SuppressWarnings("unchecked")
             Class<? extends Scene> actualSceneClass = (Class<? extends Scene>) clazz;
             Scene instance = createInstance(actualSceneClass, thisName, context);
 
-            instance.setGraph(sceneVCL.renderGraph);
+            instance.setGraph(sceneXml.renderGraph);
 
-            if (sceneVCL.config != null) {
-                instance.acceptConfig(sceneVCL.config);
+            if (sceneXml.config != null) {
+                instance.acceptConfig(sceneXml.config);
             }
 
-            Identifier loadingSceneName = sceneVCL.loadingScene;
+            Identifier loadingSceneName = sceneXml.loadingScene;
             if (loadingSceneName == null && !(instance instanceof LoadingScene)) {
                 loadingSceneName = new Identifier(VKEngine.VKE_NAMESPACE, "default_loading");
             }
@@ -80,7 +80,7 @@ public class SceneManagerBaseImpl extends ScopedServiceImpl<SceneManagerScopedIm
                 awaitingDependencies.remove(thisName);
             }
 
-            sceneRegistry.put(thisName, new SceneEntry(instance, sceneVCL));
+            sceneRegistry.put(thisName, new SceneEntry(instance, sceneXml));
         } catch (SceneException e) {
             engine.throwException(e, "Loading scene " + sceneFile);
         }
@@ -98,17 +98,19 @@ public class SceneManagerBaseImpl extends ScopedServiceImpl<SceneManagerScopedIm
     }
 
     private Scene createInstance(Class<? extends Scene> clazz, Identifier name, Context context) throws SceneException {
-        return Utils.chainExceptions(() -> {
+        try {
             Constructor<? extends Scene> constructor = clazz.getDeclaredConstructor(Identifier.class, Context.class);
             return constructor.newInstance(name, context);
-        });
+        } catch (Exception e) {
+            throw new SceneException(e);
+        }
     }
 
     @Override
     public void setScene(Identifier name) throws SceneException {
         SceneEntry sceneEntry = sceneRegistry.get(name);
         Scene scene = sceneEntry.scene();
-        SceneVCL xml = sceneEntry.sceneVCL();
+        SceneXml xml = sceneEntry.sceneXml();
 
         if (scene == null) {
             throw new SceneException("Scene " + name + " does not exist! Did you forget to call SceneManager#initialize on the required namespace?");
@@ -170,10 +172,10 @@ public class SceneManagerBaseImpl extends ScopedServiceImpl<SceneManagerScopedIm
     }
 
     private boolean isSceneFile(FileIdentifier identifier) {
-        return "vcl".equals(FileUtils.getExtensionLower(identifier));
+        return "xml".equals(FileUtils.getExtensionLower(identifier));
     }
 
-    private record SceneEntry(Scene scene, SceneVCL sceneVCL) {}
+    private record SceneEntry(Scene scene, SceneXml sceneXml) {}
 
     private record AwaitingDependency(Scene waiting, Identifier targetName) {
         public boolean tryParent(Scene parent) {

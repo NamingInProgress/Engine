@@ -15,7 +15,7 @@ import java.io.*;
 
 public class Main {
 
-    public static void main(String[] args) throws InterruptedException, ConfigParser.ConfigParseException, IOException, SchemaMismatchException {
+    public static void main(String[] args) throws InterruptedException, IOException, SchemaMismatchException {
         EngineCreateInfo createInfo = new EngineCreateInfo("CUBE", "vke");
         createInfo.releaseMode = true;
         createInfo.vulkanCreateInfo.framesInFlight = 3;

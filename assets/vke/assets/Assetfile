@@ -1,0 +1,83 @@
+# vke sets
+//**/vke_sets.vsh {
+    mksh: VERTEX,
+    rename: vke_sets.vsh,
+    commit: assets
+}
+
+# audio
+//audio/**/*.wav {
+    if {
+        cond: eq(preload, lower(filenameof(~/))),
+        then {
+            decode: decode(wav, wav),
+            convert: audio_pre,
+            commit: asset
+        }
+    },
+    ignore: log(error, format({
+        name: nameof(~),
+        text: "Wav-Files can only be preloaded! -> $name$"
+    })),
+    commit: discard
+}
+
+# fonts
+//fonts/*.vkz {
+    decode: decode(vkz-imm, vkz),
+    convert: font,
+    rename: nameof(~/),
+    commit: asset
+}
+
+# materials
+//materials/++/*.xml mat {
+    # handle all other files in the mat directory
+    ~//**/*\~ {
+        match-asset {
+            post-processing {
+                rename: format({
+                    mat: filenameof(~mat/),
+                    this: filenameof(~),
+                    text: "material/$mat$/$this$"
+                })
+            }
+        }
+    },
+    decode: decode(xml, xml),
+    convert: material,
+    rename: nameof(~/),
+    commit: asset
+}
+
+# meshes
+//**/*.obj {
+    decode: decode(obj, obj),
+    convert: meshprefab,
+    commit: asset
+}
+
+# textures
+:texture: {
+    decode: decode(arg(decoder), bitmap),
+    convert: texture,
+    commit: asset
+}
+
+//**/*.png {
+    :texture: {
+        decoder: png
+    }
+}
+
+//**/*.exr {
+    :texture: {
+        decoder: exr-bmp
+    }
+}
+
+# xml
+//**/*.xml {
+    decode: decode(xml, xml),
+    commit: asset
+}

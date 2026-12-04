@@ -2,10 +2,10 @@ package com.vke.core.scene.service;
 
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
-import com.vke.core.assets.service.AssetManager;
 import com.vke.api.scene.Scene;
 import com.vke.api.scene.SceneException;
 import com.vke.core.Context;
+import com.vke.core.assets2.service.AssetManager;
 import com.vke.core.services2.Services;
 
 import java.util.List;
@@ -24,8 +24,6 @@ public class SceneManagerScopedImpl implements SceneManager {
     public void initialize() {
         if (init) return;
         init = true;
-        AssetManager manager = context.service(Services.ASSET_MANAGER);
-        manager.initAssets();
         FileIdentifier sceneDirectory = context.fid("scenes/");
         base.registerScenes(sceneDirectory, context);
     }

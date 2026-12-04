@@ -141,7 +141,12 @@ public class FileIdentifier {
 
     @Override
     public String toString() {
-        return toPath().toString();
+        StringBuilder pref = new StringBuilder();
+        if (prefix != null && !prefix.isEmpty()) {
+            pref.append(prefix).append(':');
+        }
+        pref.append(path.toString());
+        return pref.toString();
     }
 
     @Override
@@ -157,6 +162,11 @@ public class FileIdentifier {
 
     public static void registerSerializers() {
         Serializer.registerSerializerFor(FileIdentifier.class, new S());
+    }
+
+    public FileIdentifier extendPath(Path path) {
+        String extension = FileUtils.toNormalPath(path);
+        return new FileIdentifier(isJavaEmbed, this.path.extend(extension), prefix);
     }
 
     private static class S implements Serializer<FileIdentifier> {

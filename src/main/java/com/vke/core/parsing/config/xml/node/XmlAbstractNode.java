@@ -59,4 +59,9 @@ public abstract class XmlAbstractNode implements XmlNode {
     public List<XmlNode> down() {
         return children;
     }
+
+    @Override
+    public Map<Identifier, XmlContent> getAttrs() {
+        return attrs;
+    }
 }

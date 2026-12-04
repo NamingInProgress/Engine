@@ -197,7 +197,7 @@ public class AssetfileParser extends AbstractParser<Assetfile> {
                 root = nextPart(root, new GlobPart(globPattern));
             }
         }
-        return new BaseExpr(root);
+        return new BaseExpr(root, cursor.copyState());
     }
 
     private BasePart nextPart(BasePart root, BasePart part) {

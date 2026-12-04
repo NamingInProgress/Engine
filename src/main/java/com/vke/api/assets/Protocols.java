@@ -6,12 +6,12 @@ public class Protocols {
     public static final String PRIMITIVE_FLOAT = "float";
     public static final String PRIMITIVE_COLOR = "color";
 
-    public static final String ANY = "any";
+    public static final String ANY = "?";
     public static final String PATH = "path";
     public static final String FILE = "file";
     public static final String META = "meta";
     public static final String PLAIN = "plain";
-    public static final String CONFIG = "config";
+    public static final String XML = "xml";
     public static final String LANG = "lang";
 
     public static final String PNG = "png";
@@ -21,9 +21,7 @@ public class Protocols {
     public static final String RENDER_PIPELINE = "pipeline";
     public static final String COMPUTE_PIPELINE = "compute_pipeline";
 
-    public static final String VERTSHADER = "vertshader";
-    public static final String FRAGSHADER = "fragshader";
-    public static final String COMPSHADER = "compshader";
+    public static final String SHADER = "shader";
 
     public static final String OBJ = "obj";
     public static final String MESHPREFAB = "meshprefab";

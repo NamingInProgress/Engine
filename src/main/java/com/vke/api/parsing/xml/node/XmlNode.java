@@ -3,6 +3,7 @@ package com.vke.api.parsing.xml.node;
 import com.vke.core.Identifier;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public interface XmlNode {
@@ -48,4 +49,6 @@ public interface XmlNode {
         }
         return null;
     }
+
+    Map<Identifier, XmlContent> getAttrs();
 }

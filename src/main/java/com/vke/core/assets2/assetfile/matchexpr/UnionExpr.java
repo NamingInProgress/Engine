@@ -1,5 +1,9 @@
 package com.vke.core.assets2.assetfile.matchexpr;
 
+import com.vke.core.assets2.AssetCandCtx;
+import com.vke.utils.io.SegmentedPath;
+
+import java.io.IOException;
 import java.nio.file.Path;
 
 public class UnionExpr implements MatchExpr {
@@ -12,7 +16,7 @@ public class UnionExpr implements MatchExpr {
     }
 
     @Override
-    public boolean matches(MatchCtx ctx, Path candidate) {
+    public boolean matches(AssetCandCtx ctx, SegmentedPath candidate) throws IOException {
         return left.matches(ctx, candidate) || right.matches(ctx, candidate);
     }
 }

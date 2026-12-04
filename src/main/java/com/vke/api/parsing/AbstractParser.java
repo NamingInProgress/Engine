@@ -33,7 +33,7 @@ public abstract class AbstractParser<O> implements Parser<O> {
         } else if (reader != null && name != null) {
             this.cursor = SourceCursor.ofReader(reader, name.toString());
         } else {
-            throw new IOException("This VkeXmlParser doesnt have a source set!");
+            throw new IOException("This Parser doesnt have a source set!");
         }
     }
 

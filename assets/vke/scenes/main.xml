@@ -1,0 +1,7 @@
+<scene class="com.vke.demo.DemoScene" render-graph="vke:demo">
+    <bundles>
+        <bundle name="main"/>
+    </bundles>
+    <config>
+    </config>
+</scene>

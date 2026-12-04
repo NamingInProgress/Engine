@@ -1,6 +1,7 @@
 package com.vke.core.rendering.graph2.renderpass;
 
 import com.vke.api.logger.Logger;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
@@ -11,6 +12,7 @@ import com.vke.core.Identifier;
 import com.vke.core.VKEngine;
 import com.vke.core.color.RgbColor;
 import com.vke.core.logger.LoggerFactory;
+import com.vke.core.parsing.config.utils.XmlUtils;
 import com.vke.core.rendering.graph2.GraphContext;
 import com.vke.core.rendering.graph2.GraphTexture;
 import com.vke.core.rendering.graph2.RenderGraph;
@@ -186,9 +188,9 @@ public abstract class RenderPass {
         private int inputsLength;
         private OutputTextureDef[] outputs;
         private int outputsLength;
-        private @Nullable ConfigArrayNode data;
+        private @Nullable XmlNode data;
 
-        public Def(int order, Identifier name, Identifier parent, @Nullable String clazz, InputTextureDef[] inputs, OutputTextureDef[] outputs, @Nullable ConfigArrayNode data) {
+        public Def(int order, Identifier name, Identifier parent, @Nullable String clazz, InputTextureDef[] inputs, OutputTextureDef[] outputs, @Nullable XmlNode data) {
             this.order = order;
             this.name = name;
             this.parent = parent;
@@ -224,7 +226,7 @@ public abstract class RenderPass {
                 InputTextureDef[] inArr = in.toArray(InputTextureDef[]::new);
                 OutputTextureDef[] outArr = out.toArray(OutputTextureDef[]::new);
 
-                ConfigArrayNode data = Configs.mergeArrays(this.data, parent.data);
+                XmlNode data = XmlUtils.merge(this.data, parent.data);
 
                 String clazz = this.clazz;
                 if (clazz == null) {
@@ -254,7 +256,7 @@ public abstract class RenderPass {
             return outputs;
         }
 
-        public @Nullable ConfigArrayNode data() {
+        public @Nullable XmlNode data() {
             return data;
         }
 
@@ -284,8 +286,8 @@ public abstract class RenderPass {
             inputsLength++;
         }
 
-        public void mergeData(ConfigArrayNode extraData) {
-            this.data = Configs.mergeArrays(this.data, extraData);
+        public void mergeData(XmlNode extraData) {
+            this.data = XmlUtils.merge(this.data, extraData);
         }
 
         public int order() {

@@ -2,10 +2,9 @@ package com.vke.core.rendering.reflection2.api;
 
 import com.vke.api.rendering.vulkan.descriptors.types.StructType;
 import com.vke.api.rendering.vulkan.pipeline.BaseType;
-import com.vke.core.assets.pipeline.protocols.shader.ShaderPreprocessor;
+import com.vke.core.rendering.reflection2.ShaderPreprocessor;
 import com.vke.core.rendering.reflection2.SpirvItem;
 import com.vke.core.rendering.reflection2.SpirvUtils;
-import com.vke.utils.iter.helpers.Option;
 
 import java.util.Arrays;
 

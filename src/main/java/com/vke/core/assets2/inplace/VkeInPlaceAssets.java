@@ -22,35 +22,35 @@ public class VkeInPlaceAssets {
     public static class InPlaceColor implements InPlaceAsset {
         @Override
         public AssetHandle<?> createAssetHandle(AssetContext context, XmlNode node, String namespace, String bundleName) throws IOException {
-            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, Protocols.PRIMITIVE_COLOR, "color", value -> Color.parse(context, value));
+            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, "color", value -> Color.parse(context, value));
         }
     }
 
     public static class InPlaceInt implements InPlaceAsset {
         @Override
         public AssetHandle<?> createAssetHandle(AssetContext context, XmlNode node, String namespace, String bundleName) throws IOException {
-            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, Protocols.PRIMITIVE_INT, "int", Integer::parseInt);
+            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, "int", Integer::parseInt);
         }
     }
 
     public static class InPlaceFloat implements InPlaceAsset {
         @Override
         public AssetHandle<?> createAssetHandle(AssetContext context, XmlNode node, String namespace, String bundleName) throws IOException {
-            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, Protocols.PRIMITIVE_FLOAT, "float", Float::parseFloat);
+            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, "float", Float::parseFloat);
         }
     }
 
     public static class InPlaceBool implements InPlaceAsset {
         @Override
         public AssetHandle<?> createAssetHandle(AssetContext context, XmlNode node, String namespace, String bundleName) throws IOException {
-            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, Protocols.PRIMITIVE_BOOL, "bool", PrimitiveInPlaceAsset::parseStrictBoolean);
+            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, "bool", PrimitiveInPlaceAsset::parseStrictBoolean);
         }
     }
 
     public static class InPlaceString implements InPlaceAsset {
         @Override
         public AssetHandle<?> createAssetHandle(AssetContext context, XmlNode node, String namespace, String bundleName) throws IOException {
-            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, Protocols.PLAIN, "string", value -> value);
+            return PrimitiveInPlaceAsset.create(node, namespace, bundleName, "string", value -> value);
         }
     }
 }

@@ -23,4 +23,9 @@ public class AssetfileT implements Token<AssetfileTT> {
     public AssetfileTT getTokenType() {
         return tt;
     }
+
+    @Override
+    public String toString() {
+        return tt.repr();
+    }
 }

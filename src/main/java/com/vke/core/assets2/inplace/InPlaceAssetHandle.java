@@ -3,15 +3,15 @@ package com.vke.core.assets2.inplace;
 import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.AssetMeta;
 import com.vke.core.Context;
-import com.vke.core.assets2.meta.FullAssetMeta;
+import com.vke.core.assets2.meta.BasicAssetMeta;
 
 import java.io.IOException;
 
 public class InPlaceAssetHandle<T> implements AssetHandle<T> {
     private final T value;
-    private final FullAssetMeta meta;
+    private final BasicAssetMeta meta;
 
-    public InPlaceAssetHandle(T value, FullAssetMeta meta) {
+    public InPlaceAssetHandle(T value, BasicAssetMeta meta) {
         this.value = value;
         this.meta = meta;
     }

@@ -2,10 +2,10 @@ package com.vke.core.language.service;
 
 import com.vke.api.assets.AssetHandle;
 import com.vke.core.Identifier;
-import com.vke.core.assets.service.AssetManager;
 import com.vke.api.services2.ScopedServiceImpl;
 import com.vke.core.Context;
 import com.vke.core.VKEngine;
+import com.vke.core.assets2.service.AssetManager;
 import com.vke.core.language.Language;
 import com.vke.core.services2.Services;
 

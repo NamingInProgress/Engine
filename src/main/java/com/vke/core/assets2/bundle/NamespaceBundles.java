@@ -38,6 +38,7 @@ public class NamespaceBundles implements Disposable {
     }
 
     public Bundle findBundle(String bundleName) {
+        if ("global".equals(bundleName)) return global;
         return allbundles.get(bundleName);
     }
 

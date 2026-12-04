@@ -2,6 +2,7 @@ package com.vke.api.assets.r;
 
 import com.vke.api.font.FontFace;
 import com.vke.api.parsing.schema.XmlSchema;
+import com.vke.api.parsing.xml.XmlDocument;
 import com.vke.api.rendering.abstraction.renderer.pipeline.ComputePipeline;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.core.audio.source.AudioClip;
@@ -20,7 +21,7 @@ public class R {
     public static Category<Boolean> booleans = new Category<>();
     public static Category<Float> numbers = new Category<>();
     public static Category<String> strings = new Category<>();
-    public static Category<ConfigDocument> configs = new Category<>();
+    public static Category<XmlDocument> xml = new Category<>();
     public static Category<Language> languages = new Category<>();
     public static Category<Shader> shaders = new Category<>();
     public static Category<MeshPrefab> meshprefabs = new Category<>();

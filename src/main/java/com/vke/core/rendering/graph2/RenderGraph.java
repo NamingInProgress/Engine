@@ -1,5 +1,6 @@
 package com.vke.core.rendering.graph2;
 
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
@@ -80,7 +81,7 @@ public class RenderGraph {
             if (DataRenderPass.class.isAssignableFrom(clazz)) {
                 @SuppressWarnings("unchecked") //its literally being checked dumbass
                 Class<? extends DataRenderPass> dataClass = (Class<? extends DataRenderPass>) clazz;
-                Constructor<? extends DataRenderPass> constructor = dataClass.getDeclaredConstructor(RenderSystem.class, RenderGraph.class, RenderPass.Def.class, ConfigArrayNode.class);
+                Constructor<? extends DataRenderPass> constructor = dataClass.getDeclaredConstructor(RenderSystem.class, RenderGraph.class, RenderPass.Def.class, XmlNode.class);
                 instance = constructor.newInstance(sys, this, def, def.data());
             } else {
                 Constructor<? extends RenderPass> constructor = clazz.getDeclaredConstructor(RenderSystem.class, RenderGraph.class, RenderPass.Def.class);

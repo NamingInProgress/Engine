@@ -4,7 +4,7 @@ import com.vke.api.rendering.abstraction.renderer.enums.ShaderType;
 import com.vke.api.services2.ServiceAPI;
 import com.vke.api.services2.ServiceImpl;
 import com.vke.core.Identifier;
-import com.vke.core.assets.pipeline.protocols.shader.ShaderPreprocessor;
+import com.vke.core.rendering.reflection2.ShaderPreprocessor;
 import com.vke.core.rendering.reflection2.api.ReflectedShader2;
 import com.vke.core.services2.Services;
 import com.vke.utils.iter.helpers.Option;

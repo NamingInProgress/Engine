@@ -1,6 +1,7 @@
 package com.vke.core.assets2.assetfile.function;
 
 import com.vke.utils.iter.helpers.Option;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,7 +51,7 @@ public class AssetFunctions {
             }
         }
 
-        public Option<AssetFunction> findOptimalFunction(ValueType[] args, ValueType returnType) {
+        public Option<AssetFunction> findOptimalFunction(ValueType[] args, @Nullable ValueType returnType) {
             synchronized (functionsLock) {
                 int bestScore = -1;
                 int bestIndex = -1;
@@ -71,7 +72,7 @@ public class AssetFunctions {
             }
         }
 
-        private int scoreFunction(AssetFunction.Signature cand, ValueType[] args, ValueType ret) {
+        private int scoreFunction(AssetFunction.Signature cand, ValueType[] args, @Nullable ValueType ret) {
             ValueType[] candArgs = cand.argTypes();
             ValueType candRet = cand.returnType();
 
@@ -92,12 +93,14 @@ public class AssetFunctions {
                 }
             }
 
-            if (ret.nameEq(candRet)) {
-                score += 1000;
-            } else if (candRet.canConvertTo(ret)) {
-                score += 100;
-            } else {
-                return -1;
+            if (ret != null && candRet != null) {
+                if (ret.nameEq(candRet)) {
+                    score += 1000;
+                } else if (candRet.canConvertTo(ret)) {
+                    score += 100;
+                } else {
+                    return -1;
+                }
             }
 
             return score;

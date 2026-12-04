@@ -1,6 +1,6 @@
 package com.vke.test.language;
 
-import com.vke.core.assets.service.AssetManager;
+import com.vke.core.assets2.service.AssetManager;
 import com.vke.core.language.service.LanguageManagerBaseImpl;
 import com.vke.core.language.Str;
 import com.vke.api.window.WindowCreateInfo;
@@ -17,9 +17,6 @@ public class LangTest {
         createInfo.releaseMode = false;
         createInfo.windowCreateInfo = new WindowCreateInfo("My Window");
         VKEngine engine = new VKEngine(createInfo);
-
-        AssetManager manager = engine.service(Services.ASSET_MANAGER);
-        manager.initAssets();
 
         LanguageManagerBaseImpl languageManager = engine.service(Services.LANGUAGE_MANAGER);
 

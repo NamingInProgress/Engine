@@ -1,11 +1,8 @@
 package com.vke.core.assets2.assetfile.function;
 
-import com.vke.utils.iter.helpers.Option;
+import com.vke.api.parsing.SourceCursor;
 
 public interface TypedValue {
     ValueType getType();
-
-    default Option<TypedValue> tryConvertInto(ValueType type) {
-        return type.tryConvertFrom(this);
-    }
+    SourceCursor.State getCursorState();
 }

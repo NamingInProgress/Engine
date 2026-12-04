@@ -3,6 +3,9 @@ package com.vke.core.rendering.graph2.service;
 import com.vke.api.event.EventListener;
 import com.vke.api.event.SubscribeEvent;
 import com.vke.api.parsing.schema.SchemaMismatchException;
+import com.vke.api.parsing.xml.XmlDocument;
+import com.vke.api.parsing.xml.XmlParser;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.services2.ScopedServiceImpl;
@@ -12,6 +15,7 @@ import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
 import com.vke.core.VKEngine;
 import com.vke.core.event.events.rendering.SwapchainEvents;
+import com.vke.core.parsing.config.xml.VkeXmlParser;
 import com.vke.core.rendering.graph2.RenderGraph;
 import com.vke.core.rendering.graph2.TexturePool;
 import com.vke.core.rendering.graph2.parse.Graph2Parser;
@@ -98,12 +102,14 @@ public class GraphManagerBaseImpl extends ScopedServiceImpl<GraphManagerScopedIm
     public void registerGraphs(Context caller, FileIdentifier dir) throws SchemaMismatchException, IOException {
         RenderPassReconstructor globalReconstructor = new RenderPassReconstructor();
 
-        for (FileIdentifier graphVclFile : dir.walkFiles()) {
-            if ("vcl".equals(FileUtils.getExtensionLower(graphVclFile))) {
-                ConfigDocument document = ConfigDocument.parseIdentifier(graphVclFile);
-                ConfigNode root = document.getRoot();
-                ConfigNode[] allNodes = root.asArray().values();
-                String rootName = allNodes[0].getNodeName();
+        for (FileIdentifier graphXmlFile : dir.walkFiles()) {
+            if ("vcl".equals(FileUtils.getExtensionLower(graphXmlFile))) {
+                XmlParser parser = new VkeXmlParser();
+                parser.setSource(graphXmlFile);
+                XmlDocument document = parser.parse(caller);
+                XmlNode root = document.getRoot();
+                List<XmlNode> allNodes = root.down();
+                String rootName = allNodes.getFirst().getName().getPath();
                 if (RENDER_GRAPH_ROOT.equals(rootName)) {
                     RenderGraph.Def def = Graph2Parser.parseRenderGraph(caller, document, globalReconstructor);
                     //its fine to create the graph here, because it wont create renderpasses until later when load() is called
@@ -114,7 +120,7 @@ public class GraphManagerBaseImpl extends ScopedServiceImpl<GraphManagerScopedIm
                     RenderPass.Def def = Graph2Parser.parseRenderPass(caller, document);
                     globalReconstructor.onRenderPassParsed(def);
                 } else {
-                    throw new IOException(String.format("Illegal root tag for file '%s': '%s'", graphVclFile, rootName));
+                    throw new IOException(String.format("Illegal root tag for file '%s': '%s'", graphXmlFile, rootName));
                 }
             }
         }

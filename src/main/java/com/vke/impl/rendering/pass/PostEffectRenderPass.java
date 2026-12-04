@@ -1,5 +1,6 @@
 package com.vke.impl.rendering.pass;
 
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
@@ -24,20 +25,20 @@ public class PostEffectRenderPass extends DataRenderPass {
 
     private GraphTexture colorOut, colorOutPing, colorIn;
 
-    public PostEffectRenderPass(RenderSystem sys, RenderGraph graph, Def def, ConfigArrayNode data) {
+    public PostEffectRenderPass(RenderSystem sys, RenderGraph graph, Def def, XmlNode data) {
         super(sys, graph, def, data);
 
-        ConfigArrayNode stages = data.getArray("stages");
-        ConfigNode[] stageArray = stages.values();
+        XmlNode stages = data.find("stages");
+        List<XmlNode> stageArray = stages.down();
 
-        this.stages = new Identifier[stageArray.length];
-        this.effects = new PostProcessEffect[stageArray.length];
+        this.stages = new Identifier[stageArray.size()];
+        this.effects = new PostProcessEffect[stageArray.size()];
 
         PostProcessManager postManager = sys.service(Services.POST_PROCESS);
 
-        for (int i = 0; i < stageArray.length; i++) {
-            ConfigNode stage =  stageArray[i];
-            String nameString = stage.getStringOption("name").unwrapOrPanic(new IllegalStateException("Cannot have stage without name tag!"));
+        for (int i = 0; i < stageArray.size(); i++) {
+            XmlNode stage =  stageArray.get(i);
+            String nameString = stage.getAttr("name").asStringOption().unwrapOrPanic(new IllegalStateException("Cannot have stage without name tag!"));
             Identifier stageIdent = sys.id(nameString);
             this.stages[i] = stageIdent;
 

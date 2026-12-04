@@ -1,9 +1,13 @@
 package com.vke.core.rendering.post.service;
 
 import com.vke.api.assets.AssetHandle;
+import com.vke.api.assets.LazyAssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.parsing.schema.XmlSchema;
 import com.vke.api.parsing.schema.SchemaMismatchException;
+import com.vke.api.parsing.xml.XmlDocument;
+import com.vke.api.parsing.xml.XmlParser;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.services2.ScopedServiceImpl;
@@ -11,7 +15,7 @@ import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
 import com.vke.core.VKEngine;
-import com.vke.core.assets.handles.LazyAssetHandle;
+import com.vke.core.parsing.config.xml.VkeXmlParser;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
 import com.vke.core.rendering.post.PostEffectProvider;
 import com.vke.core.rendering.post.PostProcessEffect;
@@ -45,20 +49,22 @@ public class PostProcessManagerBaseImpl extends ScopedServiceImpl<PostProcessMan
     }
 
     @SuppressWarnings("unchecked")
-    void registerStages(Context caller, FileIdentifier vclFile) {
-        if (!vclFile.existsFile()) return;
+    void registerStages(Context caller, FileIdentifier xmlFile) {
+        if (!xmlFile.existsFile()) return;
 
         try {
-            ConfigDocument doc = ConfigDocument.parseIdentifier(vclFile);
-            doc.validate(SCHEMA.assume(engine), vclFile);
+            XmlParser parser = new VkeXmlParser();
+            parser.setSource(xmlFile);
+            XmlDocument doc = parser.parse(caller);
+            //doc.validate(SCHEMA.assume(engine));
 
-            ConfigNode stagesNode = doc.getRoot().getObject("stages");
-            for (ConfigNode stageNode : stagesNode.asArray().values()) {
-                String name = stageNode.getString("name");
+            XmlNode stagesNode = doc.getRoot();
+            for (XmlNode stageNode : stagesNode.down()) {
+                String name = stageNode.getAttrText("name");
                 Identifier identifier = caller.id(name);
 
-                if ("simple-stage".equals(stageNode.getNodeName())) {
-                    String pipelineName = stageNode.getString("pipeline");
+                if ("simple-stage".equals(stageNode.getName().getPath())) {
+                    String pipelineName = stageNode.getAttrText("pipeline");
                     Identifier pipelineIdent = caller.id(pipelineName);
                     //todo: handle uniforms
                     AssetHandle<RenderPipeline> pipelineHandle = R.pipelines.get(pipelineIdent);
@@ -72,8 +78,8 @@ public class PostProcessManagerBaseImpl extends ScopedServiceImpl<PostProcessMan
 
                     providers.put(identifier, new SimpleProvider());
                     //here i need to create instance
-                } else if ("custom-stage".equals(stageNode.getNodeName())) {
-                    String clasName = stageNode.getString("class");
+                } else if ("custom-stage".equals(stageNode.getName().getPath())) {
+                    String clasName = stageNode.getAttrText("class");
                     Class<? extends PostProcessEffect> effectClass = (Class<? extends PostProcessEffect>) Class.forName(clasName);
                     Constructor<? extends PostProcessEffect> constructor = effectClass.getDeclaredConstructor(Identifier.class, RenderSystem.class, RenderPass.class);
 
@@ -93,7 +99,7 @@ public class PostProcessManagerBaseImpl extends ScopedServiceImpl<PostProcessMan
                 }
             }
 
-        } catch (IOException | ClassNotFoundException | NoSuchMethodException | SchemaMismatchException e) {
+        } catch (Exception e) {
             engine.throwException(e, "PostProcessManager#registerStages");
         }
     }

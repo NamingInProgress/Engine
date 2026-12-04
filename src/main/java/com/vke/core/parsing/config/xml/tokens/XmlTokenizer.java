@@ -15,12 +15,11 @@ public class XmlTokenizer extends AbstractTokenizer<XmlT, XmlTT> {
         this.mode = Mode.Content;
     }
 
-    public void setMode(Mode mode) {
-        this.mode = mode;
-    }
-
     @Override
     protected XmlT tokenize() throws IOException {
+        if (cursor.peekChar() == '\0') {
+            return null;
+        }
         if (inQuot) {
             if (cursor.peekChar() == '&') {
                 cursor.nextChar();
@@ -30,29 +29,37 @@ public class XmlTokenizer extends AbstractTokenizer<XmlT, XmlTT> {
         }
         cursor.skipWhitespaces();
         handleComments();
+        cursor.mark();
         char next = cursor.nextChar();
         if (mode == Mode.Head) {
             return switch (next) {
                 case '<' -> new XmlT(XmlTT.LTri);
-                case '>' -> new XmlT(XmlTT.RTri);
+                case '>' -> {
+                    mode = Mode.Content;
+                    yield new XmlT(XmlTT.RTri);
+                }
                 case '/' -> new XmlT(XmlTT.Slash);
                 case '=' -> new XmlT(XmlTT.Eq);
                 case ':' -> new XmlT(XmlTT.Colon);
                 case '?' -> new XmlT(XmlTT.QMark);
                 case '"' -> tokenizeQuot('"');
                 case '\'' -> tokenizeQuot('\'');
-
                 default -> {
-                    String s = collectNameNoDigitStart("-_:.", true);
+                    cursor.reset();
+                    String s = collectNameNoDigitStart("-_.", true);
                     yield new XmlT(s, XmlTT.Chars);
                 }
             };
         } else {
             return switch (next) {
-                case '<' -> new XmlT(XmlTT.LTri);
+                case '<' -> {
+                    mode = Mode.Head;
+                    yield new XmlT(XmlTT.LTri);
+                }
                 case '&' -> tokenizeEntity();
                 default -> {
-                    String content = collectWhile(c -> c != '<');
+                    cursor.reset();
+                    String content = collectWhile(c -> c != '<' && c != '&');
                     yield new XmlT(content, XmlTT.ContentChars);
                 }
             };
@@ -86,6 +93,7 @@ public class XmlTokenizer extends AbstractTokenizer<XmlT, XmlTT> {
                 cursor.nextChar();
             }
             for (int i = 0; i < 3; i++) cursor.nextChar();
+            cursor.skipWhitespaces();
         }
     }
 

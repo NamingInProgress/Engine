@@ -1,12 +1,16 @@
 package com.vke.core.scene.loading;
 
+import com.vke.api.event.EventListener;
+import com.vke.api.event.SubscribeEvent;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.scene.LoadingScene;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
+import com.vke.core.assets2.AssetEvents;
 import com.vke.core.rendering.graph2.GraphContext;
+import com.vke.core.services2.Services;
 
-public class RectLoadingScene extends LoadingScene {
+public class RectLoadingScene extends LoadingScene implements EventListener {
 
     private float loadingProgress = 0;
 
@@ -16,41 +20,31 @@ public class RectLoadingScene extends LoadingScene {
 
     @Override
     public void onLoad() throws Exception {
-        Renderer renderer = context.service(context.getEngine().rendererType().serviceName);
+        context.getEngine().EVENT_BUS.register(this);
     }
 
     @Override
     public void onUnload() throws Exception {
-
+        context.getEngine().EVENT_BUS.remove(this);
     }
 
-    @Override
-    public void onAssetStartLoad(AssetDesc desc) {
-
+    @SubscribeEvent
+    public void onAssetEndLoad(AssetEvents.AssetLoaded e) {
+        loadingProgress = ((float) e.queuePosition) / ((float) e.bundleLoadEvent.registeredAssets);
     }
 
-    @Override
-    public void onAssetEndLoad(AssetDesc desc) {
-        loadingProgress = ((float) desc.position()) / ((float) desc.totalAmount());
-    }
-
-    @Override
-    public void onAssetException(AssetDesc desc, Throwable exception) {
-        context.getLogger().error("Asset error for: %s", exception, desc.name());
-    }
-
-    @Override
-    public void onPrepareRendering(GraphContext context) {
-        context.put("state", loadingProgress);
-    }
-
-    @Override
+    @SubscribeEvent
     public void onLoadingComplete() {
         try {
             completeLoading();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public void onPrepareRendering(GraphContext context) {
+        context.put("state", loadingProgress);
     }
 
     @Override

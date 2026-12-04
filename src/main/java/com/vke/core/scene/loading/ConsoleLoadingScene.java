@@ -1,11 +1,14 @@
 package com.vke.core.scene.loading;
 
+import com.vke.api.event.EventListener;
+import com.vke.api.event.SubscribeEvent;
 import com.vke.api.scene.LoadingScene;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
+import com.vke.core.assets2.AssetEvents;
 import com.vke.utils.types.StaticFinal;
 
-public class ConsoleLoadingScene extends LoadingScene {
+public class ConsoleLoadingScene extends LoadingScene implements EventListener {
     private static final StaticFinal<ConsoleLoadingScene> INSTANCE = new StaticFinal<>();
 
     public ConsoleLoadingScene(Identifier name, Context context) {
@@ -13,22 +16,12 @@ public class ConsoleLoadingScene extends LoadingScene {
         INSTANCE.trySet(this);
     }
 
-    @Override
-    public void onAssetStartLoad(AssetDesc desc) {
-        System.out.println(desc);
+    @SubscribeEvent
+    public void onAssetEndLoad(AssetEvents.AssetLoaded e) {
+        System.out.printf("Loaded asset %s [%d/%d] in bundle %s%n", e.handle.getMeta().getAssetName(), e.queuePosition, e.bundleLoadEvent.registeredAssets, e.bundleLoadEvent.bundleName);
     }
 
-    @Override
-    public void onAssetEndLoad(AssetDesc desc) {
-        System.out.println("100%%");
-    }
-
-    @Override
-    public void onAssetException(AssetDesc desc, Throwable exception) {
-        context.throwException(exception, desc.toString());
-    }
-
-    @Override
+    @SubscribeEvent
     public void onLoadingComplete() {
         try {
             completeLoading();
@@ -39,12 +32,12 @@ public class ConsoleLoadingScene extends LoadingScene {
 
     @Override
     public void onLoad() {
-        System.out.println("Starting asset loading using the Vke LoadingScene");
+        context.getEngine().EVENT_BUS.register(this);
     }
 
     @Override
     public void onUnload() {
-        System.out.println("Finished asset loading with the Vke LoadingScene");
+        context.getEngine().EVENT_BUS.remove(this);
     }
 
     @Override

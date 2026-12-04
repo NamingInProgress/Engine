@@ -7,37 +7,36 @@
     rename: format({
         loc: nameof(~),
         text: "$loc"
-    })
+    }),
+    commit: asset
 }
 
-/**/*.png {
+//**/*.png {
     :texture: {
         decoder: png-bmp
     }
 }
 
-/**/*.exr {
+//**/*.exr {
     :texture: {
         decoder: exr-bmp
     }
 }
 
-/materials/**/*.xml mat {
-    ~//**/*.*\~ {
+//materials/**/*.xml mat {
+    ~//**/*\~ {
         rename: format({
             matname: nameof(~mat),
             filename: resolve(~, ~mat),
             text: "$matname/$filename"
         }),
-        log {
-            level: trace,
-            text: name()
-        }
+        commit: asset
     },
     decode: xml,
     convert: material,
-    rename: format {
+    rename: format({
         matname: nameof(~),
         text: "$matname"
-    }
+    }),
+    commit: file
 }

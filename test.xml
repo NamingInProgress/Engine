@@ -1,5 +1,5 @@
 <language lang="de">
-    <person>
+    <vke:person>
         <greeting>
             <helloworld>Hello World</helloworld>
             <helloworld>Hello World</helloworld>
@@ -12,5 +12,5 @@
         <idk>
 
         </idk>
-    </person>
+    </vke:person>
 </language>

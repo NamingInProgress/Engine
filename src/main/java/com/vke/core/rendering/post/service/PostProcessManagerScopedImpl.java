@@ -17,7 +17,7 @@ public class PostProcessManagerScopedImpl implements PostProcessManager {
 
     @Override
     public void initialize() {
-        base.registerStages(context, context.fid("post-stages.vcl"));
+        base.registerStages(context, context.fid("post-stages.xml"));
     }
 
     @Override

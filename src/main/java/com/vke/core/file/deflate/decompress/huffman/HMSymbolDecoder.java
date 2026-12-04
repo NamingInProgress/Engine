@@ -146,9 +146,6 @@ public class HMSymbolDecoder {
             int len = tried.codeLength();
             bitStream.readBits(len);
         }
-        if (tried == null) {
-            throw new IOException("Unable to match code to symbol: " + BitUtils.intToBinStr(nextBits));
-        }
         //System.out.println("decoded symbol: " + tried.symbol() + ", as char: " + ((char) tried.symbol()) + ", using code: " + BitUtils.intToBinStr(tried.code()) + ", len: " + tried.codeLength());
         return tried.symbol();
     }

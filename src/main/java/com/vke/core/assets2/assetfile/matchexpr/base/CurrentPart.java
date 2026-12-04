@@ -1,7 +1,7 @@
 package com.vke.core.assets2.assetfile.matchexpr.base;
 
 import com.vke.api.parsing.SourceCursor;
-import com.vke.core.assets2.assetfile.matchexpr.MatchCtx;
+import com.vke.core.assets2.AssetCandCtx;
 import com.vke.utils.io.SegmentedPath;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,7 +14,7 @@ public class CurrentPart extends CurrentlikePart {
     }
 
     @Override
-    public boolean matches(MatchCtx ctx, SegmentedPath path) throws IOException {
+    public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
         if (path.isEmpty()) return false;
         Path curr = ctx.ctxNode();
         SegmentedPath current = intoSegmentPath(curr);
@@ -35,7 +35,7 @@ public class CurrentPart extends CurrentlikePart {
     }
 
     @Override
-    public SegmentedPath resolve(MatchCtx ctx, @Nullable SegmentedPath path, SourceCursor.State cursorState) throws IOException {
+    public SegmentedPath resolveSelf(AssetCandCtx ctx, @Nullable SegmentedPath path, SourceCursor.State cursorState) throws IOException {
         Path curr = ctx.ctxNode();
         SegmentedPath current = intoSegmentPath(curr);
         if (current == null) {

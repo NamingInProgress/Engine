@@ -9,7 +9,7 @@ import java.io.Reader;
 import java.util.Arrays;
 
 public class SourceCursor {
-    private static final int ERROR_HISTORY_SIZE = 30;
+    private static final int ERROR_HISTORY_SIZE = 100;
     private final char[] source;
     private State st;
     private State marker;
@@ -42,8 +42,7 @@ public class SourceCursor {
             error_EndOfFile();
         }
         st.onChar();
-        char c = source[st.index++];
-        return c;
+        return source[st.index++];
     }
 
     public char peekChar() {

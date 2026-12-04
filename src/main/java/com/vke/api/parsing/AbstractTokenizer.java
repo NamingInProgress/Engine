@@ -93,6 +93,9 @@ public abstract class AbstractTokenizer<T extends Token<TT>, TT extends TokenTyp
         for (TT tt : tts) {
             T next = next();
             if (next == null || !next.getTokenType().equals(tt)) {
+                if (next != null) {
+                    buffer.addFirst(next);
+                }
                 for (int i = peeked.size() - 1; i >= 0; i--) {
                     T t = peeked.get(i);
                     buffer.addFirst(t);

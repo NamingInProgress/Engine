@@ -1,7 +1,7 @@
 package com.vke.api.assets.r;
 
+import com.vke.api.assets.LazyAssetHandle;
 import com.vke.core.Identifier;
-import com.vke.core.assets.handles.LazyAssetHandle;
 
 import java.util.HashMap;
 
