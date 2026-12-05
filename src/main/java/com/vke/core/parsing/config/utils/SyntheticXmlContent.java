@@ -1,7 +1,7 @@
 package com.vke.core.parsing.config.utils;
 
 import com.vke.api.parsing.xml.node.XmlContent;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 public class SyntheticXmlContent implements XmlContent {
     private final String content;

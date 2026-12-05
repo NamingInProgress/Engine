@@ -1,0 +1,383 @@
+diff --git a/src/main/java/com/vke/api/parsing/SourceCursor.java b/src/main/java/com/vke/api/parsing/SourceCursor.java
+index 1277eddf..9a55ef4f 100644
+--- a/src/main/java/com/vke/api/parsing/SourceCursor.java
++++ b/src/main/java/com/vke/api/parsing/SourceCursor.java
+@@ -212,6 +212,7 @@ public class SourceCursor {
+             copy.col = col;
+             copy.row = row;
+             copy.index = index;
++            copy.filename = filename;
+             return copy;
+         }
+     }
+diff --git a/src/main/java/com/vke/core/assets2/AssetfileExecutor.java b/src/main/java/com/vke/core/assets2/AssetfileExecutor.java
+index bb9c3c99..780df68e 100644
+--- a/src/main/java/com/vke/core/assets2/AssetfileExecutor.java
++++ b/src/main/java/com/vke/core/assets2/AssetfileExecutor.java
+@@ -135,8 +135,8 @@ public class AssetfileExecutor {
+                     for (AssetCandCtx match : matches()) {
+                         AssetCandCtx copy = match.copy();
+                         copy.withPrevious(ctx);
+-                        ExecResult res = executeMatchBlock(matchBlock, copy, bundleName);
+-                        if (res == ExecResult.STOP) return res;
++                        //a commit in here belongs to the matched file, not to the outer one
++                        executeMatchBlock(matchBlock, copy, bundleName);
+                     }
+                 }
+                 case BlockStmt.NamedValue(String name, Value value) -> {
+@@ -150,7 +150,9 @@ public class AssetfileExecutor {
+                     }
+                     if ("execute".equals(name)) {
+                         BLockType.Value blockVal = BLockType.I.convertFromValue(value, ctx, context);
+-                        return executeBlock(blockVal.block(), ctx, bundleName);
++                        ExecResult res = executeBlock(blockVal.block(), ctx, bundleName);
++                        if (res == ExecResult.STOP) return res;
++                        continue;
+                     }
+ 
+                     AssetStage stage = context.resolveStage(name);
+@@ -169,11 +171,10 @@ public class AssetfileExecutor {
+                     if (stage instanceof AssetExecutingStage execStage) {
+                         Option<Block> nextBlock = execStage.computeExecutingBlock(ctx, context, value);
+                         if (nextBlock.isSome()) {
+-                            executeBlock(nextBlock.unwrap(), ctx, bundleName);
++                            ExecResult res = executeBlock(nextBlock.unwrap(), ctx, bundleName);
++                            if (res == ExecResult.STOP) return res;
+                         }
+                     }
+-
+-                    return ExecResult.CONTINUE;
+                 }
+             }
+         }
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/AssetfileParser.java b/src/main/java/com/vke/core/assets2/assetfile/AssetfileParser.java
+index e0ed6117..73689672 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/AssetfileParser.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/AssetfileParser.java
+@@ -133,18 +133,18 @@ public class AssetfileParser extends AbstractParser<Assetfile> {
+     }
+ 
+     private MatchExpr parseMatchExpr(AssetfileTokenizer tk) throws IOException {
+-        MatchExpr base = parseMatchExprBase(tk);
+-        if (tk.peek(AssetfileTT.Pipe)) {
+-            tk.consume();
+-            MatchExpr other = parseMatchExpr(tk);
+-            return new UnionExpr(base, other);
+-        }
+-        if (tk.peek(AssetfileTT.Backslash)) {
+-            tk.consume();
+-            MatchExpr other = parseMatchExpr(tk);
+-            return new WithoutExpr(base, other);
++        MatchExpr result = parseMatchExprBase(tk);
++        //left associative: a \ b \ c means (a \ b) \ c
++        while (tk.peek(AssetfileTT.Pipe, AssetfileTT.Backslash)) {
++            AssetfileT operator = tk.next();
++            MatchExpr other = parseMatchExprBase(tk);
++            if (operator.getTokenType() == AssetfileTT.Pipe) {
++                result = new UnionExpr(result, other);
++            } else {
++                result = new WithoutExpr(result, other);
++            }
+         }
+-        return base;
++        return result;
+     }
+ 
+     private BaseExpr parseMatchExprBase(AssetfileTokenizer tk) throws IOException {
+@@ -209,7 +209,11 @@ public class AssetfileParser extends AbstractParser<Assetfile> {
+     private String[] collectGlobPattern(AssetfileTokenizer tk) throws IOException {
+         List<String> parts = new ArrayList<>();
+         boolean lastWasStar = true;
++        boolean first = true;
+         while (tk.peek(AssetfileTT.Chars, AssetfileTT.Star)) {
++            //whitespace ends the segment, otherwise the binding name gets swallowed
++            if (!first && tk.peek().spaceBefore) break;
++            first = false;
+             AssetfileT next = tk.next();
+             if (next.getTokenType() == AssetfileTT.Star) {
+                 if (lastWasStar) parts.add("");
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/AssetfileTokenizer.java b/src/main/java/com/vke/core/assets2/assetfile/AssetfileTokenizer.java
+index 74a44262..310daf27 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/AssetfileTokenizer.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/AssetfileTokenizer.java
+@@ -15,6 +15,8 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
+ 
+     @Override
+     protected AssetfileT tokenize() throws IOException {
++        char before = cursor.peekChar();
++        boolean spaceBefore = Character.isWhitespace(before) || before == '#';
+         cursor.skipWhitespaces();
+         skipComments();
+         cursor.skipWhitespaces();
+@@ -22,7 +24,7 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
+         cursor.mark();
+         char c = cursor.nextChar();
+ 
+-        return switch (c) {
++        AssetfileT token = switch (c) {
+             case '/' -> new AssetfileT(AssetfileTT.Slash);
+             case '*' -> new AssetfileT(AssetfileTT.Star);
+             case ':' -> new AssetfileT(AssetfileTT.Colon);
+@@ -33,6 +35,7 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
+             case '{' -> new AssetfileT(AssetfileTT.LBrace);
+             case '}' -> new AssetfileT(AssetfileTT.RBrace);
+             case ',' -> new AssetfileT(AssetfileTT.Comma);
++            case '|' -> new AssetfileT(AssetfileTT.Pipe);
+             case '~' -> new AssetfileT(AssetfileTT.Tilde);
+             default -> {
+                 if (c == '.' && cursor.peekChar() == '.') {
+@@ -53,6 +56,8 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
+                 yield new AssetfileT(AssetfileTT.Chars, name);
+             }
+         };
++        token.spaceBefore = spaceBefore;
++        return token;
+     }
+ 
+     private void skipComments() throws IOException {
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/BasePart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/BasePart.java
+index 5f197373..8a64a48d 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/BasePart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/BasePart.java
+@@ -31,7 +31,7 @@ public abstract class BasePart {
+     public SegmentedPath resolve(AssetCandCtx ctx, @Nullable SegmentedPath path, SourceCursor.State cursorState) throws IOException {
+         SegmentedPath thisPath = resolveSelf(ctx, path, cursorState);
+         if (next != null) {
+-            thisPath = resolve(ctx, thisPath, cursorState);
++            thisPath = next.resolve(ctx, thisPath, cursorState);
+         }
+         return thisPath;
+     }
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/BindingPart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/BindingPart.java
+index 78a35f41..dc59ebc3 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/BindingPart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/BindingPart.java
+@@ -26,16 +26,8 @@ public class BindingPart extends CurrentlikePart{
+             String msg = state.createExceptionMessage("Cannot find binding '~" + bindingName + "'");
+             throw new IOException(msg);
+         }
+-        SegmentedPath bindingPath = intoSegmentPath(binding);
+-        if (bindingPath == null) return false;
+-        SegmentedPath relative = bindingPath.relativeTo(path);
+-        if (relative == null) {
+-            return false;
+-        }
+-        if (next != null) {
+-            return next.matches(ctx, relative);
+-        }
+-        return relative.isEmpty();
++        SegmentedPath bindingPath = intoSegmentPath(ctx.root(), binding);
++        return matchFromAnchor(ctx, bindingPath, path);
+     }
+ 
+     @Override
+@@ -50,11 +42,6 @@ public class BindingPart extends CurrentlikePart{
+             String msg = cursorState.createExceptionMessage("Cannot find binding '~" + bindingName + "'");
+             throw new IOException(msg);
+         }
+-        SegmentedPath bindingPath = intoSegmentPath(binding);
+-        if (bindingPath == null) {
+-            String msg = cursorState.createExceptionMessage("This file does not have a parent directory somehow lol");
+-            throw new IOException(msg);
+-        }
+-        return bindingPath;
++        return intoSegmentPath(ctx.root(), binding);
+     }
+ }
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/CurrentPart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/CurrentPart.java
+index 2298b657..fda52fa6 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/CurrentPart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/CurrentPart.java
+@@ -17,16 +17,8 @@ public class CurrentPart extends CurrentlikePart {
+     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
+         if (path.isEmpty()) return false;
+         Path curr = ctx.ctxNode();
+-        SegmentedPath current = intoSegmentPath(curr);
+-        if (current == null) return false;
+-        SegmentedPath relative = current.relativeTo(path);
+-        if (relative == null) {
+-            return false;
+-        }
+-        if (next != null) {
+-            return next.matches(ctx, relative);
+-        }
+-        return relative.isEmpty();
++        SegmentedPath current = intoSegmentPath(ctx.root(), curr);
++        return matchFromAnchor(ctx, current, path);
+     }
+ 
+     @Override
+@@ -37,11 +29,6 @@ public class CurrentPart extends CurrentlikePart {
+     @Override
+     public SegmentedPath resolveSelf(AssetCandCtx ctx, @Nullable SegmentedPath path, SourceCursor.State cursorState) throws IOException {
+         Path curr = ctx.ctxNode();
+-        SegmentedPath current = intoSegmentPath(curr);
+-        if (current == null) {
+-            String msg = cursorState.createExceptionMessage("This file does not have a parent directory somehow lol");
+-            throw new IOException(msg);
+-        }
+-        return current;
++        return intoSegmentPath(ctx.root(), curr);
+     }
+ }
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/CurrentlikePart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/CurrentlikePart.java
+index e81156bb..521a0ce7 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/CurrentlikePart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/CurrentlikePart.java
+@@ -1,25 +1,42 @@
+ package com.vke.core.assets2.assetfile.matchexpr.base;
+ 
++import com.vke.core.assets2.AssetCandCtx;
+ import com.vke.utils.io.SegmentedPath;
+ 
++import java.io.IOException;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ 
+ public abstract class CurrentlikePart extends BasePart {
+     protected final boolean isDirMode;
+ 
+-    protected SegmentedPath intoSegmentPath(Path curr) {
+-        if (isDirMode) {
+-            if (!Files.isDirectory(curr)) {
+-                curr = curr.getParent();
+-                if (curr == null) {
+-                    return null;
+-                }
++    protected SegmentedPath intoSegmentPath(Path root, Path curr) {
++        //curr is relative to the bundle, so the filesystem check needs the root
++        if (isDirMode && !Files.isDirectory(root.resolve(curr))) {
++            curr = curr.getParent();
++            if (curr == null) {
++                return new SegmentedPath(new String[0], "/");
+             }
+         }
+         return SegmentedPath.ofPath(curr);
+     }
+ 
++    protected boolean matchFromAnchor(AssetCandCtx ctx, SegmentedPath anchor, SegmentedPath path) throws IOException {
++        BasePart rest = next;
++        //leading '..' parts move the anchor, so they must be applied before stripping it
++        while (rest instanceof ParentPart) {
++            if (anchor.isEmpty()) return false;
++            anchor = anchor.removeLast();
++            rest = rest.next;
++        }
++        SegmentedPath relative = anchor.relativeTo(path);
++        if (relative == null) return false;
++        if (rest != null) {
++            return rest.matches(ctx, relative);
++        }
++        return relative.isEmpty();
++    }
++
+     protected CurrentlikePart(boolean isDirMode) {
+         this.isDirMode = isDirMode;
+     }
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/GlobPart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/GlobPart.java
+index 426cabf7..ac6a9f9b 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/GlobPart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/GlobPart.java
+@@ -24,7 +24,7 @@ public class GlobPart extends BasePart {
+                 SegmentedPath nextPath = path.fromIndex(1);
+                 return next.matches(ctx, nextPath);
+             }
+-            return true;
++            return path.length() == 1;
+         }
+         return false;
+     }
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/ParentPart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/ParentPart.java
+index d1a8afbc..fb4112cc 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/ParentPart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/ParentPart.java
+@@ -10,11 +10,8 @@ import java.io.IOException;
+ public class ParentPart extends BasePart {
+     @Override
+     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
+-        if (path.isEmpty()) return false;
+-        if (next != null) {
+-            return next.matches(ctx, path.removeLast());
+-        }
+-        return false;
++        //leading '..' parts are consumed by the anchor, anything else can't be matched
++        throw new IOException("In match expressions '..' is only allowed directly after '~' or '~NAME'.");
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/RootPart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/RootPart.java
+index b627e2ee..553ae806 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/RootPart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/RootPart.java
+@@ -10,11 +10,10 @@ import java.io.IOException;
+ public class RootPart extends BasePart {
+     @Override
+     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
+-        SegmentedPath root = SegmentedPath.ofPath(ctx.root());
+         if (next != null) {
+             return next.matches(ctx, path);
+         }
+-        return path.equals(root);
++        return path.isEmpty();
+     }
+ 
+     @Override
+@@ -24,6 +23,6 @@ public class RootPart extends BasePart {
+ 
+     @Override
+     public SegmentedPath resolveSelf(AssetCandCtx ctx, @Nullable SegmentedPath path, SourceCursor.State cursorState) throws IOException {
+-        return SegmentedPath.ofPath(ctx.root());
++        return new SegmentedPath(new String[0], "/");
+     }
+ }
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/SkipAnyLevelsPart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/SkipAnyLevelsPart.java
+index c91d4101..bf3be330 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/SkipAnyLevelsPart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/SkipAnyLevelsPart.java
+@@ -8,7 +8,7 @@ import java.io.IOException;
+ public class SkipAnyLevelsPart extends BasePart {
+     @Override
+     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
+-        if (next == null) return false;
++        if (next == null) return true;
+         SegmentedPath current = path;
+         while (!current.isEmpty()) {
+             if (next.matches(ctx, current)) {
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/SkipAtLeastOneLevelsPart.java b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/SkipAtLeastOneLevelsPart.java
+index bd4c1c76..b4fd8c9a 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/SkipAtLeastOneLevelsPart.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/matchexpr/base/SkipAtLeastOneLevelsPart.java
+@@ -8,7 +8,7 @@ import java.io.IOException;
+ public class SkipAtLeastOneLevelsPart extends BasePart {
+     @Override
+     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
+-        if (next == null) return false;
++        if (next == null) return !path.isEmpty();
+         SegmentedPath current = path;
+         while (!current.isEmpty()) {
+             current = current.fromIndex(1);
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/token/AssetfileT.java b/src/main/java/com/vke/core/assets2/assetfile/token/AssetfileT.java
+index ef1f29fc..2473a15d 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/token/AssetfileT.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/token/AssetfileT.java
+@@ -5,6 +5,7 @@ import com.vke.api.parsing.Token;
+ public class AssetfileT implements Token<AssetfileTT> {
+     private final AssetfileTT tt;
+     private final String content;
++    public boolean spaceBefore;
+ 
+     public AssetfileT(AssetfileTT tt) {
+         this(tt, null);
+diff --git a/src/main/java/com/vke/core/assets2/assetfile/token/AssetfileTT.java b/src/main/java/com/vke/core/assets2/assetfile/token/AssetfileTT.java
+index 4de7a21e..73c007b7 100644
+--- a/src/main/java/com/vke/core/assets2/assetfile/token/AssetfileTT.java
++++ b/src/main/java/com/vke/core/assets2/assetfile/token/AssetfileTT.java
+@@ -8,7 +8,7 @@ public enum AssetfileTT implements TokenType {
+     Star("*"),
+     Plus("+"),
+     Pipe("|"),
+-    Comma("|"),
++    Comma(","),
+     DotDot(".."),
+     Backslash("\\"),
+     Tilde("~"),

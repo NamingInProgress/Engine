@@ -3,7 +3,7 @@ package com.vke.core.assets2.handle;
 import com.vke.api.assets.AssetHandle;
 import com.vke.core.Context;
 import com.vke.utils.io.Disposable;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 import java.io.IOException;
 

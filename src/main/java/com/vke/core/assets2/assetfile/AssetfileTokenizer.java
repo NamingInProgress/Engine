@@ -15,6 +15,8 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
 
     @Override
     protected AssetfileT tokenize() throws IOException {
+        char before = cursor.peekChar();
+        boolean spaceBefore = Character.isWhitespace(before) || before == '#';
         cursor.skipWhitespaces();
         skipComments();
         cursor.skipWhitespaces();
@@ -22,7 +24,7 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
         cursor.mark();
         char c = cursor.nextChar();
 
-        return switch (c) {
+        AssetfileT token = switch (c) {
             case '/' -> new AssetfileT(AssetfileTT.Slash);
             case '*' -> new AssetfileT(AssetfileTT.Star);
             case ':' -> new AssetfileT(AssetfileTT.Colon);
@@ -33,6 +35,7 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
             case '{' -> new AssetfileT(AssetfileTT.LBrace);
             case '}' -> new AssetfileT(AssetfileTT.RBrace);
             case ',' -> new AssetfileT(AssetfileTT.Comma);
+            case '|' -> new AssetfileT(AssetfileTT.Pipe);
             case '~' -> new AssetfileT(AssetfileTT.Tilde);
             default -> {
                 if (c == '.' && cursor.peekChar() == '.') {
@@ -53,6 +56,8 @@ public class AssetfileTokenizer extends AbstractTokenizer<AssetfileT, AssetfileT
                 yield new AssetfileT(AssetfileTT.Chars, name);
             }
         };
+        token.spaceBefore = spaceBefore;
+        return token;
     }
 
     private void skipComments() throws IOException {

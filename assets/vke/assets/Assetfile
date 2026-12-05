@@ -1,8 +1,29 @@
 # vke sets
 //**/vke_sets.vsh {
     mksh: VERTEX,
-    rename: vke_sets.vsh,
-    commit: assets
+    rename: vke_sets,
+    commit: asset
+}
+
+# shaders
+//shaders/**/*.vsh {
+    mksh: VERTEX,
+    commit: asset
+}
+
+//shaders/**/*.fsh {
+    mksh: FRAGMENT,
+    commit: asset
+}
+
+//shaders/**/*.csh {
+    mksh: COMPUTE,
+    commit: asset
+}
+
+//shaders/**/*.gsh {
+    mksh: GEOMETRY,
+    commit: asset
 }
 
 # audio
@@ -40,7 +61,8 @@
                     mat: filenameof(~mat/),
                     this: filenameof(~),
                     text: "material/$mat$/$this$"
-                })
+                }),
+                commit: file
             }
         }
     },
@@ -74,6 +96,12 @@
     :texture: {
         decoder: exr-bmp
     }
+}
+
+# pipelines
+//pipelines/**/* {
+    decode: decode(xml, xml),
+    convert: pipeline
 }
 
 # xml

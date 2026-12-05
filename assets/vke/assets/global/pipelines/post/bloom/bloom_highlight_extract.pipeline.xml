@@ -1,0 +1,9 @@
+<pipeline topology="TRIANGLES" cullMode="NONE" polygonMode="FILL" lineWidth="4">
+    <shaders>
+        <vertexsh src="shaders/util/full_screen.vsh" />
+        <fragment src="shaders/post/bloom/highlight_extract.fsh" />
+    </shaders>
+    <attachments>
+        <color blendEnable="true" format="RGBA16F" />
+    </attachments>
+</pipeline>

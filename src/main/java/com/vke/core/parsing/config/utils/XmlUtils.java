@@ -37,7 +37,7 @@ public class XmlUtils {
         children.addAll(d1.down());
         children.addAll(d2.down());
 
-        XmlContent content = new XmlMissingContent();
+        XmlContent content = XmlContent.MISSING;
         if (d1.getContent().has()) {
             String contentStr = d1.getContentText();
             if (d2.getContent().has()) {
@@ -57,6 +57,6 @@ public class XmlUtils {
     }
 
     public static XmlNode emptyNode() {
-        return new SyntheticXmlNode(new Identifier(XmlNode.DEFAULT_NAMESPACE, ""), new XmlMissingContent(), Map.of(), null, List.of());
+        return new SyntheticXmlNode(new Identifier(XmlNode.DEFAULT_NAMESPACE, ""), XmlContent.MISSING, Map.of(), null, List.of());
     }
 }

@@ -9,7 +9,7 @@ import com.vke.core.file.spirv.SpirvDecoder;
 import com.vke.core.file.spirv.SpirvInstruction;
 import com.vke.core.rendering.reflection2.api.DescriptorCategory;
 import com.vke.utils.iter.Iter;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

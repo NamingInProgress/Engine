@@ -1,4 +1,4 @@
-package com.vke.utils.iter.helpers;
+package com.vke.utils.iter.helpers.option;
 
 import com.vke.core.color.Color;
 import com.vke.core.color.RgbColor;
@@ -15,34 +15,26 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class Option<T> {
-    private T value;
-    private boolean some;
-
-    private Option(T value, boolean some) {
-        this.value = value;
-        this.some = some;
+public sealed interface Option<T> permits Some, None {
+    static <T> Option<T> some(T some) {
+        return new Some<>(some);
     }
 
-    public static <T> Option<T> some(T some) {
-        return new Option<>(some, true);
+    static <T> Option<T> none() {
+        return new None<>();
     }
 
-    public static <T> Option<T> none() {
-        return new Option<>(null, false);
-    }
-
-    public static <T> Option<T> useIf(boolean condition, Supplier<T> value) {
+    static <T> Option<T> useIf(boolean condition, Supplier<T> value) {
         if (condition) return Option.some(value.get());
         return Option.none();
     }
 
-    public static <T> Option<T> useIfNotNull(@Nullable T nullable) {
+    static <T> Option<T> useIfNotNull(@Nullable T nullable) {
         if (nullable == null) return Option.none();
         return Option.some(nullable);
     }
 
-    public static <T> Option<T> useIfNotFaulty(FaultySupplier<T, ? extends Throwable> value) {
+    static <T> Option<T> useIfNotFaulty(FaultySupplier<T, ? extends Throwable> value) {
         try {
             return Option.some(value.get());
         } catch (Throwable _) {
@@ -50,70 +42,72 @@ public class Option<T> {
         }
     }
 
-    public boolean isSome() {
-        return some;
+    boolean isSome();
+
+    default boolean isNone() {
+        return !isSome();
     }
 
-    public boolean isNone() {
-        return !some;
-    }
-
-    public T unwrap() {
+    default T unwrap() {
         if (isNone()) throw new IllegalStateException("Unwrapped a None Option!");
-        return value;
+        return ((Some<T>) this).val();
     }
 
-    public T expect(String message) {
+    default T unwrapUnchecked() {
+        return ((Some<T>) this).val();
+    }
+
+    default T expect(String message) {
         if (isNone()) throw new IllegalStateException(message);
-        return value;
+        return unwrapUnchecked();
     }
 
-    public T unwrapOr(T defaultValue) {
+    default T unwrapOr(T defaultValue) {
         if (isNone()) return defaultValue;
-        return value;
+        return unwrapUnchecked();
     }
 
-    public T unwrapOrElse(Supplier<T> defaultValue) {
+    default T unwrapOrElse(Supplier<T> defaultValue) {
         if (isNone()) return defaultValue.get();
-        return value;
+        return unwrapUnchecked();
     }
 
-    public <E extends Throwable> T unwrapOrThrow(E t) throws E {
+    default  <E extends Throwable> T unwrapOrThrow(E t) throws E {
         if (isNone()) throw t;
-        return value;
+        return unwrapUnchecked();
     }
 
-    public T unwrapOrPanic(Throwable t) {
+    default T unwrapOrPanic(Throwable t) {
         if (isNone()) throw new RuntimeException(t);
-        return value;
+        return unwrapUnchecked();
     }
 
-    public void inspect(Consumer<T> inspector) {
-        if (isSome()) inspector.accept(value);
+    default void inspect(Consumer<T> inspector) {
+        if (isSome()) inspector.accept(unwrapUnchecked());
     }
 
-    public <R> Option<R> map(Function<T, R> mapper) {
+    default  <R> Option<R> map(Function<T, R> mapper) {
         if (isNone()) return Option.none();
-        return Option.some(mapper.apply(value));
+        return Option.some(mapper.apply(unwrapUnchecked()));
     }
 
-    public <R, E extends Throwable> Option<R> faultyMap(FaultyFunction<T, R, E> mapper) throws E {
+    default  <R, E extends Throwable> Option<R> faultyMap(FaultyFunction<T, R, E> mapper) throws E {
         if (isNone()) return Option.none();
-        return Option.some(mapper.apply(value));
+        return Option.some(mapper.apply(unwrapUnchecked()));
     }
 
-    public <R> R mapOr(R defaultValue, Function<T, R> mapper) {
+    default  <R> R mapOr(R defaultValue, Function<T, R> mapper) {
         if (isNone()) return defaultValue;
-        return mapper.apply(value);
+        return mapper.apply(unwrapUnchecked());
     }
 
-    public <R> R mapOrElse(Supplier<R> defaultValue, Function<T, R> mapper) {
+    default  <R> R mapOrElse(Supplier<R> defaultValue, Function<T, R> mapper) {
         if (isNone()) return defaultValue.get();
-        return mapper.apply(value);
+        return mapper.apply(unwrapUnchecked());
     }
 
     @SuppressWarnings("unchecked")
-    public <O, R> Option<R> flatMap(Function<O, R> mapper) {
+    default  <O, R> Option<R> flatMap(Function<O, R> mapper) {
         if (isNone()) return Option.none();
         T t = unwrap();
         if (t instanceof Option<?> unknown) {
@@ -126,7 +120,7 @@ public class Option<T> {
     }
 
     @SuppressWarnings("unchecked")
-    public <R> Option<R> flatten() {
+    default  <R> Option<R> flatten() {
         if (isNone()) return Option.none();
         T t = unwrap();
         if (t instanceof Option<?> unknown) {
@@ -136,32 +130,14 @@ public class Option<T> {
         return Option.some((R) t);
     }
 
-    public Option<T> take() {
-        if (isNone()) return Option.none();
-        T t = unwrap();
-        value = null;
-        some = false;
-        return Option.some(t);
-    }
-
-    public Optional<T> asOptional() {
+    default Optional<T> asOptional() {
         if (isNone()) return Optional.empty();
-        return Optional.ofNullable(value);
-    }
-
-    @Override
-    public String toString() {
-        return isSome() ? "Some(" + value + ")" : "None";
-    }
-
-    @Override
-    public int hashCode() {
-        return isSome() ? Objects.hashCode(value) : 0;
+        return Optional.ofNullable(unwrapUnchecked());
     }
 
     @SuppressWarnings("unchecked")
-    public T unwrapOrDefault(T... ignore) {
-        if (isSome()) return value;
+    default T unwrapOrDefault(T... ignore) {
+        if (isSome()) return unwrapUnchecked();
 
         Class<T> clazz = (Class<T>) ignore.getClass().getComponentType();
         if (clazz == byte.class || clazz == Byte.class) return (T) (Byte) (byte) 0;
@@ -178,8 +154,8 @@ public class Option<T> {
     }
 
     @SuppressWarnings("unchecked")
-    public T unwrapOrIdentity(T... ignore) {
-        if (isSome()) return value;
+    default T unwrapOrIdentity(T... ignore) {
+        if (isSome()) return unwrapUnchecked();
 
         Class<T> clazz = (Class<T>) ignore.getClass().getComponentType();
         if (Utils.TsContain(clazz, Color.class, RgbColor.class)) return (T) RgbColor.WHITE;
@@ -193,19 +169,19 @@ public class Option<T> {
         return null;
     }
 
-    public T unwrapOrNull() {
-        if (isSome()) return value;
+    default T unwrapOrNull() {
+        if (isSome()) return unwrapUnchecked();
         return null;
     }
 
-    public Option<T> or(Option<T> fallback) {
+    default Option<T> or(Option<T> fallback) {
         if (isNone()) {
             return fallback;
         }
         return this;
     }
 
-    public Option<T> orElse(Supplier<Option<T>> fallback) {
+    default Option<T> orElse(Supplier<Option<T>> fallback) {
         if (isNone()) {
             return fallback.get();
         }

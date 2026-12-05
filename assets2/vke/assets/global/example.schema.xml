@@ -1,0 +1,39 @@
+<s:schema>
+    <s:definitions>
+        <s:element s:name="attachment" format="string"/>
+        <s:element s:name="shader" src="string"/>
+
+        <s:content name="attachments">
+            <s:any>
+                <s:repeat>
+                    <color s:merge="attachment"/>
+                </s:repeat>
+                <s:one>
+                    <s:any>
+                        <depth s:merge="attachment"/>
+                        <stencil s:merge="attachment"/>
+                    </s:any>
+                    <depth-stencil s:merge="attachment"/>
+                </s:one>
+            </s:any>
+        </s:content>
+    </s:definitions>
+
+    <s:entry>
+        <pipeline>
+            <s:maybe>
+                <attachments>
+                    <s:content name="attachments"/>
+                </attachments>
+                <shaders>
+                    <s:any>
+                        <vertexsh s:merge="shader"/>
+                        <fragment s:merge="shader"/>
+                        <compshad s:merge="shader"/>
+                        <geometrs s:merge="shader"/>
+                    </s:any>
+                </shaders>
+            </s:maybe>
+        </pipeline>
+    </s:entry>
+</s:schema>

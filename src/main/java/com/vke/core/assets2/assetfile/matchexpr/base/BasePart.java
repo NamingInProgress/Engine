@@ -31,7 +31,7 @@ public abstract class BasePart {
     public SegmentedPath resolve(AssetCandCtx ctx, @Nullable SegmentedPath path, SourceCursor.State cursorState) throws IOException {
         SegmentedPath thisPath = resolveSelf(ctx, path, cursorState);
         if (next != null) {
-            thisPath = resolve(ctx, thisPath, cursorState);
+            thisPath = next.resolve(ctx, thisPath, cursorState);
         }
         return thisPath;
     }

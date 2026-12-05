@@ -1,7 +1,7 @@
 package com.vke.utils.iter;
 
 import com.carrotsearch.hppc.cursors.ObjectCursor;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.NotNull;
 
 public class Enumerate<T> implements Iter<ObjectCursor<T>> {

@@ -3,8 +3,7 @@ package com.vke.core.assets2.assetfile.function;
 import com.vke.api.parsing.SourceCursor;
 import com.vke.core.assets2.AssetCandCtx;
 import com.vke.core.assets2.AssetContext;
-import com.vke.core.assets2.assetfile.function.types.StringType;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 import java.io.IOException;
 import java.util.Objects;

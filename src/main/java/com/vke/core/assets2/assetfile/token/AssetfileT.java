@@ -5,6 +5,7 @@ import com.vke.api.parsing.Token;
 public class AssetfileT implements Token<AssetfileTT> {
     private final AssetfileTT tt;
     private final String content;
+    public boolean spaceBefore;
 
     public AssetfileT(AssetfileTT tt) {
         this(tt, null);

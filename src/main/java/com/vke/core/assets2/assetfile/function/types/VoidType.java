@@ -3,7 +3,7 @@ package com.vke.core.assets2.assetfile.function.types;
 import com.vke.api.parsing.SourceCursor;
 import com.vke.core.assets2.assetfile.function.TypedValue;
 import com.vke.core.assets2.assetfile.function.ValueType;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 public class VoidType implements ValueType {
     public static VoidType I = new VoidType();

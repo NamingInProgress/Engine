@@ -1,7 +1,7 @@
 package com.vke.utils.iter;
 
 import com.vke.utils.functionalinterface.FaultyFunction;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.NotNull;
 
 public class FaultyMap<T, U, E extends Throwable> implements Iter<U> {

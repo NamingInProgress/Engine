@@ -3,8 +3,6 @@ package com.vke.core.rendering.rp2.queue.impl;
 import com.vke.core.rendering.rp2.queue.RenderQueue;
 import com.vke.core.rendering.vertexconsumer.RecyclerArrayList;
 import com.vke.utils.iter.Iter;
-import com.vke.utils.iter.helpers.Option;
-import org.jetbrains.annotations.NotNull;
 
 public class BasicRenderQueue<T> implements RenderQueue<T> {
 

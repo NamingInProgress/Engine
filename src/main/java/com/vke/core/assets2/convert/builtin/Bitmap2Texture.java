@@ -12,7 +12,7 @@ import com.vke.core.assets2.data.ResolvedAssetData;
 import com.vke.core.image.Bitmap;
 import com.vke.core.parsing.config.utils.XmlUtils;
 import com.vke.core.services2.Services;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 import java.io.IOException;
 

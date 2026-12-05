@@ -12,9 +12,9 @@ import com.vke.impl.rendering.driver.ShapePipelineDriver;
 
 public class RenderPipelines {
 
-    public static AssetHandle<? extends Pipeline> PIPELINE_DEFERRED = R.pipelines.get("deferred.pipeline.json");
-    public static AssetHandle<? extends Pipeline> PIPELINE_DEFERRED_LIGHT = R.pipelines.get("light_pass.pipeline.json");
-    public static AssetHandle<? extends Pipeline> PIPELINE_LOAD = R.pipelines.get("load.pipeline.json");
+    public static AssetHandle<? extends Pipeline> PIPELINE_DEFERRED = R.pipelines.get("vke:pipelines/deferred/deferred.pipeline.xml");
+    public static AssetHandle<? extends Pipeline> PIPELINE_DEFERRED_LIGHT = R.pipelines.get("vke:pipelines/deferred/light_pass.pipeline.xml");
+    public static AssetHandle<? extends Pipeline> PIPELINE_LOAD = R.pipelines.get("vke:pipelines/load.pipeline.xml");
 
     public static DeferredPipelineDriver DEFERRED;
     public static DeferredLightPassDriver DEFERRED_LIGHT_PASS;

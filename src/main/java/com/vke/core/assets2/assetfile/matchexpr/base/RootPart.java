@@ -10,11 +10,10 @@ import java.io.IOException;
 public class RootPart extends BasePart {
     @Override
     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
-        SegmentedPath root = SegmentedPath.ofPath(ctx.root());
         if (next != null) {
             return next.matches(ctx, path);
         }
-        return path.equals(root);
+        return path.isEmpty();
     }
 
     @Override
@@ -24,6 +23,6 @@ public class RootPart extends BasePart {
 
     @Override
     public SegmentedPath resolveSelf(AssetCandCtx ctx, @Nullable SegmentedPath path, SourceCursor.State cursorState) throws IOException {
-        return SegmentedPath.ofPath(ctx.root());
+        return new SegmentedPath(new String[0], "/");
     }
 }

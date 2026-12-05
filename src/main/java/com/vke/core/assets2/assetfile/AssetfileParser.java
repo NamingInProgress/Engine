@@ -133,18 +133,18 @@ public class AssetfileParser extends AbstractParser<Assetfile> {
     }
 
     private MatchExpr parseMatchExpr(AssetfileTokenizer tk) throws IOException {
-        MatchExpr base = parseMatchExprBase(tk);
-        if (tk.peek(AssetfileTT.Pipe)) {
-            tk.consume();
-            MatchExpr other = parseMatchExpr(tk);
-            return new UnionExpr(base, other);
+        MatchExpr result = parseMatchExprBase(tk);
+        //left associative: a \ b \ c means (a \ b) \ c
+        while (tk.peek(AssetfileTT.Pipe, AssetfileTT.Backslash)) {
+            AssetfileT operator = tk.next();
+            MatchExpr other = parseMatchExprBase(tk);
+            if (operator.getTokenType() == AssetfileTT.Pipe) {
+                result = new UnionExpr(result, other);
+            } else {
+                result = new WithoutExpr(result, other);
+            }
         }
-        if (tk.peek(AssetfileTT.Backslash)) {
-            tk.consume();
-            MatchExpr other = parseMatchExpr(tk);
-            return new WithoutExpr(base, other);
-        }
-        return base;
+        return result;
     }
 
     private BaseExpr parseMatchExprBase(AssetfileTokenizer tk) throws IOException {
@@ -209,7 +209,11 @@ public class AssetfileParser extends AbstractParser<Assetfile> {
     private String[] collectGlobPattern(AssetfileTokenizer tk) throws IOException {
         List<String> parts = new ArrayList<>();
         boolean lastWasStar = true;
+        boolean first = true;
         while (tk.peek(AssetfileTT.Chars, AssetfileTT.Star)) {
+            //whitespace ends the segment, otherwise the binding name gets swallowed
+            if (!first && tk.peek().spaceBefore) break;
+            first = false;
             AssetfileT next = tk.next();
             if (next.getTokenType() == AssetfileTT.Star) {
                 if (lastWasStar) parts.add("");

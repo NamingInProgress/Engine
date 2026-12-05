@@ -1,14 +1,9 @@
 package com.vke.core.file.utils;
 
 import com.carrotsearch.hppc.ByteArrayList;
-import com.vke.core.file.deflate.compress.DeflatingDevice;
-import com.vke.core.file.deflate.decompress.InflatingDevice;
-import com.vke.core.file.deflate.decompress.check.Checksum32;
-import com.vke.core.file.deflate.exc.InflatingException;
 import com.vke.utils.iter.Iter;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;

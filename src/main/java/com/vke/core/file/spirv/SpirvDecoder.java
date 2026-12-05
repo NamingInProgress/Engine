@@ -2,7 +2,7 @@ package com.vke.core.file.spirv;
 
 import com.vke.core.file.utils.DataUtils;
 import com.vke.utils.iter.Iter;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

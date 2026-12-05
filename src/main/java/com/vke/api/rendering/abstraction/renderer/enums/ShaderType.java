@@ -10,7 +10,8 @@ import java.util.Arrays;
 public enum ShaderType implements IntEnum {
     VERTEX(Shaderc.shaderc_vertex_shader, "vertex", "vert"),
     FRAGMENT(Shaderc.shaderc_fragment_shader, "fragment", "frag"),
-    COMPUTE(Shaderc.shaderc_compute_shader, "compute", "comp");
+    COMPUTE(Shaderc.shaderc_compute_shader, "compute", "comp"),
+    GEOMETRY(Shaderc.shaderc_geometry_shader, "geometry", "geom");
 
     private final int shadercHandle;
 
@@ -30,6 +31,7 @@ public enum ShaderType implements IntEnum {
             case VERTEX -> VK14.VK_SHADER_STAGE_VERTEX_BIT;
             case FRAGMENT -> VK14.VK_SHADER_STAGE_FRAGMENT_BIT;
             case COMPUTE -> VK14.VK_SHADER_STAGE_COMPUTE_BIT;
+            case GEOMETRY -> VK14.VK_SHADER_STAGE_GEOMETRY_BIT;
         };
     }
 

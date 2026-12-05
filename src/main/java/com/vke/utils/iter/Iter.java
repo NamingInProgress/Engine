@@ -2,6 +2,7 @@ package com.vke.utils.iter;
 
 import com.carrotsearch.hppc.cursors.ObjectCursor;
 import com.vke.utils.functionalinterface.FaultyFunction;
+import com.vke.utils.iter.helpers.option.Option;
 import com.vke.utils.tuple.Pair;
 import com.vke.utils.functionalinterface.FaultyRunnable;
 import com.vke.utils.iter.helpers.*;

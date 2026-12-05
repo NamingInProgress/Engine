@@ -31,7 +31,7 @@ public class VKShaderProgram implements Disposable {
     }
 
     public static VKShaderProgram asVkShaderProgram(Context context, ShaderProgram sp) {
-        return new VKShaderProgram(Iter.of(sp.getShaders()).faultyMap(ah -> {
+        return new VKShaderProgram(Iter.of(sp.shaders()).faultyMap(ah -> {
             return ah.acquire(context);
         }).<VulkanShader>cast().toArray());
     }

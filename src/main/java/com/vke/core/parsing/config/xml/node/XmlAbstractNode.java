@@ -1,6 +1,7 @@
 package com.vke.core.parsing.config.xml.node;
 
 import com.vke.api.parsing.xml.node.XmlContent;
+import com.vke.api.parsing.xml.node.XmlMissingContent;
 import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.core.Identifier;
 
@@ -47,7 +48,11 @@ public abstract class XmlAbstractNode implements XmlNode {
 
     @Override
     public XmlContent getAttr(Identifier attr) {
-        return attrs.get(attr);
+        XmlContent a = attrs.get(attr);
+        if(a != null) {
+            return a;
+        }
+        return XmlContent.MISSING;
     }
 
     @Override

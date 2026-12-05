@@ -5,7 +5,7 @@ import com.vke.core.assets2.AssetContext;
 import com.vke.core.assets2.assetfile.block.Block;
 import com.vke.core.assets2.assetfile.block.Value;
 import com.vke.core.assets2.assetfile.stage.AssetExecutingStage;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 import java.io.IOException;
 

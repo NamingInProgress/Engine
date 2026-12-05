@@ -1,21 +1,12 @@
 package com.vke.api.rendering.vulkan.pipeline;
 
-import com.vke.api.assets.r.R;
-import com.vke.api.parsing.xml.XmlDocument;
-import com.vke.api.parsing.xml.node.XmlContent;
-import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.IntEnum;
-import com.vke.api.rendering.abstraction.renderer.shader.Shader;
 import com.vke.api.rendering.abstraction.renderer.shader.ShaderProgram;
 import com.vke.api.rendering.vulkan.descriptors.info.DescriptorsInfo;
 import com.vke.api.rendering.abstraction.renderer.enums.CompareOp;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
-import com.vke.api.assets.AssetHandle;
-import com.vke.core.Identifier;
 import com.vke.core.rendering.vulkan.shader.VKShaderProgram;
-import com.vke.utils.iter.Iter;
-import com.vke.utils.iter.helpers.Option;
-import com.vke.utils.tuple.Pair;
+import com.vke.utils.iter.helpers.option.Option;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK14;
 import org.lwjgl.vulkan.VkStencilOpState;
@@ -85,155 +76,6 @@ public class RenderPipelineData {
             RUNTIME_SIZE_ARRAYS_NAME_NAME = "name",
             RUNTIME_SIZE_ARRAYS_SIZE_NAME = "size";
 
-    public static RenderPipelineData fromConfig(XmlDocument document) {
-        XmlNode root = document.getRoot();
-        RenderPipelineData pd = new RenderPipelineData();
-        pd.dynamicStates = dynamicStates(root, pd.dynamicStates);
-        pd.primitiveRestartEnable = root.find(PRIMITVE_RESTART_ENABLE_NAME).getContent().asBooleanOption().unwrapOr(pd.primitiveRestartEnable);
-        pd.topology = Topology.valueOf(root.find(TOPOLOGY_NAME).getContentText());
-        pd.polygonMode = PolygonMode.valueOfOption(root.find(POLYGON_MODE_NAME).getContentText()).unwrapOr(pd.polygonMode);
-        pd.cullMode = CullMode.valueOfOption(root.find(CULL_MODE_NAME).getContentText()).unwrapOr(pd.cullMode);
-        pd.windingOrder = WindingOrder.valueOfOption(root.find(WINDING_ORDER_NAME).getContentText()).unwrapOr(pd.windingOrder);
-        pd.lineWidth = root.find(LINE_WIDTH_NAME).getContent().asFloatOption().unwrapOr(pd.lineWidth);
-        pd.depthBiasEnable = root.find(DEPTH_BIAS_ENABLE_NAME).getContent().asBooleanOption().unwrapOr(pd.depthBiasEnable);
-        pd.depthBiasConstFactor = root.find(DEPTH_BIAS_CONST_FAC_NAME).getContent().asFloatOption().unwrapOr(pd.depthBiasConstFactor);
-        pd.depthBiasClamp = root.find(DEPTH_BIAS_CLAMP_NAME).getContent().asFloatOption().unwrapOr(pd.depthBiasClamp);
-        pd.depthBiasSlopeFactor = root.find(DEPTH_BIAS_SLOPE_FAC_NAME).getContent().asFloatOption().unwrapOr(pd.depthBiasSlopeFactor);
-        pd.autoRegisterDynamicStates = root.find(AUTO_REGISTER_DYNAMIC_STATES_NAME).getContent().asBooleanOption().unwrapOr(pd.autoRegisterDynamicStates);
-        pd.blendConstants = float4OrDefault(root, BLEND_CONSTANTS_NAME, pd.blendConstants);
-        pd.shaders = shaders(root);
-        pd.colorAttachments = colorAttachments(root);
-
-        var depthStencil = getDepthStencilAttachments(root);
-        pd.depthAttachment = depthStencil.v1;
-        pd.stencilAttachment = depthStencil.v2;
-
-        pd.additionalDescriptorInfo = descriptorsInfo(root);
-        return pd;
-    }
-
-    private static ArrayList<DynamicState> dynamicStates(XmlNode parent, ArrayList<DynamicState> defaultValue) {
-        XmlNode arrNode = parent.find(DYNAMIC_STATES_ARRAY_NAME);
-        if (arrNode == null) return defaultValue;
-        ArrayList<DynamicState> states = new ArrayList<>();
-        for (XmlNode node : arrNode.down()) {
-            DynamicState s = DynamicState.valueOf(node.getContentText());
-            states.add(s);
-        }
-        return states;
-    }
-
-    private static float[] float4OrDefault(XmlNode parent, String fieldName, float[] defaultValue) {
-        XmlNode arrNode = parent.find(fieldName);
-        if (arrNode == null) return defaultValue;
-        float[] thingies = new float[4];
-        int i = 0;
-        for(XmlNode n : arrNode.down()) {
-            Option<Float> floatOpt = n.getContent().asFloatOption();
-            if (floatOpt.isSome()) {
-                thingies[i++] = floatOpt.unwrap();
-            }
-            if(i >= 4) {
-                break;
-            }
-        }
-        return thingies;
-    }
-
-    private static ShaderProgram shaders(XmlNode parent) {
-        XmlNode arrayNode = parent.find(SHADERS_ARRAY_NAME);
-        if (arrayNode == null) return null;
-        List<XmlNode> values = arrayNode.down();
-
-        AssetHandle<Shader>[] shaders = new AssetHandle[values.size()];
-        Identifier[] idents = new Identifier[values.size()];
-        for (int i = 0; i < values.size(); i++) {
-            XmlNode node = values.get(i);
-            Identifier identifier = Identifier.of(node.find(SHADERS_ARRAY_IDENTIFIER_NAME).getContentText());
-            shaders[i] = R.shaders.get(identifier);
-            idents[i] = identifier;
-        }
-        return new ShaderProgram(shaders, idents);
-    }
-
-    public static DescriptorsInfo descriptorsInfo(XmlNode parent) {
-        DescriptorsInfo di = new DescriptorsInfo();
-
-        XmlNode dynamicBuffers = parent.find(DYNAMIC_BUFFERS_ARRAY_NAME);
-        if (dynamicBuffers != null) {
-            for (XmlNode n : dynamicBuffers.down()) {
-                String name = n.getContentText();
-                di.dynamicBuffers.add(name);
-            }
-        }
-
-        XmlNode runtimeSizeArrays = parent.find(RUNTIME_SIZE_ARRAYS_NAME);
-        if (runtimeSizeArrays != null) {
-            for (XmlNode n : runtimeSizeArrays.down()) {
-                String name = n.getAttrText(RUNTIME_SIZE_ARRAYS_NAME_NAME);
-                int size = n.getAttr(RUNTIME_SIZE_ARRAYS_SIZE_NAME).asInt();
-
-                if (size < 1) throw new IllegalStateException("Cannot create runtime size array of size " + size);
-
-                di.runtimeSizeArraySizes.put(name, size);
-            }
-        }
-
-        return di;
-    }
-
-    public static Iter<XmlNode> iterAttachments(AttachmentType type, XmlNode parent) {
-        XmlNode arrNode = parent.find(ATTACHMENTS_ARRAY_NAME);
-        if (arrNode == null) return Iter.of();
-        return Iter.of(arrNode.down().stream().map((node) -> new Pair<>(
-                AttachmentType.valueOfOption(node.getAttr(SHADERS_ARRAY_TYPE_NAME).asStringOption()
-                        .unwrapOrPanic(new RuntimeException("Missing type in attachment definition!")))
-                        .unwrapOrPanic(new RuntimeException("Unknown type in attachment definition!")),
-                node
-                )))
-                .filter((p) -> p.v1 == type)
-                .map(p -> p.v2);
-    }
-
-    public static ArrayList<ColorAttachmentInfo> colorAttachments(XmlNode parent) {
-        ArrayList<ColorAttachmentInfo> attachments = new ArrayList<>();
-
-        for (XmlNode node : iterAttachments(AttachmentType.COLOR, parent)) {
-            attachments.add(new ColorAttachmentInfo(node));
-        }
-
-        return attachments;
-    }
-
-    public static Pair<DepthAttachmentInfo, StencilAttachmentInfo> getDepthStencilAttachments(XmlNode parent) {
-        Iter<XmlNode> depth = iterAttachments(AttachmentType.DEPTH, parent);
-        Iter<XmlNode> stencil = iterAttachments(AttachmentType.STENCIL, parent);
-        Iter<XmlNode> combined = iterAttachments(AttachmentType.DEPTH_STENCIL, parent);
-
-        Option<XmlNode> d = depth.next();
-        Option<XmlNode> s = stencil.next();
-        Option<XmlNode> c = combined.next();
-
-        if (c.isSome() && (d.isSome() || s.isSome())) throw new IllegalStateException("Cannot have a combined and separate depth and stencil attachments!");
-
-        if (depth.next().isSome()) throw new IllegalStateException("Cannot make multiple depth attachments!");
-        if (stencil.next().isSome()) throw new IllegalStateException("Cannot make multiple stencil attachments!");
-        if (combined.next().isSome()) throw new IllegalStateException("Cannot make multiple combined attachments!");
-
-        if (c.isNone()) {
-            return new Pair<>(depthAttachment(d), stencilAttachment(s));
-        } else {
-            return new Pair<>(depthAttachment(c), stencilAttachment(c));
-        }
-    }
-
-    private static DepthAttachmentInfo depthAttachment(Option<XmlNode> d) {
-        return d.isSome() ? new DepthAttachmentInfo(d.unwrap()) : null;
-    }
-
-    private static StencilAttachmentInfo stencilAttachment(Option<XmlNode> s) {
-        return s.isSome() ? new StencilAttachmentInfo(s.unwrap()) : null;
-    }
 
     public static abstract class AttachmentInfo {
         public static final String
@@ -242,8 +84,9 @@ public class RenderPipelineData {
         public AttachmentType type;
         public Format format;
 
-        public AttachmentInfo(XmlNode c, Format defaultFormat) {
-            this.format = Format.valueOfOption(c.getAttrText(TEXTURE_FORMAT_NAME)).unwrapOr(defaultFormat);
+        public AttachmentInfo(AttachmentType type, Format format) {
+            this.type = type;
+            this.format = format;
         }
     }
 
@@ -267,23 +110,8 @@ public class RenderPipelineData {
         public BlendOperation colorBlendOperation = BlendOperation.ADD;
         public BlendOperation alphaBlendOperation = BlendOperation.ADD;
 
-        public ColorAttachmentInfo(XmlNode c) {
-            super(c, Format.BGRA8_SRGB);
-
-            XmlNode colorWriteMaskArray = c.find(COLOR_WRITE_MASK_ARRAY_NAME);
-            if (colorWriteMaskArray != null)
-                this.colorWriteMask = colorWriteMaskArray.down().stream()
-                        .mapToInt((sth) -> (int) sth.getContent().asInt()).reduce(0, (a, b) -> a | b);
-
-            this.blendEnable = c.getAttr(BLEND_ENABLE_NAME).asBooleanOption().unwrapOr(blendEnable);
-
-            this.srcBlendFactor = BlendFactor.valueOfOption(c.getAttrText(SRC_BLEND_FACTOR_NAME)).unwrapOr(srcBlendFactor);
-            this.dstBlendFactor = BlendFactor.valueOfOption(c.getAttrText(DST_BLEND_FACTOR_NAME)).unwrapOr(dstBlendFactor);
-            this.srcAlphaBlendFactor = BlendFactor.valueOfOption(c.getAttrText(SRC_ALPHA_BLEND_FACTOR_NAME)).unwrapOr(srcAlphaBlendFactor);
-            this.dstAlphaBlendFactor = BlendFactor.valueOfOption(c.getAttrText(DST_ALPHA_BLEND_FACTOR_NAME)).unwrapOr(dstAlphaBlendFactor);
-
-            this.colorBlendOperation = BlendOperation.valueOfOption(c.getAttrText(COLOR_BLEND_OPERATION_NAME)).unwrapOr(colorBlendOperation);
-            this.alphaBlendOperation = BlendOperation.valueOfOption(c.getAttrText(ALPHA_BLEND_OPERATION_NAME)).unwrapOr(alphaBlendOperation);
+        public ColorAttachmentInfo() {
+            super(AttachmentType.COLOR, Format.BGRA8_SRGB);
         }
     }
 
@@ -297,12 +125,8 @@ public class RenderPipelineData {
         public boolean depthWriteEnable = true;
         public CompareOp depthCompareOp = CompareOp.LEQUAL;
 
-        public DepthAttachmentInfo(XmlNode c) {
-            super(c, Format.DEPTH16);
-
-            this.depthTestEnable = c.getAttr(DEPTH_TEST_ENABLE_NAME).asBooleanOption().unwrapOr(depthTestEnable);
-            this.depthWriteEnable = c.getAttr(DEPTH_WRITE_ENABLE_NAME).asBooleanOption().unwrapOr(depthWriteEnable);
-            this.depthCompareOp = CompareOp.valueOfOption(c.getAttrText(DEPTH_COMPARE_OP_NAME)).unwrapOr(depthCompareOp);
+        public DepthAttachmentInfo() {
+            super(AttachmentType.DEPTH, Format.DEPTH16);
         }
     }
 
@@ -325,30 +149,8 @@ public class RenderPipelineData {
         public StencilOpState frontStencilOp = new StencilOpState();
         public StencilOpState backStencilOp = new StencilOpState();
 
-        public StencilAttachmentInfo(XmlNode c) {
-            super(c, Format.STENCIL8);
-
-            this.stencilTestEnable = c.getAttr(STENCIL_TEST_ENABLE_NAME).asBooleanOption().unwrapOr(stencilTestEnable);
-            this.frontStencilOp = getOpState(frontStencilOp, c.find(FRONT_STENCIL_OP_NAME));
-            this.backStencilOp = getOpState(backStencilOp, c.find(BACK_STENCIL_OP_NAME));
-        }
-
-        private static StencilOpState getOpState(StencilOpState defaultState, XmlNode c) {
-            if (c == null) return defaultState;
-
-            StencilOp failOp = StencilOp.valueOfOption(c.getAttrText(FAIL_OP_NAME))
-                    .unwrapOr(defaultState.failOp());
-            StencilOp passOp = StencilOp.valueOfOption(c.getAttrText(PASS_OP_NAME))
-                    .unwrapOr(defaultState.passOp());
-            StencilOp depthFailOp = StencilOp.valueOfOption(c.getAttrText(DEPTH_FAIL_OP_NAME))
-                    .unwrapOr(defaultState.depthFailOp());
-            CompareOp compareOp = CompareOp.valueOfOption(c.getAttrText(COMPARE_OP_NAME)).unwrapOr(defaultState.compareOp());
-            int compareMask = c.getAttr(COMPARE_MASK_NAME).asIntOption().unwrapOr(defaultState.compareMask());
-            int writeMask = c.getAttr(WRITE_MASK_NAME).asIntOption().unwrapOr(defaultState.writeMask());
-            int reference = c.getAttr(REFERENCE_NAME).asIntOption().unwrapOr(defaultState.reference());
-
-            return new StencilOpState(failOp, passOp, depthFailOp, compareOp,
-                                            compareMask, writeMask, reference);
+        public StencilAttachmentInfo() {
+            super(AttachmentType.STENCIL, Format.STENCIL8);
         }
     }
 
@@ -425,6 +227,10 @@ public class RenderPipelineData {
         @Override
         public int getIntVal() {
             return vkHandle;
+        }
+
+        public static Option<Topology> valueOfOption(String name) {
+            return Option.useIfNotFaulty(() -> Topology.valueOf(name));
         }
     }
 

@@ -7,7 +7,7 @@ import com.vke.core.Identifier;
 import com.vke.core.rendering.reflection2.ShaderPreprocessor;
 import com.vke.core.rendering.reflection2.api.ReflectedShader2;
 import com.vke.core.services2.Services;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 import java.io.InputStream;
 

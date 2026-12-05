@@ -22,7 +22,7 @@ import com.vke.core.parsing.config.utils.XmlUtils;
 import com.vke.utils.StringUtils;
 import com.vke.utils.io.FileUtils;
 import com.vke.utils.iter.Iter;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -135,8 +135,8 @@ public class AssetfileExecutor {
                     for (AssetCandCtx match : matches()) {
                         AssetCandCtx copy = match.copy();
                         copy.withPrevious(ctx);
-                        ExecResult res = executeMatchBlock(matchBlock, copy, bundleName);
-                        if (res == ExecResult.STOP) return res;
+                        //a commit in here belongs to the matched file, not to the outer one
+                        executeMatchBlock(matchBlock, copy, bundleName);
                     }
                 }
                 case BlockStmt.NamedValue(String name, Value value) -> {
@@ -144,13 +144,15 @@ public class AssetfileExecutor {
                         handleCommit(value, ctx, bundleName);
                         return ExecResult.STOP;
                     }
-                    if ("match-assets".equals(name)) {
+                    if ("match-asset".equals(name)) {
                         handleMatchAsset(ctx, bundleName, value);
                         return ExecResult.CONTINUE;
                     }
                     if ("execute".equals(name)) {
                         BLockType.Value blockVal = BLockType.I.convertFromValue(value, ctx, context);
-                        return executeBlock(blockVal.block(), ctx, bundleName);
+                        ExecResult res = executeBlock(blockVal.block(), ctx, bundleName);
+                        if (res == ExecResult.STOP) return res;
+                        continue;
                     }
 
                     AssetStage stage = context.resolveStage(name);
@@ -169,11 +171,10 @@ public class AssetfileExecutor {
                     if (stage instanceof AssetExecutingStage execStage) {
                         Option<Block> nextBlock = execStage.computeExecutingBlock(ctx, context, value);
                         if (nextBlock.isSome()) {
-                            executeBlock(nextBlock.unwrap(), ctx, bundleName);
+                            ExecResult res = executeBlock(nextBlock.unwrap(), ctx, bundleName);
+                            if (res == ExecResult.STOP) return res;
                         }
                     }
-
-                    return ExecResult.CONTINUE;
                 }
             }
         }
@@ -198,6 +199,7 @@ public class AssetfileExecutor {
 
             Block postProcess = ctx.getPostProcessBlock();
             if (postProcess != null) {
+                ctx.setPostProcessBlock(null);
                 executeBlock(postProcess, ctx, bundleName);
             }
 

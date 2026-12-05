@@ -1,7 +1,7 @@
 package com.vke.utils.iter;
 
 import com.vke.utils.tuple.Pair;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.NotNull;
 
 public class Zip<T, U> implements Iter<Pair<T, U>> {

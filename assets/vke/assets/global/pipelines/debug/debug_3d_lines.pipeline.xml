@@ -1,0 +1,10 @@
+<pipeline topology="LINES" lineWidth="4" cullMode="NONE" polygonMode="FILL">
+    <shaders>
+        <vertexsh src="shaders/debug/debug3d.vsh" />
+        <fragment src="shaders/debug/debug3d.fsh" />
+    </shaders>
+    <attachments>
+        <color format="RGBA16F" />
+        <defst format="DEPTH32F_STENCIL8" />
+    </attachments>
+</pipeline>

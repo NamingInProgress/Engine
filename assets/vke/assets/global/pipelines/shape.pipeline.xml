@@ -1,0 +1,10 @@
+<pipeline topology="TRIANGLES" cullMode="NONE" polygonMode="FILL" lineWidth="1">
+    <shaders>
+        <vertexsh src="shaders/shape/shape.vsh" />
+        <fragment src="shaders/shape/shape.fsh" />
+    </shaders>
+    <attachments>
+        <color blendEnable="true" />
+        <depth format="DEPTH32F" depthCompareOperation="LESS" depthTestEnable="true" />
+    </attachments>
+</pipeline>

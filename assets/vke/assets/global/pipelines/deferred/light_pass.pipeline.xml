@@ -1,0 +1,10 @@
+<pipeline topology="TRIANGLES" cullMode="NONE" polygonMode="FILL" lineWidth="4">
+    <shaders>
+        <vertexsh src="shaders/util/full_screen.vsh" />
+        <fragment src="shaders/deferred/light_pass.fsh" />
+    </shaders>
+    <attachments>
+        <color format="RGBA16F" />
+        <defst format="DEPTH32F_STENCIL8" depthCompareOperation="LESS" depthTestEnable="true" />
+    </attachments>
+</pipeline>

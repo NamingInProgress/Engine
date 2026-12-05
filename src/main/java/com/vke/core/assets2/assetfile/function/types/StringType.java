@@ -1,12 +1,9 @@
 package com.vke.core.assets2.assetfile.function.types;
 
 import com.vke.api.parsing.SourceCursor;
-import com.vke.core.assets2.assetfile.block.Value;
 import com.vke.core.assets2.assetfile.function.TypedValue;
 import com.vke.core.assets2.assetfile.function.ValueType;
-import com.vke.utils.iter.helpers.Option;
-
-import java.io.IOException;
+import com.vke.utils.iter.helpers.option.Option;
 
 public class StringType implements ValueType {
     public static StringType I = new StringType();

@@ -7,8 +7,7 @@ import com.vke.core.assets2.assetfile.function.TypedValue;
 import com.vke.core.assets2.assetfile.function.ValueType;
 import com.vke.core.assets2.assetfile.function.types.BLockType;
 import com.vke.utils.iter.Iter;
-import com.vke.utils.iter.helpers.Option;
-import org.jetbrains.annotations.NotNull;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;

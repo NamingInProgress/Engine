@@ -1,0 +1,13 @@
+<pipeline>
+    <attachments>
+        <color blendEnable=""/>
+        <stncl />
+        <defst />
+    </attachments>
+    <shaders>
+        <vertexsh src=""/>
+        <fragment src=""/>
+        <compshad src=""/>
+        <geometrs src=""/>
+    </shaders>
+</pipeline>

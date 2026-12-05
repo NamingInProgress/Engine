@@ -8,7 +8,7 @@ public enum AssetfileTT implements TokenType {
     Star("*"),
     Plus("+"),
     Pipe("|"),
-    Comma("|"),
+    Comma(","),
     DotDot(".."),
     Backslash("\\"),
     Tilde("~"),

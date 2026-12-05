@@ -1,6 +1,6 @@
 package com.vke.api.parsing.xml.node;
 
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 
 public class XmlMissingContent implements XmlContent {
     @Override

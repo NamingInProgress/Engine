@@ -24,7 +24,7 @@ public class GlobPart extends BasePart {
                 SegmentedPath nextPath = path.fromIndex(1);
                 return next.matches(ctx, nextPath);
             }
-            return true;
+            return path.length() == 1;
         }
         return false;
     }

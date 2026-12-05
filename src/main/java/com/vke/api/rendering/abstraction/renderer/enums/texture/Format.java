@@ -2,7 +2,7 @@ package com.vke.api.rendering.abstraction.renderer.enums.texture;
 
 import com.vke.api.rendering.abstraction.renderer.IntEnum;
 import com.vke.api.rendering.vulkan.pipeline.BaseType;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 import org.lwjgl.vulkan.VK14;
 
 public enum Format implements IntEnum {

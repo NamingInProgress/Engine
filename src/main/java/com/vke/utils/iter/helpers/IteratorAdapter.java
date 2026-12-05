@@ -1,6 +1,7 @@
 package com.vke.utils.iter.helpers;
 
 import com.vke.utils.iter.Iter;
+import com.vke.utils.iter.helpers.option.Option;
 
 import java.util.Iterator;
 

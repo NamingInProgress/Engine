@@ -11,7 +11,7 @@ public class ShapePipelineDriver extends PipelineDriver {
     private BufferResource transforms;
 
     public ShapePipelineDriver(RenderSystem sys) {
-        super(sys, R.pipelines.get("shape.pipeline.json"));
+        super(sys, R.pipelines.get("vke:pipelines/shape.pipeline.xml"));
         this.transforms = p.resource("transforms");
     }
 

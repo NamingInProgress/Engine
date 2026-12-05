@@ -6,7 +6,7 @@ import com.vke.core.assets2.AssetContext;
 import com.vke.core.assets2.assetfile.function.AssetFunction;
 import com.vke.core.assets2.assetfile.function.TypedValue;
 import com.vke.core.assets2.assetfile.function.ValueType;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;

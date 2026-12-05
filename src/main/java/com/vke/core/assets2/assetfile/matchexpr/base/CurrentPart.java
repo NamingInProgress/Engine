@@ -17,16 +17,8 @@ public class CurrentPart extends CurrentlikePart {
     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
         if (path.isEmpty()) return false;
         Path curr = ctx.ctxNode();
-        SegmentedPath current = intoSegmentPath(curr);
-        if (current == null) return false;
-        SegmentedPath relative = current.relativeTo(path);
-        if (relative == null) {
-            return false;
-        }
-        if (next != null) {
-            return next.matches(ctx, relative);
-        }
-        return relative.isEmpty();
+        SegmentedPath current = intoSegmentPath(ctx.root(), curr);
+        return matchFromAnchor(ctx, current, path);
     }
 
     @Override
@@ -37,11 +29,6 @@ public class CurrentPart extends CurrentlikePart {
     @Override
     public SegmentedPath resolveSelf(AssetCandCtx ctx, @Nullable SegmentedPath path, SourceCursor.State cursorState) throws IOException {
         Path curr = ctx.ctxNode();
-        SegmentedPath current = intoSegmentPath(curr);
-        if (current == null) {
-            String msg = cursorState.createExceptionMessage("This file does not have a parent directory somehow lol");
-            throw new IOException(msg);
-        }
-        return current;
+        return intoSegmentPath(ctx.root(), curr);
     }
 }

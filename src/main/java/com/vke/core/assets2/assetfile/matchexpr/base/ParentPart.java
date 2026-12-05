@@ -10,11 +10,8 @@ import java.io.IOException;
 public class ParentPart extends BasePart {
     @Override
     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
-        if (path.isEmpty()) return false;
-        if (next != null) {
-            return next.matches(ctx, path.removeLast());
-        }
-        return false;
+        //leading '..' parts are consumed by the anchor, anything else can't be matched
+        throw new IOException("In match expressions '..' is only allowed directly after '~' or '~NAME'.");
     }
 
     @Override

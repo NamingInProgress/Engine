@@ -8,7 +8,7 @@ import java.io.IOException;
 public class SkipAnyLevelsPart extends BasePart {
     @Override
     public boolean matches(AssetCandCtx ctx, SegmentedPath path) throws IOException {
-        if (next == null) return false;
+        if (next == null) return true;
         SegmentedPath current = path;
         while (!current.isEmpty()) {
             if (next.matches(ctx, current)) {

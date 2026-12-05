@@ -7,7 +7,8 @@ import com.vke.api.rendering.abstraction.renderer.shader.ShaderProgram;
 import com.vke.api.rendering.vulkan.descriptors.info.DescriptorsInfo;
 import com.vke.core.Identifier;
 import com.vke.core.rendering.vulkan.shader.VKShaderProgram;
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.Utils;
+import com.vke.utils.iter.helpers.option.Option;
 
 public class ComputePipelineData {
 
@@ -40,7 +41,7 @@ public class ComputePipelineData {
         if (shaderIdentPath.isNone()) throw new IllegalStateException("Cannot create compute pipeline without a shader!");
         Identifier ident = Identifier.of(shaderIdentPath.unwrap());
 
-        return new ShaderProgram(R.shaders.get(ident), ident);
+        return new ShaderProgram(Utils.arr(R.shaders.get(ident)));
     }
 
     public static DescriptorsInfo descriptorsInfo(XmlNode parent) {

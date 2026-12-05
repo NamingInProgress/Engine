@@ -1,0 +1,13 @@
+<pipeline topology="TRIANGLES" cullMode="NONE" polygonMode="FILL">
+    <shaders>
+        <vertexsh src="shaders/font/pass_2.vsh" />
+        <fragment src="shaders/font/pass_2.fsh" />
+    </shaders>
+    <attachments>
+        <color format="RGBA16F" blendEnable="true" />
+        <defst format="DEPTH32F_STENCIL8" depthTestEnable="true" depthWriteEnable="true" stencilTestEnable="true">
+            <frontOperation compareOp="NOT_EQUAL" passOp="KEEP" failOp="KEEP" depthFailOp="KEEP" />
+            <backOperation compareOp="NOT_EQUAL" passOp="KEEP" failOp="KEEP" depthFailOp="KEEP" />
+        </defst>
+    </attachments>
+</pipeline>

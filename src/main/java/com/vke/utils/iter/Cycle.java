@@ -1,6 +1,6 @@
 package com.vke.utils.iter;
 
-import com.vke.utils.iter.helpers.Option;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

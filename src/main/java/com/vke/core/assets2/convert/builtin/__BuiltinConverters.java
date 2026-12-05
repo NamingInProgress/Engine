@@ -11,5 +11,6 @@ public class __BuiltinConverters {
         converters.register(new Vkz2Font());
         converters.register(new Obj2Meshprefab());
         converters.register(new Bitmap2Texture());
+        converters.register(new Xml2Pipeline());
     }
 }

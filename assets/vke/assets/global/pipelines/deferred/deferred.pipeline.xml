@@ -1,0 +1,12 @@
+<pipeline topology="TRIANGLES" cullMode="BACK" polygonMode="FILL" lineWidth="4">
+    <shaders>
+        <vertexsh src="shaders/deferred/deferred.vsh" />
+        <fragment src="shaders/deferred/deferred.fsh" />
+    </shaders>
+    <attachments>
+        <color format="RGBA16F" />
+        <color format="R32I" />
+        <color format="RG16F" />
+        <defst format="DEPTH32F_STENCIL8" depthCompareOperation="LESS" depthTestEnable="true" />
+    </attachments>
+</pipeline>

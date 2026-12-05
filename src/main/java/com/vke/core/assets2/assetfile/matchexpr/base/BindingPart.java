@@ -26,16 +26,8 @@ public class BindingPart extends CurrentlikePart{
             String msg = state.createExceptionMessage("Cannot find binding '~" + bindingName + "'");
             throw new IOException(msg);
         }
-        SegmentedPath bindingPath = intoSegmentPath(binding);
-        if (bindingPath == null) return false;
-        SegmentedPath relative = bindingPath.relativeTo(path);
-        if (relative == null) {
-            return false;
-        }
-        if (next != null) {
-            return next.matches(ctx, relative);
-        }
-        return relative.isEmpty();
+        SegmentedPath bindingPath = intoSegmentPath(ctx.root(), binding);
+        return matchFromAnchor(ctx, bindingPath, path);
     }
 
     @Override
@@ -50,11 +42,6 @@ public class BindingPart extends CurrentlikePart{
             String msg = cursorState.createExceptionMessage("Cannot find binding '~" + bindingName + "'");
             throw new IOException(msg);
         }
-        SegmentedPath bindingPath = intoSegmentPath(binding);
-        if (bindingPath == null) {
-            String msg = cursorState.createExceptionMessage("This file does not have a parent directory somehow lol");
-            throw new IOException(msg);
-        }
-        return bindingPath;
+        return intoSegmentPath(ctx.root(), binding);
     }
 }

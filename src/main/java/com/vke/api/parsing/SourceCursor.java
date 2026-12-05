@@ -203,6 +203,10 @@ public class SourceCursor {
             return new String(cursor.source, histStart, index - histStart);
         }
 
+        public String createPositionDescription() {
+            return String.format("%s [%d:%d]", filename, row, col);
+        }
+
         public String createExceptionMessage(String message) {
             return String.format("%s [%d:%d]: %s%n%s <<< HERE", filename, row, col, message, buildHistory());
         }
@@ -212,6 +216,7 @@ public class SourceCursor {
             copy.col = col;
             copy.row = row;
             copy.index = index;
+            copy.filename = filename;
             return copy;
         }
     }

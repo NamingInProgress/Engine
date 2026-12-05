@@ -17,6 +17,7 @@ import com.vke.core.assets2.assetfile.stage.builtin.__BuiltinStages;
 import com.vke.core.assets2.bundle.Bundle;
 import com.vke.core.assets2.bundle.BundleCollector;
 import com.vke.core.assets2.bundle.NamespaceBundles;
+import com.vke.core.assets2.convert.builtin.__BuiltinConverters;
 import com.vke.core.assets2.inplace.VkeInPlaceAssets;
 import com.vke.core.services2.Services;
 import com.vke.core.thread.TaskProcessor;
@@ -42,6 +43,7 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
         VkeInPlaceAssets.register(context);
         __BuiltinFunctions.register(context);
         __BuiltinStages.register(context);
+        __BuiltinConverters.register(context);
 
         this.bundles = new Scoped<>(namespace -> new NamespaceBundles(namespace, this));
         this.assetfiles = new Scoped<>(namespace -> new AssetfileExecutor(namespace, context));
