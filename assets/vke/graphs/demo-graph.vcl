@@ -21,9 +21,20 @@
             </outputs>
         </render-pass>
 
-        <render-pass name="post" parent="vke:post">
+        <render-pass name="ssr" parent="ssr">
             <inputs>
                 <input name="colorIn" source="skybox.colorOut"/>
+                <input name="normalIn" source="main.gbuf_normal"/>
+                <input name="depthIn" source="skybox.depthOut"/>
+            </inputs>
+            <outputs>
+                <texture name="colorOut"/>
+            </outputs>
+        </render-pass>
+
+        <render-pass name="post" parent="vke:post">
+            <inputs>
+                <input name="colorIn" source="ssr.colorOut"/>
                 <input name="depthIn" source="skybox.depthOut"/>
                 <input name="normalIn" source="main.gbuf_normal"/>
             </inputs>

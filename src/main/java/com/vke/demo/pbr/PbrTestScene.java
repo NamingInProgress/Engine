@@ -46,18 +46,23 @@ public class PbrTestScene extends Scene {
 
     @Override
     public void onLoad() throws Exception {
-        GameObject go, g1, g2;
+        GameObject go, g1, g2, g3;
+//        go = GameObjects.staticMesh(context);
+//        g1 = GameObjects.staticMesh(context);
+//        g2 = GameObjects.staticMesh(context);
+//
+//        GameMeshes.setMeshStatic(go, context.id("models/ball.obj"));
+//        GameMeshes.setMeshStatic(g1, context.id("models/support.obj"));
+//        GameMeshes.setMeshStatic(g2, context.id("models/ring.obj"));
+//
+//        GameMeshes.setMaterialStatic(go, "materials/ball_base.vcl");
+//        GameMeshes.setMaterialStatic(g1, "materials/support.vcl");
+//        GameMeshes.setMaterialStatic(g2, "materials/ring.vcl");
+
         go = GameObjects.staticMesh(context);
-        g1 = GameObjects.staticMesh(context);
-        g2 = GameObjects.staticMesh(context);
-
-        GameMeshes.setMeshStatic(go, context.id("models/ball.obj"));
-        GameMeshes.setMeshStatic(g1, context.id("models/support.obj"));
-        GameMeshes.setMeshStatic(g2, context.id("models/ring.obj"));
-
-        GameMeshes.setMaterialStatic(go, "materials/ball_base.vcl");
-        GameMeshes.setMaterialStatic(g1, "materials/support.vcl");
-        GameMeshes.setMaterialStatic(g2, "materials/ring.vcl");
+        GameMeshes.setMaterialStatic(go, "materials/default2.vcl");
+        g3 = GameObjects.staticMesh(context);
+        g3.getTransform().setXYZ(0, 0, -3);
 
 //        GameMeshes.setMeshStatic(go, "sphere.obj");
 //

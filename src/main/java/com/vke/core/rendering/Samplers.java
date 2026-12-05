@@ -11,13 +11,16 @@ public class Samplers {
 
     public static Sampler NEAREST;
     public static Sampler LINEAR;
+    public static Sampler LINEAR_MIP;
 
     public static void init(RenderSystem sys, RenderResourceManager resources) {
         RenderDevice dev = sys.device();
         NEAREST = dev.createSamplerManaged(new Sampler.Description(Filter.NEAREST, Filter.NEAREST));
         LINEAR = dev.createSamplerManaged(new Sampler.Description(Filter.LINEAR, Filter.LINEAR));
+        LINEAR_MIP = dev.createSamplerManaged(new Sampler.Description(Filter.LINEAR, Filter.LINEAR, null, SamplerAddressMode.CLAMP_TO_EDGE, SamplerAddressMode.CLAMP_TO_EDGE, SamplerAddressMode.CLAMP_TO_EDGE, Filter.MIPMAP_LINEAR));
 
         resources.registerSampler("NEAREST", NEAREST);
         resources.registerSampler("LINEAR", LINEAR);
+        resources.registerSampler("LINEAR_MIP", LINEAR_MIP);
     }
 }

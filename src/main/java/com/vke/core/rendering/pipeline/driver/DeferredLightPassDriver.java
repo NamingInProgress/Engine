@@ -48,7 +48,7 @@ public class DeferredLightPassDriver extends MaterialPipelineDriver {
         this.meshUvs.set(meshUvs, Samplers.NEAREST);
         this.depth.set(depth, Samplers.NEAREST);
         this.irradianceMap.set(irradianceMap, Samplers.LINEAR);
-        this.prefilterMap.set(prefilterMap, Samplers.LINEAR);
+        this.prefilterMap.set(prefilterMap, Samplers.LINEAR_MIP);
         this.brdfLut.set(brdfLut, Samplers.LINEAR);
     }
 

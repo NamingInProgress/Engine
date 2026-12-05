@@ -34,13 +34,16 @@ public class VulkanSampler implements Sampler {
                     .sType$Default()
                     .magFilter(magFilter.getIntVal())
                     .minFilter(minFilter.getIntVal())
-                    .mipmapMode(desc.mipmapFilter().getIntVal()) // todo change thingy
                     .addressModeU(desc.U().getIntVal())
                     .addressModeV(desc.V().getIntVal())
                     .addressModeW(desc.W().getIntVal())
                     .minLod(0.0f)
                     .maxLod(VK14.VK_LOD_CLAMP_NONE)
                     .borderColor(VK14.VK_BORDER_COLOR_FLOAT_OPAQUE_BLACK);
+
+            if (desc.mipmapFilter() != null) {
+                info.mipmapMode(desc.mipmapFilter().getIntVal());
+            }
 
             if (compareOp != null) {
                 info.compareEnable(true);

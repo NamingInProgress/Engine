@@ -101,31 +101,31 @@ public class DemoScene extends Scene {
 
 //            GameMeshes.setMaterialStatic(bear1, "materials/rusty_ball.vcl");
 
-//            bear2 = bear1.duplicate();
-//            GameMeshes.setMaterialStatic(bear2, "vke:materials/bear.vcl");
-//            bear2.getTransform().setXYZ(30, 0, 0);
-//
-//            bear1.getTransform().addChild(bear2);
-//
-//            sphere = bear1.duplicate();
-//            GameMeshes.setMaterialStatic(sphere, "vke:materials/bear.vcl");
-//            sphere.getTransform().setXYZ(5, 0, 0);
-//
-//            bear2.getTransform().addChild(sphere);
-//
-//            //PlayingAudio audio = GameAudio.playAudio(bear2, "preloaded.wav");
-//            //audio.setLooping(true);
-//
-//            cube = GameObjects.staticMesh(context);
-//            cube.getTransform().setXYZ(-30, 0, 0);
-//            cube.getTransform().changeScaleXYZ(5, 5, 5);
-//            GameMeshes.setMaterialStatic(cube, "vke:materials/emissive-cube.vcl");
-//
-//            GameObject floor = GameObjects.staticMesh(context);
-//            floor.getTransform().setXYZ(0, -25, 0);
-//            floor.getTransform().changeScaleXYZ(50, 1, 50);
-//            GameMeshes.setMaterialStatic(floor, "vke:materials/emissive-cube.vcl");
-//
+            bear2 = bear1.duplicate();
+            GameMeshes.setMaterialStatic(bear2, "vke:materials/bear.vcl");
+            bear2.getTransform().setXYZ(30, 0, 0);
+
+            bear1.getTransform().addChild(bear2);
+
+            sphere = bear1.duplicate();
+            GameMeshes.setMaterialStatic(sphere, "vke:materials/bear.vcl");
+            sphere.getTransform().setXYZ(5, 0, 0);
+
+            bear2.getTransform().addChild(sphere);
+
+            //PlayingAudio audio = GameAudio.playAudio(bear2, "preloaded.wav");
+            //audio.setLooping(true);
+
+            cube = GameObjects.staticMesh(context);
+            cube.getTransform().setXYZ(-30, 0, 0);
+            cube.getTransform().changeScaleXYZ(5, 5, 5);
+            GameMeshes.setMaterialStatic(cube, "vke:materials/emissive-cube.vcl");
+
+            GameObject floor = GameObjects.staticMesh(context);
+            floor.getTransform().setXYZ(0, -25, 0);
+            floor.getTransform().changeScaleXYZ(50, 1, 50);
+            GameMeshes.setMaterialStatic(floor, "vke:materials/emissive-cube.vcl");
+
 //            text = GameObjects.basicText(context);
 //            CRef<BasicTextC> textC = text.getComponent(BasicTextC.ID);
 //            textC.with((c, idx) -> {
