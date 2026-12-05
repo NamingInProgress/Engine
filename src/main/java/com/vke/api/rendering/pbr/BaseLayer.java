@@ -4,6 +4,7 @@ import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.LazyAssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
+import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.core.color.RgbColor;
 import com.vke.core.rendering.vulkan.buffers.premade.slice.BufferSlice;

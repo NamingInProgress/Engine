@@ -33,8 +33,8 @@ public class DebugRenderPass extends RenderPass {
     public void onLoad() {
         this.vcLines = sys.vcp().get(DebugVertex.TEMPLATE);
         this.vcTris = sys.vcp().get(DebugVertex.TEMPLATE);
-        this.triangleDriver = new BasicPipelineDriver(sys, R.pipelines.get("debug_3d_tri.pipeline.json"));
-        this.linesDriver = new BasicPipelineDriver(sys, R.pipelines.get("debug_3d_lines.pipeline.json"));
+        this.triangleDriver = new BasicPipelineDriver(sys, R.pipelines.get("vke:pipelines/debug/debug_3d_tri.pipeline.xml"));
+        this.linesDriver = new BasicPipelineDriver(sys, R.pipelines.get("vke:pipelines/debug/debug_3d_lines.pipeline.xml"));
 
         colorOut = searchOutputTexture("colorOut");
         depthOut = searchOutputTexture("depthOut");

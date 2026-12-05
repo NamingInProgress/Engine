@@ -36,8 +36,12 @@ public class EventBusImpl extends ServiceImpl implements EventBus {
         for (Method subscriber : subscribers) {
             Class<?>[] params = subscriber.getParameterTypes();
 
-            if (params.length != 1) engine.throwException(
-                    new RuntimeException("Found method (%s) annotated with @SubscribeEvent but with more than 1 parameter!".formatted(subscriber.getName())), "EventBus");
+            if (params.length == 0) {
+                engine.throwException(new RuntimeException("Found method (%s) annotated with @SubscribeEvent but with no parameter!".formatted(subscriber.getName())), "EventBus");
+            }
+            if (params.length != 1) {
+                engine.throwException(new RuntimeException("Found method (%s) annotated with @SubscribeEvent but with more than 1 parameter!".formatted(subscriber.getName())), "EventBus");
+            }
 
             try {
                 if (Event.class.isAssignableFrom(params[0])) {

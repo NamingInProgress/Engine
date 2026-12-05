@@ -13,6 +13,7 @@ public class VkeBundleExchange implements BundleExchange {
     private final List<Identifier> load = new ArrayList<>();
     private final List<Identifier> unload = new ArrayList<>();
     private final AssetManagerBaseImpl manager;
+    private Runnable onLoadingComplete;
 
     public VkeBundleExchange(AssetManagerBaseImpl manager) {
         this.manager = manager;
@@ -40,6 +41,11 @@ public class VkeBundleExchange implements BundleExchange {
 
     @Override
     public void commit() throws IOException {
-        manager.commitExchange(load, unload);
+        manager.commitExchange(load, unload, onLoadingComplete);
+    }
+
+    @Override
+    public void setOnCompleteCallback(Runnable onLoadingComplete) {
+        this.onLoadingComplete = onLoadingComplete;
     }
 }

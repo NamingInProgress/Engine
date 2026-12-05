@@ -33,7 +33,7 @@ public class RectLoadingScene extends LoadingScene implements EventListener {
         loadingProgress = ((float) e.queuePosition) / ((float) e.bundleLoadEvent.registeredAssets);
     }
 
-    @SubscribeEvent
+    @Override
     public void onLoadingComplete() {
         try {
             completeLoading();

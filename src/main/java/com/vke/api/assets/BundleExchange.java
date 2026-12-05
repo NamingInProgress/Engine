@@ -13,4 +13,6 @@ public interface BundleExchange {
     void forceUnload(Collection<Identifier> bundles);
 
     void commit() throws IOException;
+
+    void setOnCompleteCallback(Runnable onLoadingComplete);
 }

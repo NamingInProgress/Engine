@@ -17,13 +17,17 @@ import com.vke.core.assets2.assetfile.stage.builtin.__BuiltinStages;
 import com.vke.core.assets2.bundle.Bundle;
 import com.vke.core.assets2.bundle.BundleCollector;
 import com.vke.core.assets2.bundle.NamespaceBundles;
+import com.vke.core.assets2.bundle.VkeBundleExchange;
 import com.vke.core.assets2.convert.builtin.__BuiltinConverters;
 import com.vke.core.assets2.inplace.VkeInPlaceAssets;
 import com.vke.core.services2.Services;
 import com.vke.core.thread.TaskProcessor;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedImpl> implements AssetManager {
     private EventBus ev;
@@ -58,6 +62,16 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
         } catch (IOException e) {
             engine.throwException(e, "collecting bundles for asset manager");
         }
+
+        CountDownLatch latch = new CountDownLatch(1);
+        for (NamespaceBundles nsBundles : bundles.all()) {
+            nsBundles.getGlobal().preload(context, latch::countDown);
+        }
+        try {
+            latch.await();
+        } catch (Exception ignore) {
+            //i dont give even a singular shit here LOL
+        }
     }
 
     @Override
@@ -77,7 +91,7 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
 
     @Override
     public BundleExchange beginBundleExchange() {
-        return null;
+        return new VkeBundleExchange(this);
     }
 
     @Override
@@ -101,7 +115,7 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
         return assetfiles.forNamespace(namespace);
     }
 
-    public void commitExchange(List<Identifier> load, List<Identifier> unload) throws IOException {
+    public void commitExchange(List<Identifier> load, List<Identifier> unload, @Nullable Runnable onLoadingComplete) throws IOException {
         Set<Bundle> desiredToLoad = resolveBundles(load);
         Set<Bundle> requestedToUnload = resolveBundles(unload);
 
@@ -111,6 +125,9 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
         Set<NamespaceBundles> allNamespaces = new HashSet<>();
         allNamespaces.addAll(loadsByNamespace.keySet());
         allNamespaces.addAll(unloadsByNamespace.keySet());
+
+        AtomicInteger bundlesFinished = new AtomicInteger(0);
+
 
         for (NamespaceBundles nsBundles : allNamespaces) {
             Set<Bundle> nsLoad = loadsByNamespace.getOrDefault(nsBundles, Set.of());
@@ -125,7 +142,13 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
 
             for (Bundle bundle : nsLoad) {
                 if (!nsBundles.isLoaded(bundle)) {
-                    bundle.preload();
+                    bundle.preload(context, () -> {
+                        if(bundlesFinished.incrementAndGet() >= nsLoad.size()) {
+                            if (onLoadingComplete != null) {
+                                onLoadingComplete.run();
+                            }
+                        }
+                    });
                     nsBundles.markLoaded(bundle);
                 }
             }

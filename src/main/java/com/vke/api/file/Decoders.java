@@ -17,7 +17,7 @@ public class Decoders {
         decoders.put(GzipDecoder.KEY, GzipDecoder::new);
         decoders.put(ZlibDecoder.KEY, ZlibDecoder::new);
         decoders.put(WAVDecoder.KEY, WAVDecoder::new);
-        decoders.put(PngDecoder.KEY, PngDecoder::new);
+        decoders.put(PngBmpDecoder.KEY, PngBmpDecoder::new);
         decoders.put(ObjDecoder.KEY, ObjDecoder::new);
         decoders.put(ExrBmpDecoder.KEY, ExrBmpDecoder::new);
         decoders.put(XmlDecoder.KEY, XmlDecoder::new);

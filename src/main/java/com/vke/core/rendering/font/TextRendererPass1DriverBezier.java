@@ -13,7 +13,7 @@ public class TextRendererPass1DriverBezier extends PipelineDriver {
     private MatrixStack matrixStack;
 
     public TextRendererPass1DriverBezier(RenderSystem sys) {
-        super(sys, R.pipelines.get("vke:font_pass_1_bezier.pipeline.json"));
+        super(sys, R.pipelines.get("vke:pipelines/font/font_pass_1_bezier.pipeline.xml"));
         this.matrices = p.resource("u_TextMatrixStack1");
     }
 

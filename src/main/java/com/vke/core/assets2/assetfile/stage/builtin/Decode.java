@@ -6,6 +6,7 @@ import com.vke.api.parsing.SourceCursor;
 import com.vke.core.FileIdentifier;
 import com.vke.core.assets2.AssetCandCtx;
 import com.vke.core.assets2.AssetContext;
+import com.vke.core.assets2.Assets;
 import com.vke.core.assets2.assetfile.block.Block;
 import com.vke.core.assets2.assetfile.block.Value;
 import com.vke.core.assets2.assetfile.function.types.BLockType;
@@ -42,6 +43,7 @@ public class Decode implements AssetTransformingStage {
                         String error = cursorState.createExceptionMessage("Illegal decoder '" + decoderName + "'! Please choose a different one in the future!");
                         throw new IOException(error);
                     }
+                    Assets.LOGGER.trace("Decoding " + fid + " using " + decoderName);
                     Object decoded = Utils.chainExceptions(() -> decoder.decode(context, fid));
                     yield new ResolvedAssetData(targetProtocol, decoded, data.getAssetMeta());
                 }

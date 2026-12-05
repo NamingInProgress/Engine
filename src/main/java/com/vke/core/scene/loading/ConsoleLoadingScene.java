@@ -21,7 +21,7 @@ public class ConsoleLoadingScene extends LoadingScene implements EventListener {
         System.out.printf("Loaded asset %s [%d/%d] in bundle %s%n", e.handle.getMeta().getAssetName(), e.queuePosition, e.bundleLoadEvent.registeredAssets, e.bundleLoadEvent.bundleName);
     }
 
-    @SubscribeEvent
+    @Override
     public void onLoadingComplete() {
         try {
             completeLoading();

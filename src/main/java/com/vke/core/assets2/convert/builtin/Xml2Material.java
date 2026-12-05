@@ -24,7 +24,7 @@ public class Xml2Material implements AssetConverter {
     @Override
     public ResolvedAssetData convert(AssetContext context, ResolvedAssetData data) throws IOException {
         XmlDocument doc = data.getDataAs();
-        Material mat = MaterialDeserializers.parse(context, doc.getAssetName(), doc);
+        Material mat = MaterialDeserializers.parse(context, doc);
         return new ResolvedAssetData(to(), mat, data.getAssetMeta());
     }
 }

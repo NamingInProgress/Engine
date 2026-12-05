@@ -79,6 +79,7 @@ public class DemoScene extends Scene {
 
     @Override
     public void onLoad() {
+        System.out.println("LOADING MAIN SCENE");
         loadMeshResources();
 
         PointLightGameObject pointLightBase = new PointLightGameObject(getRenderSystem());
@@ -117,13 +118,13 @@ public class DemoScene extends Scene {
             GameMeshes.setMeshStatic(bear1, "vke:sphere.obj");
 
             bear2 = bear1.duplicate();
-            GameMeshes.setMaterialStatic(bear2, "vke:materials/bear.vcl");
+            GameMeshes.setMaterialStatic(bear2, "vke:materials/bear");
             bear2.getTransform().setXYZ(30, 0, 0);
 
             bear1.getTransform().addChild(bear2);
 
             sphere = bear1.duplicate();
-            GameMeshes.setMaterialStatic(sphere, "vke:materials/bear.vcl");
+            GameMeshes.setMaterialStatic(sphere, "vke:materials/bear");
             sphere.getTransform().setXYZ(5, 0, 0);
 
             bear2.getTransform().addChild(sphere);
@@ -134,12 +135,12 @@ public class DemoScene extends Scene {
             cube = GameObjects.staticMesh(context);
             cube.getTransform().setXYZ(-30, 0, 0);
             cube.getTransform().changeScaleXYZ(5, 5, 5);
-            GameMeshes.setMaterialStatic(cube, "vke:materials/emissive-cube.vcl");
+            GameMeshes.setMaterialStatic(cube, "vke:materials/emissive-cube");
 
             GameObject floor = GameObjects.staticMesh(context);
             floor.getTransform().setXYZ(0, -25, 0);
             floor.getTransform().changeScaleXYZ(50, 1, 50);
-            GameMeshes.setMaterialStatic(floor, "vke:materials/emissive-cube.vcl");
+            GameMeshes.setMaterialStatic(floor, "vke:materials/emissive-cube");
 
             text = GameObjects.basicText(context);
             CRef<BasicTextC> textC = text.getComponent(BasicTextC.ID);

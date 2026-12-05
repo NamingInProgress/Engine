@@ -1,7 +1,6 @@
 package com.vke.api.rendering.pbr;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
 import com.vke.core.rendering.vulkan.buffers.premade.slice.BufferSlice;
 
 import java.io.IOException;
@@ -9,16 +8,12 @@ import java.util.List;
 import java.util.Objects;
 
 public class Material {
-
-    private final RenderSystem sys;
-
     private final int flag;
 
     public BaseLayer base;
 
-    public Material(RenderSystem sys, List<MaterialLayer> layers) {
-        this.sys = sys;
-
+    @SuppressWarnings("all")
+    public Material(List<MaterialLayer> layers) {
         for (MaterialLayer layer : layers) {
             switch (layer) {
                 case BaseLayer b -> this.base = b;
@@ -43,7 +38,7 @@ public class Material {
         return flag;
     }
 
-    public void putSelf(BufferSlice encoder) {
+    public void putSelf(RenderSystem sys, BufferSlice encoder) {
         encoder.int1(flag);
         try {
             base.putSelf(sys, encoder);
@@ -53,7 +48,7 @@ public class Material {
     }
 
     public Material copy() {
-        return new Material(sys, List.of(base.copy()));
+        return new Material(List.of(base.copy()));
     }
 
     @Override

@@ -4,8 +4,8 @@ import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.pbr.MaterialLayer;
 import com.vke.core.Context;
 
-public abstract class MaterialLayerDeserializer<T extends MaterialLayer> {
+import java.io.IOException;
 
-    public abstract T accept(Context context, XmlNode node);
-
+public interface MaterialLayerDeserializer<L extends MaterialLayer> {
+    L deserializeLayer(Context context, XmlNode node) throws IOException;
 }

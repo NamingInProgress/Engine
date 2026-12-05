@@ -36,8 +36,11 @@ public abstract class LoadingScene extends Scene {
         this.onComplete = onComplete;
         BundleExchange exchange = assetManager.beginBundleExchange();
         exchange.loadAll(bundleNames);
+        exchange.setOnCompleteCallback(this::onLoadingComplete);
         exchange.commit();
     }
+
+    public abstract void onLoadingComplete();
 
     protected void completeLoading() throws Exception {
         onUnload();

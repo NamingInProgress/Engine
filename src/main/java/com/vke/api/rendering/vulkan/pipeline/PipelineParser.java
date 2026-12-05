@@ -35,41 +35,41 @@ public class PipelineParser {
         parseShaders(data, root, context);
         parseAttachments(data, root, context);
 
-        if (optionalBool(root, "primitiveRestartEnable") instanceof Some(Boolean val)) {
+        if (XmlUtils.optionalBoolAttr(root, "primitiveRestartEnable") instanceof Some(Boolean val)) {
             data.primitiveRestartEnable = val;
         }
-        if (optionalField(root, "topology", RenderPipelineData.Topology::valueOfOption, RenderPipelineData.Topology.values()) instanceof Some(RenderPipelineData.Topology val)) {
+        if (XmlUtils.optionalAttr(root, "topology", RenderPipelineData.Topology::valueOfOption, RenderPipelineData.Topology.values()) instanceof Some(RenderPipelineData.Topology val)) {
             data.topology = val;
         }
-        if (optionalField(root, "polygonMode", RenderPipelineData.PolygonMode::valueOfOption, RenderPipelineData.PolygonMode.values()) instanceof Some(RenderPipelineData.PolygonMode val)) {
+        if (XmlUtils.optionalAttr(root, "polygonMode", RenderPipelineData.PolygonMode::valueOfOption, RenderPipelineData.PolygonMode.values()) instanceof Some(RenderPipelineData.PolygonMode val)) {
             data.polygonMode = val;
         }
-        if (optionalField(root, "cullMode", RenderPipelineData.CullMode::valueOfOption, RenderPipelineData.CullMode.values()) instanceof Some(RenderPipelineData.CullMode val)) {
+        if (XmlUtils.optionalAttr(root, "cullMode", RenderPipelineData.CullMode::valueOfOption, RenderPipelineData.CullMode.values()) instanceof Some(RenderPipelineData.CullMode val)) {
             data.cullMode = val;
         }
-        if (optionalField(root, "windingOrder", RenderPipelineData.WindingOrder::valueOfOption, RenderPipelineData.WindingOrder.values()) instanceof Some(RenderPipelineData.WindingOrder val)) {
+        if (XmlUtils.optionalAttr(root, "windingOrder", RenderPipelineData.WindingOrder::valueOfOption, RenderPipelineData.WindingOrder.values()) instanceof Some(RenderPipelineData.WindingOrder val)) {
             data.windingOrder = val;
         }
-        if (optionalFloat(root, "lineWidth") instanceof Some(Float val)) {
+        if (XmlUtils.optionalFloatAttr(root, "lineWidth") instanceof Some(Float val)) {
             data.lineWidth = val;
         }
-        if (optionalBool(root, "depthBiasEnable") instanceof Some(Boolean val)) {
+        if (XmlUtils.optionalBoolAttr(root, "depthBiasEnable") instanceof Some(Boolean val)) {
             data.depthBiasEnable = val;
         }
-        if (optionalFloat(root, "depthBiasConstFactor") instanceof Some(Float val)) {
+        if (XmlUtils.optionalFloatAttr(root, "depthBiasConstFactor") instanceof Some(Float val)) {
             data.depthBiasConstFactor = val;
         }
-        if (optionalFloat(root, "depthBiasClamp") instanceof Some(Float val)) {
+        if (XmlUtils.optionalFloatAttr(root, "depthBiasClamp") instanceof Some(Float val)) {
             data.depthBiasClamp = val;
         }
-        if (optionalFloat(root, "depthBiasSlopeFactor") instanceof Some(Float val)) {
+        if (XmlUtils.optionalFloatAttr(root, "depthBiasSlopeFactor") instanceof Some(Float val)) {
             data.depthBiasSlopeFactor = val;
         }
 
         if (optionalFloat4(root, "blendConstants") instanceof Some(float[] val)) {
             data.blendConstants = val;
         }
-        if (optionalBool(root, "autoRegisterDynamicStates") instanceof Some(Boolean val)) {
+        if (XmlUtils.optionalBoolAttr(root, "autoRegisterDynamicStates") instanceof Some(Boolean val)) {
             data.autoRegisterDynamicStates = val;
         }
 
@@ -201,37 +201,9 @@ public class PipelineParser {
         return found;
     }
 
-    private static <T> Option<T> optionalField(XmlNode node, String name, Function<String, Option<T>> producer, Object[] items) throws IOException {
-        Option<Option<T>> o = node.getAttr(name).map(producer);
-        return switch (o) {
-            case Some(Some(T val)) -> Option.some(val);
-            case Some(None<?> _) -> {
-                String pick = node.getAttrText(name);
-                String options = StringUtils.joinNiceLanguage(items, true);
-                String error = "Illegal " + name + ". The options are " + options + ". Your pick " + pick + " is actually not a part of ts list.";
-                throw new Unreachable(XmlUtils.throwExceptionOnNode(node, error));
-            }
-            case None() -> Option.none();
-        };
-    }
-
-    private static Option<Boolean> optionalBool(XmlNode node, String name) throws IOException {
-        return optionalField(node, name, s -> switch (s) {
-            case "true" -> Option.some(true);
-            case "false" -> Option.some(false);
-            default -> Option.none();
-        }, Utils.arr("true", "false"));
-    }
-
-    private static Option<Float> optionalFloat(XmlNode node, String name) throws IOException {
-        //ts is so peak
-        Object[] items = Utils.arr("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "any combination of these");
-        return optionalField(node, name, s -> Option.useIfNotFaulty(() -> Float.parseFloat(s)), items);
-    }
-
     private static Option<float[]> optionalFloat4(XmlNode node, String name) throws IOException {
         Object[] items = Utils.arr("a 4-elements comma-separated list of floats (each float is trimmed so spaces are allowed sir!)");
-        return optionalField(node, name, s -> {
+        return XmlUtils.optionalAttr(node, name, s -> {
             StringTokenizer tokenizer = new StringTokenizer(s, ",");
             int tokensLen = tokenizer.countTokens();
             if (tokensLen != 4) {
@@ -251,7 +223,7 @@ public class PipelineParser {
     }
 
     private static void handleAttachment(RenderPipelineData.AttachmentInfo info, XmlNode node) throws IOException {
-        if (optionalField(node, "format", Format::valueOfOption, Format.values()) instanceof Some(Format val)) {
+        if (XmlUtils.optionalAttr(node, "format", Format::valueOfOption, Format.values()) instanceof Some(Format val)) {
             info.format = val;
         }
     }
@@ -262,26 +234,26 @@ public class PipelineParser {
 
         //TODO write mask or whatever i dont know what it does and what the user can input probably not an int id guess
 
-        if (optionalBool(node, "blendEnable") instanceof Some(Boolean val)) {
+        if (XmlUtils.optionalBoolAttr(node, "blendEnable") instanceof Some(Boolean val)) {
             info.blendEnable = val;
         }
 
-        if (optionalField(node, "srcBlendFactor", RenderPipelineData.BlendFactor::valueOfOption, RenderPipelineData.BlendFactor.values()) instanceof Some(RenderPipelineData.BlendFactor val)) {
+        if (XmlUtils.optionalAttr(node, "srcBlendFactor", RenderPipelineData.BlendFactor::valueOfOption, RenderPipelineData.BlendFactor.values()) instanceof Some(RenderPipelineData.BlendFactor val)) {
             info.srcBlendFactor = val;
         }
-        if (optionalField(node, "dstBlendFactor", RenderPipelineData.BlendFactor::valueOfOption, RenderPipelineData.BlendFactor.values()) instanceof Some(RenderPipelineData.BlendFactor val)) {
+        if (XmlUtils.optionalAttr(node, "dstBlendFactor", RenderPipelineData.BlendFactor::valueOfOption, RenderPipelineData.BlendFactor.values()) instanceof Some(RenderPipelineData.BlendFactor val)) {
             info.dstBlendFactor = val;
         }
-        if (optionalField(node, "srcAlphaBlendFactor", RenderPipelineData.BlendFactor::valueOfOption, RenderPipelineData.BlendFactor.values()) instanceof Some(RenderPipelineData.BlendFactor val)) {
+        if (XmlUtils.optionalAttr(node, "srcAlphaBlendFactor", RenderPipelineData.BlendFactor::valueOfOption, RenderPipelineData.BlendFactor.values()) instanceof Some(RenderPipelineData.BlendFactor val)) {
             info.srcAlphaBlendFactor = val;
         }
-        if (optionalField(node, "dstAlphaBlendFactor", RenderPipelineData.BlendFactor::valueOfOption, RenderPipelineData.BlendFactor.values()) instanceof Some(RenderPipelineData.BlendFactor val)) {
+        if (XmlUtils.optionalAttr(node, "dstAlphaBlendFactor", RenderPipelineData.BlendFactor::valueOfOption, RenderPipelineData.BlendFactor.values()) instanceof Some(RenderPipelineData.BlendFactor val)) {
             info.dstAlphaBlendFactor = val;
         }
-        if (optionalField(node, "colorBlendOperation", RenderPipelineData.BlendOperation::valueOfOption, RenderPipelineData.BlendOperation.values()) instanceof Some(RenderPipelineData.BlendOperation val)) {
+        if (XmlUtils.optionalAttr(node, "colorBlendOperation", RenderPipelineData.BlendOperation::valueOfOption, RenderPipelineData.BlendOperation.values()) instanceof Some(RenderPipelineData.BlendOperation val)) {
             info.colorBlendOperation = val;
         }
-        if (optionalField(node, "alphaBlendOperation", RenderPipelineData.BlendOperation::valueOfOption, RenderPipelineData.BlendOperation.values()) instanceof Some(RenderPipelineData.BlendOperation val)) {
+        if (XmlUtils.optionalAttr(node, "alphaBlendOperation", RenderPipelineData.BlendOperation::valueOfOption, RenderPipelineData.BlendOperation.values()) instanceof Some(RenderPipelineData.BlendOperation val)) {
             info.alphaBlendOperation = val;
         }
 
@@ -296,14 +268,14 @@ public class PipelineParser {
         RenderPipelineData.DepthAttachmentInfo info = new RenderPipelineData.DepthAttachmentInfo();
         handleAttachment(info, node);
 
-        if (optionalBool(node, "depthTestEnable") instanceof Some(Boolean val)) {
+        if (XmlUtils.optionalBoolAttr(node, "depthTestEnable") instanceof Some(Boolean val)) {
             info.depthTestEnable = val;
         }
-        if (optionalBool(node, "depthWriteEnable") instanceof Some(Boolean val)) {
+        if (XmlUtils.optionalBoolAttr(node, "depthWriteEnable") instanceof Some(Boolean val)) {
             info.depthWriteEnable = val;
         }
 
-        if (optionalField(node, "depthCompareOperation", CompareOp::valueOfOption, CompareOp.values()) instanceof Some(CompareOp val)) {
+        if (XmlUtils.optionalAttr(node, "depthCompareOperation", CompareOp::valueOfOption, CompareOp.values()) instanceof Some(CompareOp val)) {
             info.depthCompareOp = val;
         }
 
@@ -314,7 +286,7 @@ public class PipelineParser {
         RenderPipelineData.StencilAttachmentInfo info = new RenderPipelineData.StencilAttachmentInfo();
         handleAttachment(info, node);
 
-        if (optionalBool(node, "stencilTestEnable") instanceof Some(Boolean val)) {
+        if (XmlUtils.optionalBoolAttr(node, "stencilTestEnable") instanceof Some(Boolean val)) {
             info.stencilTestEnable = val;
         }
 
@@ -332,19 +304,19 @@ public class PipelineParser {
         //TODO here as well the integers idk what they are and what they take
 
         RenderPipelineData.StencilOp failOp = defaultState.failOp();
-        if (optionalField(node, "failOp", RenderPipelineData.StencilOp::valueOfOption, RenderPipelineData.StencilOp.values()) instanceof Some(RenderPipelineData.StencilOp val)) {
+        if (XmlUtils.optionalAttr(node, "failOp", RenderPipelineData.StencilOp::valueOfOption, RenderPipelineData.StencilOp.values()) instanceof Some(RenderPipelineData.StencilOp val)) {
             failOp = val;
         }
         RenderPipelineData.StencilOp passOp = defaultState.passOp();
-        if (optionalField(node, "passOp", RenderPipelineData.StencilOp::valueOfOption, RenderPipelineData.StencilOp.values()) instanceof Some(RenderPipelineData.StencilOp val)) {
+        if (XmlUtils.optionalAttr(node, "passOp", RenderPipelineData.StencilOp::valueOfOption, RenderPipelineData.StencilOp.values()) instanceof Some(RenderPipelineData.StencilOp val)) {
             passOp = val;
         }
         RenderPipelineData.StencilOp depthFailOp = defaultState.depthFailOp();
-        if (optionalField(node, "depthFailOp", RenderPipelineData.StencilOp::valueOfOption, RenderPipelineData.StencilOp.values()) instanceof Some(RenderPipelineData.StencilOp val)) {
+        if (XmlUtils.optionalAttr(node, "depthFailOp", RenderPipelineData.StencilOp::valueOfOption, RenderPipelineData.StencilOp.values()) instanceof Some(RenderPipelineData.StencilOp val)) {
             depthFailOp = val;
         }
         CompareOp compareOp = defaultState.compareOp();
-        if (optionalField(node, "compareOp", CompareOp::valueOfOption, CompareOp.values()) instanceof Some(CompareOp val)) {
+        if (XmlUtils.optionalAttr(node, "compareOp", CompareOp::valueOfOption, CompareOp.values()) instanceof Some(CompareOp val)) {
             compareOp = val;
         }
 

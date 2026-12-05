@@ -13,6 +13,7 @@ import com.vke.core.image.Bitmap;
 import com.vke.core.parsing.config.utils.XmlUtils;
 import com.vke.core.services2.Services;
 import com.vke.utils.iter.helpers.option.Option;
+import com.vke.utils.iter.helpers.option.Some;
 
 import java.io.IOException;
 
@@ -35,14 +36,14 @@ public class Bitmap2Texture implements AssetConverter {
         XmlNode meta = assetMeta instanceof ConfiguredAssetMeta cmeta ? cmeta.getConfiguration() : XmlUtils.emptyNode();
         Bitmap bitmap = data.getDataAs();
 
-        Format format = Format.valueOfOption(meta.find("format").getContent().asStringOption().unwrapOrDefault()).unwrapOr(Format.RGBA8_SRGB);
-        SampleCount sampleCount = SampleCount.valueOfOption(meta.find("sample-count").getContent().asStringOption().unwrapOrDefault()).unwrapOr(SampleCount.X1);
-        ImageTiling tiling = ImageTiling.valueOfOption(meta.find("image-tiling").getContent().asStringOption().unwrapOrDefault()).unwrapOr(ImageTiling.OPTIMAL);
-        boolean generateMips = meta.find("generate-mips").getContent().asBooleanOption().unwrapOrDefault();
-        int mipLevels = meta.find("mip-levels").getContent().asIntOption().unwrapOrIdentity();
+        Format format = XmlUtils.optionalField(meta, "format", Format::valueOfOption, Format.values()).unwrapOr(Format.RGBA8_SRGB);
+        SampleCount sampleCount = XmlUtils.optionalField(meta, "sample-count", SampleCount::valueOfOption, SampleCount.values()).unwrapOr(SampleCount.X1);
+        ImageTiling tiling = XmlUtils.optionalField(meta, "image-tiling", ImageTiling::valueOfOption, ImageTiling.values()).unwrapOr(ImageTiling.OPTIMAL);
+        boolean generateMips = XmlUtils.optionalBoolField(meta, "generate-mips").unwrapOrDefault();
+        int mipLevels = XmlUtils.optionalIntField(meta, "mip-levels").unwrapOrIdentity();
 
         ImageUsage usage = new ImageUsage();
-        Option<String> usageOption = meta.find("usage").getContent().asStringOption();
+        Option<String> usageOption = XmlUtils.optionalStringField(meta, "usage");
 
         if (usageOption.isSome()) {
             for (String part : usageOption.unwrap().split(";")) {

@@ -74,7 +74,7 @@ public class VulkanMaterialManager implements MaterialManager, EventListener {
     public void upload(FieldArrayResource ssbo) {
         if (this.dirty) {
             for (ObjectIntCursor<Material> cursor : materials) {
-                ssbo.write(cursor.value, cursor.key::putSelf);
+                ssbo.write(cursor.value, slice -> cursor.key.putSelf(ctx, slice));
             }
 
             this.dirty = false;

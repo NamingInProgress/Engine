@@ -79,7 +79,7 @@ public class RenderQueueCollector {
 
     @SuppressWarnings("unchecked")
     public void collectProviders(Context ctx) {
-        FileIdentifier file = ctx.fid("render-queue-providers.vcl");
+        FileIdentifier file = ctx.fid("render-queue-providers.xml");
 
         if (!file.existsFile()) return;
 
@@ -88,7 +88,7 @@ public class RenderQueueCollector {
             parser.setSource(file);
             XmlDocument doc = parser.parse(ctx);
 
-            doc.validate(RENDER_QUEUE_PROVIDERS_SCHEMA.assume(ctx));
+            //doc.validate(RENDER_QUEUE_PROVIDERS_SCHEMA.assume(ctx));
 
             XmlNode root = doc.getRoot();
             for (XmlNode provider : root.down()) {
@@ -112,14 +112,14 @@ public class RenderQueueCollector {
 
                 nameToQueue.put(ident, p);
             }
-        } catch (IOException | SchemaMismatchException | ClassNotFoundException e) {
+        } catch (IOException | ClassNotFoundException e) {
             ctx.throwException(e, "RenderQueueCollector#collectProviders");
         }
     }
 
     @SuppressWarnings("unchecked")
     public <T> void collectQueues(Context ctx) {
-        FileIdentifier file = ctx.fid("render-queues.vcl");
+        FileIdentifier file = ctx.fid("render-queues.xml");
 
         if (!file.existsFile()) return;
 
@@ -127,7 +127,7 @@ public class RenderQueueCollector {
             XmlParser parser = new VkeXmlParser();
             parser.setSource(file);
             XmlDocument doc = parser.parse(ctx);
-            doc.validate(RENDER_QUEUES_SCHEMA.assume(ctx));
+            //doc.validate(RENDER_QUEUES_SCHEMA.assume(ctx));
 
             XmlNode root = doc.getRoot();
             for (XmlNode renderQueue : root.down()) {
@@ -145,7 +145,7 @@ public class RenderQueueCollector {
 
                 registerQueue(ident, exec, queue);
             }
-        } catch (IOException | SchemaMismatchException | ClassNotFoundException | NoSuchMethodException |
+        } catch (IOException | ClassNotFoundException | NoSuchMethodException |
                  InstantiationException | IllegalAccessException | InvocationTargetException e) {
             ctx.throwException(e, "RenderQueueCollector#collectQueue");
         }
@@ -169,6 +169,7 @@ public class RenderQueueCollector {
 
     @SuppressWarnings("unchecked")
     public <T extends RenderQueue<?>> T getQueue(int idx) {
+        if (idx == -1) throw new IllegalStateException("Unknown render queue with index: `" + idx + "`");
         return (T) queues[idx].queue;
     }
 

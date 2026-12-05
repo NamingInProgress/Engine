@@ -22,19 +22,19 @@ import java.io.IOException;
 import java.util.List;
 
 public class BloomPostEffect extends PostProcessEffect {
-    private final AssetHandle<RenderPipeline> highlightExtractHandle = R.pipelines.get("vke:bloom_highlight_extract.pipeline.json");
+    private final AssetHandle<RenderPipeline> highlightExtractHandle = R.pipelines.get("vke:pipelines/post/bloom/bloom_highlight_extract.pipeline.xml");
     private RenderPipeline highlightExtract;
     private CISResource highlightInTexture;
 
-    private final AssetHandle<RenderPipeline> downscaleHandle = R.pipelines.get("vke:bloom_downscale.pipeline.json");
+    private final AssetHandle<RenderPipeline> downscaleHandle = R.pipelines.get("vke:pipelines/post/bloom/bloom_downscale.pipeline.xml");
     private RenderPipeline downscale;
     private CISResource downscaleInTexture;
 
-    private final AssetHandle<RenderPipeline> upscaleHandle = R.pipelines.get("vke:bloom_upscale.pipeline.json");
+    private final AssetHandle<RenderPipeline> upscaleHandle = R.pipelines.get("vke:pipelines/post/bloom/bloom_upscale.pipeline.xml");
     private RenderPipeline upscale;
     private CISResource upscaleInTexture;
 
-    private final AssetHandle<RenderPipeline> combineHandle = R.pipelines.get("vke:bloom_combine.pipeline.json");
+    private final AssetHandle<RenderPipeline> combineHandle = R.pipelines.get("vke:pipelines/post/bloom/bloom_combine.pipeline.xml");
     private RenderPipeline combine;
     private CISResource combineInOriginal;
     private CISResource combineInBloom;

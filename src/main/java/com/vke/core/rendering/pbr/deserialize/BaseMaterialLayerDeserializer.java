@@ -1,33 +1,76 @@
 package com.vke.core.rendering.pbr.deserialize;
 
+import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.r.R;
+import com.vke.api.parsing.xml.node.XmlContent;
 import com.vke.api.parsing.xml.node.XmlNode;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.pbr.BaseLayer;
 import com.vke.core.Context;
+import com.vke.core.Identifier;
 import com.vke.core.color.Color;
 import com.vke.core.color.RgbColor;
+import com.vke.core.parsing.config.utils.XmlUtils;
+import com.vke.utils.StringUtils;
+import com.vke.utils.Utils;
+import com.vke.utils.exception.Unreachable;
+import com.vke.utils.iter.helpers.option.None;
+import com.vke.utils.iter.helpers.option.Option;
+import com.vke.utils.iter.helpers.option.Some;
 
-public class BaseMaterialLayerDeserializer extends MaterialLayerDeserializer<BaseLayer> {
+import java.io.IOException;
+import java.util.function.Function;
+
+public class BaseMaterialLayerDeserializer implements MaterialLayerDeserializer<BaseLayer> {
+    private static AssetHandle<Texture> optionalTexture(XmlNode node, String fieldName, AssetHandle<Texture> defaultHandle) throws IOException {
+        XmlNode field = node.find(fieldName);
+        if (field == null) {
+            return defaultHandle;
+        }
+        XmlContent content = XmlUtils.expectContent(field, field.getContent(), "a texture as the node content");
+        Identifier texName = Identifier.of(content.asString());
+        return R.textures.get(texName);
+    }
+
+    private static float floatOrIdentity(XmlNode node, String name) throws IOException {
+        XmlNode other = node.find(name);
+        if (other == null) return 1;
+        XmlContent content = other.getContent();
+        Option<Option<Float>> opts = content.map(s -> Option.useIfNotFaulty(() -> Float.parseFloat(s)));
+        switch (opts) {
+            case Some(Some(Float val)) -> {
+                return val;
+            }
+            case Some(None<?>()) -> {
+                String error = "When providing a float for '" + name + "', it must be valid. yours isnt -> " + content.asString();
+                throw new Unreachable(XmlUtils.throwExceptionOnNode(node, error));
+            }
+            case None<?>() -> {
+                return 1.0f;
+            }
+        }
+    }
 
     @Override
-    public BaseLayer accept(Context context, XmlNode node) {
-        RgbColor color = node.find("base-albedo").getContent().map(c -> Color.parse(context, c).toRgb()).unwrapOrIdentity();
-        var albedo = node.find("albedo").getContent().map(R.textures::get).unwrapOr(BaseLayer.ALBEDO);
-        var normal = node.find("normal").getContent().map(R.textures::get).unwrapOr(BaseLayer.NORMAL);
-        var mr = node.find("metallic-roughness").getContent().map(R.textures::get).unwrapOr(BaseLayer.METALLIC_ROUGHNESS);
-        var oc = node.find("occlusion").getContent().map(R.textures::get).unwrapOr(BaseLayer.OCCLUSION);
-        var emissive = node.find("emissive").getContent().map(R.textures::get).unwrapOr(BaseLayer.EMISSIVE);
-        var specular = node.find("specular").getContent().map(R.textures::get).unwrapOr(BaseLayer.SPECULAR);
+    public BaseLayer deserializeLayer(Context context, XmlNode node) throws IOException {
+        RgbColor color = XmlUtils.optionalField(node, "base-albedo", s -> Option.useIfNotFaulty(() -> Color.parse(context, s).toRgb()), Utils.arr("A valid color")).unwrapOrIdentity();
 
-        float normalScale = node.find("normal-scale").getContent().asFloatOption().unwrapOrIdentity();
-        float metallic = node.find("metallic-scale").getContent().asFloatOption().unwrapOrIdentity();
-        float roughness = node.find("roughness-scale").getContent().asFloatOption().unwrapOrIdentity();
-        float occlusion = node.find("occlusion-scale").getContent().asFloatOption().unwrapOrIdentity();
-        RgbColor emissiveColor = node.find("emissive-color").getContent().map(c -> Color.parse(context, c).toRgb()).unwrapOrIdentity();
-        float emissiveScale = node.find("emissive-scale").getContent().asFloatOption().unwrapOrIdentity();
-        float specularScale = node.find("specular-scale").getContent().asFloatOption().unwrapOrIdentity();
+        var albedo = optionalTexture(node, "albedo", BaseLayer.ALBEDO);
+        var normal = optionalTexture(node, "normal", BaseLayer.NORMAL);
+        var mr = optionalTexture(node, "metallic-roughness", BaseLayer.METALLIC_ROUGHNESS);
+        var oc = optionalTexture(node, "occlusion", BaseLayer.OCCLUSION);
+        var emissive = optionalTexture(node, "emissive", BaseLayer.EMISSIVE);
+        var specular = optionalTexture(node, "specular", BaseLayer.SPECULAR);
 
-        return new BaseLayer(color, albedo, normal, mr, oc, emissive, specular,
-                normalScale, metallic, roughness, occlusion, emissiveColor, emissiveScale, specularScale);
+        float normalScale = floatOrIdentity(node, "normal-scale");
+        float metallic = floatOrIdentity(node, "metallic-scale");
+        float roughness = floatOrIdentity(node, "roughness-scale");
+        float occlusion = floatOrIdentity(node, "occlusion-scale");
+        float emissiveScale = floatOrIdentity(node, "emissive-scale");
+        float specularScale = floatOrIdentity(node, "specular-scale");
+
+        RgbColor emissiveColor = XmlUtils.optionalField(node, "emissive-color", s -> Option.useIfNotFaulty(() -> Color.parse(context, s).toRgb()), Utils.arr("A valid color")).unwrapOrIdentity();
+
+        return new BaseLayer(color, albedo, normal, mr, oc, emissive, specular, normalScale, metallic, roughness, occlusion, emissiveColor, emissiveScale, specularScale);
     }
 }

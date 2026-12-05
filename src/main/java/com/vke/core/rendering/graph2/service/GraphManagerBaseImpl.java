@@ -103,13 +103,14 @@ public class GraphManagerBaseImpl extends ScopedServiceImpl<GraphManagerScopedIm
         RenderPassReconstructor globalReconstructor = new RenderPassReconstructor();
 
         for (FileIdentifier graphXmlFile : dir.walkFiles()) {
-            if ("vcl".equals(FileUtils.getExtensionLower(graphXmlFile))) {
+            if ("xml".equals(FileUtils.getExtensionLower(graphXmlFile))) {
+                caller.getLogger().info("Parsing rendergraph " + graphXmlFile);
+
                 XmlParser parser = new VkeXmlParser();
                 parser.setSource(graphXmlFile);
                 XmlDocument document = parser.parse(caller);
                 XmlNode root = document.getRoot();
-                List<XmlNode> allNodes = root.down();
-                String rootName = allNodes.getFirst().getName().getPath();
+                String rootName = root.getName().getPath();
                 if (RENDER_GRAPH_ROOT.equals(rootName)) {
                     RenderGraph.Def def = Graph2Parser.parseRenderGraph(caller, document, globalReconstructor);
                     //its fine to create the graph here, because it wont create renderpasses until later when load() is called

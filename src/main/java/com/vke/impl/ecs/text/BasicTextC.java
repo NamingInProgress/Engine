@@ -51,7 +51,7 @@ public class BasicTextC implements Component {
         text[i] = "";
         color[i] = RgbColor.WHITE;
         fontScale[i] = 42;
-        font[i] = R.fonts.get(Identifier.of("vke:fonts/JetBrainsMono")).assume(DefaultRenderAssets.getRenderSystem());
+        font[i] = R.fonts.get(Identifier.of("vke:fonts/JetBrainsMono.vkz")).assume(DefaultRenderAssets.getRenderSystem());
         selector[i] = font[i].toFlags("R");
     }
 

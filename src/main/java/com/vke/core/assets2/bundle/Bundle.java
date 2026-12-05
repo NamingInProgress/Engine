@@ -1,6 +1,7 @@
 package com.vke.core.assets2.bundle;
 
 import com.vke.api.assets.AssetHandle;
+import com.vke.core.Context;
 import com.vke.core.Identifier;
 import com.vke.core.assets2.AssetEvents;
 import com.vke.core.assets2.Assets;
@@ -48,17 +49,25 @@ public class Bundle {
         handles.put(assetName.getPath(), assetHandle);
     }
 
-    public synchronized void preload() {
+    public synchronized void preload(Context context, Runnable onLoadingComplete) {
         int totalAssets = handles.size();
         baseImpl.getAssetThread().addTask(() -> {
             AssetEvents.BundleLoad bundleLoadEvent = new AssetEvents.BundleLoad(bundleName, totalAssets);
             baseImpl.fireEvent(bundleLoadEvent);
             int pos = 0;
             for (AssetHandle<?> handle : handles.values()) {
+                try {
+                    handle.acquire(context);
+                } catch (IOException e) {
+                    context.throwException(e, "loading asset: " + handle.getMeta().getAssetName());
+                }
                 baseImpl.fireEvent(new AssetEvents.AssetLoaded(handle, bundleLoadEvent, pos));
                 pos++;
             }
             baseImpl.fireEvent(new AssetEvents.BundleLoaded(bundleName, totalAssets));
+            if (onLoadingComplete != null) {
+                onLoadingComplete.run();
+            }
         });
     }
 

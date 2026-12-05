@@ -14,6 +14,7 @@ import com.vke.utils.Utils;
 import com.vke.utils.io.FileUtils;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -101,6 +102,8 @@ public class SceneManagerBaseImpl extends ScopedServiceImpl<SceneManagerScopedIm
         try {
             Constructor<? extends Scene> constructor = clazz.getDeclaredConstructor(Identifier.class, Context.class);
             return constructor.newInstance(name, context);
+        } catch(InvocationTargetException e) {
+            throw new SceneException(e.getTargetException());
         } catch (Exception e) {
             throw new SceneException(e);
         }

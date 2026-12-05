@@ -13,7 +13,7 @@ public class TextRendererPass2Driver extends PipelineDriver {
     private MatrixStack matrixStack;
 
     public TextRendererPass2Driver(RenderSystem sys) {
-        super(sys, R.pipelines.get("vke:font_pass_2.pipeline.json"));
+        super(sys, R.pipelines.get("vke:pipelines/font/font_pass_2.pipeline.xml"));
         this.matrices = p.resource("u_TextMatrixStack1");
     }
 

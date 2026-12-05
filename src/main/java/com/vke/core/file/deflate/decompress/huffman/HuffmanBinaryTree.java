@@ -73,8 +73,10 @@ public class HuffmanBinaryTree {
     }
 
     private void grow(int minimum) {
-        int cap = value.length;
-        cap = IntUtils.mulByDouble(cap, CpuBuffer.GROWTH_FAC);
+        int cap = value.length + 1;
+        while (cap < minimum) {
+            cap = IntUtils.mulByDouble(cap, CpuBuffer.GROWTH_FAC);
+        }
         this.value = Arrays.copyOf(this.value, cap);
         this.left = Arrays.copyOf(this.left, cap);
         this.right = Arrays.copyOf(this.right, cap);

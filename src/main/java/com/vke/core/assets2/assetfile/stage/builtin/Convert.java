@@ -1,8 +1,10 @@
 package com.vke.core.assets2.assetfile.stage.builtin;
 
 import com.vke.api.parsing.SourceCursor;
+import com.vke.core.Identifier;
 import com.vke.core.assets2.AssetCandCtx;
 import com.vke.core.assets2.AssetContext;
+import com.vke.core.assets2.Assets;
 import com.vke.core.assets2.assetfile.block.Value;
 import com.vke.core.assets2.assetfile.function.types.StringType;
 import com.vke.core.assets2.assetfile.stage.AssetTransformer;
@@ -36,6 +38,8 @@ public class Convert implements AssetTransformingStage {
                     }
                     ResolvedAssetData d = resolved;
                     for (AssetConverter converter : converters) {
+                        Identifier assetName = d.getAssetMeta().getAssetName();
+                        Assets.LOGGER.trace("Converting " + assetName + " to " + protocolName + " using " + converter);
                         d = converter.convert(context, d);
                     }
                     yield d;

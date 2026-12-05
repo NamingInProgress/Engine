@@ -23,6 +23,8 @@ import com.vke.utils.StringUtils;
 import com.vke.utils.io.FileUtils;
 import com.vke.utils.iter.Iter;
 import com.vke.utils.iter.helpers.option.Option;
+import com.vke.utils.iter.helpers.option.Some;
+import com.vke.utils.tuple.Pair;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -204,7 +206,11 @@ public class AssetfileExecutor {
             }
 
             FileIdentifier file = recosntructFileIdent(ctx);
-            AssetMeta meta = handleVka(ctx, file, bundleName);
+            Pair<AssetMeta, ExecResult> vkaRes = handleVka(ctx, file, bundleName);
+            if (vkaRes.v2 == ExecResult.STOP) {
+                return;
+            }
+            AssetMeta meta = vkaRes.v1;
 
             if (commitMode == CommitMode.ASSET) {
                 Identifier assetName = ctx.getAssetName();
@@ -229,7 +235,7 @@ public class AssetfileExecutor {
         onAssetCreated.accept(handle, bundleName);
     }
 
-    private AssetMeta handleVka(AssetCandCtx ctx, FileIdentifier file, String bundleName) throws IOException {
+    private Pair<AssetMeta, ExecResult> handleVka(AssetCandCtx ctx, FileIdentifier file, String bundleName) throws IOException {
         FileIdentifier vkaFile = file.extendRaw(".vka");
         XmlNode configuration = null;
         if (vkaFile.existsFile()) {
@@ -255,13 +261,17 @@ public class AssetfileExecutor {
                 }
             }
 
+            if (XmlUtils.optionalBoolField(root, "skip") instanceof Some(Boolean val) && val) {
+                return new Pair<>(null, ExecResult.STOP);
+            }
+
             configuration = root.find("configuration");
         }
 
         if (configuration == null) {
-            return new BasicAssetMeta(bundleName, ctx.getAssetName());
+            return new Pair<>(new BasicAssetMeta(bundleName, ctx.getAssetName()), ExecResult.CONTINUE);
         } else {
-            return new FullAssetMeta(bundleName, ctx.getAssetName(), configuration);
+            return new Pair<>(new FullAssetMeta(bundleName, ctx.getAssetName(), configuration), ExecResult.CONTINUE);
         }
     }
 

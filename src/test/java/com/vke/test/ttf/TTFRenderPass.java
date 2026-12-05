@@ -32,7 +32,7 @@ public class TTFRenderPass extends RenderPass {
 
     @Override
     public void onLoad() {
-        //            this.pip = R.pipelines.get("vke:font_pass_1_bezier.pipeline.json");
+        //            this.pip = R.pipelines.get("vke:pipelines/font/font_pass_1_bezier.pipeline.json");
 //            this.pip2 = R.pipelines.get("vke:font_pass_1_regular.pipeline.json");
 //            this.pip2 = R.pipelines.get("vke:font_pass_2.pipeline.json");
 //

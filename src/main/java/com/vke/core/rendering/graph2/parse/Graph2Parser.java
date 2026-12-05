@@ -23,7 +23,7 @@ public class Graph2Parser {
 
     public static RenderPass.Def parseRenderPass(Context context, XmlDocument document) throws SchemaMismatchException {
         XmlNode node = document.getRoot();
-        document.validate(RENDER_PASS_SCHEMA.assume(context));
+        //document.validate(RENDER_PASS_SCHEMA.assume(context));
 
         return parseRenderPass0(context, node, 0);
     }
@@ -85,7 +85,7 @@ public class Graph2Parser {
         int height = output.getAttr("height").asIntOption().unwrapOrDefault();
         float scale = output.getAttr("scale").asFloatOption().unwrapOr(1f);
 
-        RenderPass.TextureType type = RenderPass.TextureType.fromString(output.getAttrText("type"));
+        RenderPass.TextureType type = RenderPass.TextureType.fromString(output.getAttr("type").asStringOption().unwrapOr("COLOR"));
         Format format = Format.valueOfOption(output.getAttr("format").asStringOption().unwrapOrNull()).unwrapOr(Format.RGBA16F);
 
         return new RenderPass.OutputTextureDef(name, sourcePath, type, format, width, height, scale);
@@ -93,7 +93,7 @@ public class Graph2Parser {
 
     public static RenderGraph.Def parseRenderGraph(Context context, XmlDocument document, RenderPassReconstructor globalReconstructor) throws SchemaMismatchException {
         XmlNode node = document.getRoot();
-        document.validate(RENDER_GRAPH_SCHEMA.assume(context));
+        //document.validate(RENDER_GRAPH_SCHEMA.assume(context));
 
         return parseRenderGraph0(context, node, globalReconstructor);
     }

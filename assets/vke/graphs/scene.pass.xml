@@ -1,5 +1,4 @@
-<render-pass name="scene">
-    <class name="com.vke.impl.rendering.pass.SceneRenderPass"/>
+<render-pass name="scene" class="com.vke.impl.rendering.pass.SceneRenderPass">
     <inputs>
 
     </inputs>

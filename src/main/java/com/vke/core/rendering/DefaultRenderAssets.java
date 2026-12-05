@@ -36,7 +36,7 @@ public class DefaultRenderAssets {
     }
 
     private static void initMaterials(RenderSystem sys) throws IOException {
-        DEFAULT_MATERIAL = R.materials.get("vke:materials/default.vcl").acquire(sys);
+        DEFAULT_MATERIAL = R.materials.get("vke:materials/default").acquire(sys);
     }
 
     private static void initMeshes(RenderSystem sys) throws IOException {

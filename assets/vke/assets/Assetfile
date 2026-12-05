@@ -47,7 +47,7 @@
 //fonts/*.vkz {
     decode: decode(vkz-imm, vkz),
     convert: font,
-    rename: nameof(~/),
+    rename: nameof(~),
     commit: asset
 }
 
@@ -88,7 +88,7 @@
 
 //**/*.png {
     :texture: {
-        decoder: png
+        decoder: png-bmp
     }
 }
 

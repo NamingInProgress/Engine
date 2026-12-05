@@ -40,7 +40,7 @@ public class RenderPipelineData {
     public float depthBiasSlopeFactor = 0.0f;
 
     // Attachments
-    public ArrayList<ColorAttachmentInfo> colorAttachments;
+    public ArrayList<ColorAttachmentInfo> colorAttachments = new ArrayList<>();
     public DepthAttachmentInfo depthAttachment;
     public StencilAttachmentInfo stencilAttachment;
     public float[] blendConstants = new float[]{ 0, 0, 0, 0 };
