@@ -48,7 +48,9 @@ public class VulkanTextureManager implements TextureManager, EventListener {
         var obj = e.handle.get();
         if (obj instanceof Texture tex) {
             System.out.println("TEXTURE REGISTERED: " + e.handle.getMeta().getAssetName());
-            registerTexture(tex);
+            ctx.runOnNextFrameSync(() -> {
+                registerTexture(tex);
+            });
         }
     }
 
