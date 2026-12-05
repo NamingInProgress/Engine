@@ -102,6 +102,9 @@ public class AssetfileExecutor {
 
     private void executeForFiles(String bundleName) throws IOException {
         for (AssetCandCtx match : matches()) {
+            if (match.getAssetName().equals(Identifier.of("vke:shaders/deferred/light_pass.fsh"))) {
+                System.out.println();
+            }
             matchFile(match.copy(), bundleName);
         }
     }

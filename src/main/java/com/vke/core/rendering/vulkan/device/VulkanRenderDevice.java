@@ -294,10 +294,18 @@ public class VulkanRenderDevice implements RenderDevice {
 
         ByteBuffer spirv;
         try {
+            if (identifier.equals(FileIdentifier.of("./assets:vke:assets/global/shaders/deferred/light_pass.fsh"))) {
+                System.out.println();
+            }
+
             spirv = engine.<ShaderCompiler>service(Services.SHADER_COMPILER).compileGlslToSpirV(bytes, shaderType, identifier);
         } catch (Exception e) {
             engine.throwException(e, "Compile Shader");
             throw new Unreachable();
+        }
+
+        if (spirv.remaining() == 0) {
+            throw new IOException("Could not compile shader " + identifier + ", no spir-v was generated.");
         }
 
         VulkanShader shader = new VulkanShader(context, spirv, shaderType, SHADER_ID.get());

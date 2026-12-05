@@ -40,7 +40,8 @@ public class Mksh implements AssetTransformingStage {
         public AssetData transform(AssetData data) throws IOException {
             return switch (data) {
                 case ResolvedAssetData res -> res;
-                case UnresolvedAssetData(String protocol, FileIdentifier fid, AssetMeta meta) -> {
+                case UnresolvedAssetData(_, FileIdentifier fid, AssetMeta meta) -> {
+                    System.err.println("MAKING SHADER " + fid);
                     Renderer renderer = context.service(Services.RENDERER);
                     RenderDevice device = renderer.getDevice();
                     Shader shader = device.createShader(fid, shaderType);

@@ -12,5 +12,6 @@ public class __BuiltinConverters {
         converters.register(new Obj2Meshprefab());
         converters.register(new Bitmap2Texture());
         converters.register(new Xml2Pipeline());
+        converters.register(new Wav2AudioPre());
     }
 }

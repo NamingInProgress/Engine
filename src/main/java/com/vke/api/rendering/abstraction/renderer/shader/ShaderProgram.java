@@ -6,5 +6,4 @@ public record ShaderProgram(AssetHandle<Shader>[] shaders) {
     public int getShaderCount() {
         return this.shaders.length;
     }
-
 }

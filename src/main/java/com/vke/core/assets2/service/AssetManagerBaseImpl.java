@@ -63,6 +63,9 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
             engine.throwException(e, "collecting bundles for asset manager");
         }
 
+        //DO NOT MOVE OR REMOVE, we have to init the renderer at least here so it can load its shaders beforehand
+        context.service(Services.RENDERER);
+
         CountDownLatch latch = new CountDownLatch(1);
         for (NamespaceBundles nsBundles : bundles.all()) {
             nsBundles.getGlobal().preload(context, latch::countDown);

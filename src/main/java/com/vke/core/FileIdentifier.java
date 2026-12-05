@@ -127,7 +127,7 @@ public class FileIdentifier {
         if (isJavaEmbed) {
             return getClass().getClassLoader().getResourceAsStream(path.getCombinedPath());
         } else {
-            return Utils.chainExceptions(() -> new FileInputStream(toPath().toFile()));
+            return new FileInputStream(toPath().toFile());
         }
     }
 
@@ -135,7 +135,7 @@ public class FileIdentifier {
         if (isJavaEmbed) {
             throw new IOException("Cannot create output stream for embedded file");
         } else {
-            return Utils.chainExceptions(() -> new FileOutputStream(toPath().toFile()));
+            return new FileOutputStream(toPath().toFile());
         }
     }
 
