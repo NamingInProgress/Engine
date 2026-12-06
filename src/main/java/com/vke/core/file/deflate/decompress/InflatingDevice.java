@@ -49,6 +49,10 @@ public class InflatingDevice {
         }
 
         try {
+            if (bitStream.isFinished()) {
+                return -1;
+            }
+
             if (currentBlock == null) {
                 currentBlock = DeflateBlock.createNextBlock(bitStream, window);
             }

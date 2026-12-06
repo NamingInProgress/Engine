@@ -22,6 +22,8 @@ public class FastBitInputStream implements BitInputStream {
     private long bitBuf; //next bits, the actual next one is at front
     private int bitCount; //how many valid bits are in bitBuf (always a multiple of 8 when buffer is first filled)
 
+    private boolean finished;
+
     public FastBitInputStream(InputStream input, long readLimit) {
         this.input = input;
         this.limit = readLimit;
@@ -73,6 +75,7 @@ public class FastBitInputStream implements BitInputStream {
         while (n < toRead) {
             int read = input.read(buffer, n, toRead - n);
             if (read == -1) {
+                finished = true;
                 break;
             }
             n += read;
@@ -157,5 +160,10 @@ public class FastBitInputStream implements BitInputStream {
         }
 
         return totalRead;
+    }
+
+    @Override
+    public boolean isFinished() {
+        return finished && bufferPos >= bufferLength || bufferLength == 0;
     }
 }

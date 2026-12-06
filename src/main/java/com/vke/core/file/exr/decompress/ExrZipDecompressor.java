@@ -38,7 +38,7 @@ public class ExrZipDecompressor implements ExrDecompressor {
                 }
             }
         } catch (DecodeException e) {
-            throw new IOException("Decoding error", e);
+            throw new IOException(e);
         }
     }
 }

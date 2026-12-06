@@ -38,35 +38,46 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
         int levelY = DataUtils.readU32LittleEndian(stream);
         int dataSize = DataUtils.readU32LittleEndian(stream);
 
-        xPos = tileX * tileWidth;
-        yPos = tileY * tileHeight;
-
         int tilesAcross = IntUtils.fastCeilDivPositive(dw.width(), tileWidth);
         int tilesDown = IntUtils.fastCeilDivPositive(dw.height(), tileHeight);
 
         int xMax = dw.xMax;
         int yMax = dw.yMax;
-        tileScans = Math.min(tileHeight, yMax - tileY + 1);
-        scanPixels = Math.min(tileWidth, xMax - tileX + 1);
+
+        int startX = dw.xMin + tileX * tileWidth;
+        int startY = dw.yMin + tileY * tileHeight;
+
+        xPos = startX;
+        yPos = startY;
+
+        scanPixels = Math.clamp(tileWidth, 0, dw.xMax - startX + 1);
+        tileScans = Math.clamp(tileHeight, 0, dw.yMax - startY + 1);
+
         totalTiles++;
 
         if (totalTiles >= tilesAcross * tilesDown) {
             satisfied = true;
+        } else {
+            System.out.println("NOT SATISFIED; read " + totalTiles + " tiles so far...");
         }
 
-        int uncompressedSize = header.computeScanBlockByteSize(tileX, tileY, scanPixels, tileScans);
+        int uncompressedSize = header.computeScanBlockByteSize(xPos, yPos, scanPixels, tileScans);
         if (samples == null || samples.length < uncompressedSize) {
             samples = new byte[uncompressedSize];
         }
 
         ExrCompression cmpr = header.compression.compression;
+        System.out.println("decomp");
         long bytesRead = decoder.decompress(samples, 0, uncompressedSize, cmpr, dataSize);
+        System.out.println("decomp end");
         if (bytesRead < dataSize) {
             int remaining = (int) (dataSize - bytesRead);
             stream.skipNBytes(remaining);
         }
 
+        System.out.println("onTileRead start");
         onTileRead(part);
+        System.out.println("onTileRead end");
     }
 
     protected abstract void onTileRead(int part) throws IOException;
