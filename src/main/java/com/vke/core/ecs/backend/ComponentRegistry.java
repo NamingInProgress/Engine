@@ -16,6 +16,8 @@ public class ComponentRegistry {
     private static final ArrayList<Component> COMPONENTS;
     private static final ArrayList<Class<? extends Component>> CLASSES;
     private static int COUNTER = 0;
+    //1 for localtransform
+    private static final int RESERVED_COMPONENTS = 1;
 
     @SearchAnnotation(target = EcsComponent.class)
     private static final List<Class<? extends Component>> ALL_COMPONENT_CLASSES = List.of();
@@ -56,6 +58,6 @@ public class ComponentRegistry {
     }
 
     public static int getCOUNTER() {
-        return COUNTER;
+        return COUNTER + RESERVED_COMPONENTS;
     }
 }

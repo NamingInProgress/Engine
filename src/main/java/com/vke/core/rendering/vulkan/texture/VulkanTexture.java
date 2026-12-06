@@ -1,5 +1,6 @@
 package com.vke.core.rendering.vulkan.texture;
 
+import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.ImageView;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.buffer.BufferUsage;
@@ -7,6 +8,7 @@ import com.vke.api.rendering.abstraction.renderer.enums.buffer.MemoryUsage;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageAspect;
 import com.vke.api.rendering.vulkan.ImageState;
 import com.vke.api.rendering.vulkan.memory.VulkanImageBarrier;
+import com.vke.api.rendering.vulkan.memory.VulkanMemoryBarrier;
 import com.vke.core.image.Bitmap;
 import com.vke.core.rendering.vulkan.buffers.StagedBuffer;
 import com.vke.core.rendering.vulkan.buffers.premade.GeneralBuffer;
@@ -72,7 +74,8 @@ public class VulkanTexture implements Texture {
                     .arrayLayers(desc.arrayLayers)
                     .samples(desc.samples.getIntVal())
                     .tiling(desc.tiling.getIntVal())
-                    .usage(desc.usage.getIntVal());
+                    .usage(desc.usage.getIntVal())
+                    .sharingMode(VK14.VK_SHARING_MODE_EXCLUSIVE);
 
             if (desc.cubeMap)
                 imageCreateInfo.flags(VK14.VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT);
@@ -92,7 +95,7 @@ public class VulkanTexture implements Texture {
     @Override
     public VulkanImageView defaultView() {
         if (defaultView != null) return defaultView;
-        var description = new ImageView.ImageViewDesc(this, desc.type, format(), 0,
+        var description = new ImageView.ImageViewDesc(this, desc.type.defaultViewType(), format(), 0,
                 desc.mipLevels, 0, desc.arrayLayers, ImageAspect.AUTO);
         this.defaultView = new VulkanImageView(ctx, description);
         this.views.put(description, defaultView);
@@ -100,15 +103,37 @@ public class VulkanTexture implements Texture {
     }
 
     @Override
+    public ImageView getView(ImageView.ImageViewDesc description) {
+        if (views.containsKey(description)) return views.get(description);
+
+        return new VulkanImageView(ctx, description);
+    }
+
+    @Override
     public ImageView getView(Consumer<ImageView.ImageViewDescriptionBuilder> consumer) {
-        var builder = new ImageView.ImageViewDescriptionBuilder(this);
+        var builder = new ImageView.ImageViewDescriptionBuilder(this)
+                .format(format())
+                .type(desc.type.defaultViewType());
         consumer.accept(builder);
+
         var desc = builder.build();
 
-        if (views.containsKey(desc)) return views.get(desc);
+        return getView(desc);
+    }
 
-        var view = new VulkanImageView(ctx, desc);
-        this.views.put(desc, view);
+    @Override
+    public ImageView getViewManaged(Consumer<ImageView.ImageViewDescriptionBuilder> consumer) {
+        var builder = new ImageView.ImageViewDescriptionBuilder(this)
+                .format(format())
+                .type(desc.type.defaultViewType());
+
+        consumer.accept(builder);
+
+        var desc = builder.build();
+        var view = getView(desc);
+
+        if (!views.containsKey(desc)) this.views.put(desc, view);
+
         return view;
     }
 
@@ -118,7 +143,6 @@ public class VulkanTexture implements Texture {
             device._queueTextureUpload(this, bm);
         });
 
-        // TODO: generate mips
         return this;
     }
 
@@ -133,10 +157,12 @@ public class VulkanTexture implements Texture {
 
     public void transition(VulkanCmdBuffers cmd, ImageState newState, int baseMip, int mipCount, int baseLayer, int layerCount) {
         transition(cmd, new VulkanImageBarrier(
-                state.getStageMask(),
-                newState.getStageMask(),
-                state.getAccessMask(),
-                newState.getAccessMask(),
+                new VulkanMemoryBarrier(
+                        state.getStageMask(),
+                        newState.getStageMask(),
+                        state.getAccessMask(),
+                        newState.getAccessMask()
+                ),
                 state.getLayout(),
                 newState.getLayout(),
                 baseMip,
@@ -146,7 +172,7 @@ public class VulkanTexture implements Texture {
                 aspect), newState);
     }
 
-    public void transition(VulkanCmdBuffers cmd, VulkanImageBarrier barrier, ImageState newState) {
+    public void transition(VulkanCmdBuffers cmd, VulkanImageBarrier barrier, ImageState newState) { // TODO: Move into command buffers?
         try(MemoryStack stack = MemoryStack.stackPush()) {
             VkImageSubresourceRange range = VkImageSubresourceRange.calloc(stack)
                     .aspectMask(barrier.aspect().getIntVal())
@@ -159,14 +185,14 @@ public class VulkanTexture implements Texture {
             VkImageMemoryBarrier2.Buffer barriers = VkImageMemoryBarrier2.calloc(1, stack);
             barriers.get(0)
                     .sType$Default()
-                    .srcStageMask(barrier.srcStage())
-                    .srcAccessMask(barrier.srcAccess())
-                    .dstStageMask(barrier.dstStage())
-                    .dstAccessMask(barrier.dstAccess())
+                    .srcStageMask(barrier.barrier().srcStage())
+                    .srcAccessMask(barrier.barrier().srcAccess())
+                    .dstStageMask(barrier.barrier().dstStage())
+                    .dstAccessMask(barrier.barrier().dstAccess())
                     .oldLayout(barrier.oldLayout().getIntVal())
                     .newLayout(barrier.newLayout().getIntVal())
-                    .srcQueueFamilyIndex(barrier.srcQueueFamily())
-                    .dstQueueFamilyIndex(barrier.dstQueueFamily())
+                    .srcQueueFamilyIndex(barrier.barrier().srcQueueFamily())
+                    .dstQueueFamilyIndex(barrier.barrier().dstQueueFamily())
                     .image(this.handle)
                     .subresourceRange(range);
 
@@ -193,6 +219,11 @@ public class VulkanTexture implements Texture {
     @Override
     public void useInShader() {
         transition(ctx.getCurrentCommandBuffer(), ImageState.FRAGMENT_SHADER_READ);
+    }
+
+    @Override
+    public void useInShader(CommandBuffer cmd) {
+        transition((VulkanCmdBuffers) cmd, ImageState.FRAGMENT_SHADER_READ);
     }
 
     public long getHandle() {

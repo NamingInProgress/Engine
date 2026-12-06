@@ -52,7 +52,7 @@ public class PointLightGameObject extends AbstractGameObject implements Restrict
 
     @Override
     protected ComponentMask createMask() {
-        return new ComponentMask(PointLightC.ID, TransformC.ID, WorldTransformC.ID);
+        return ComponentMask.of(PointLightC.ID);
     }
 
     @Override

@@ -81,10 +81,6 @@ public class VulkanRenderPipeline implements RenderPipeline, IVulkanPipeline {
         }
     }
 
-    //public PushConstantHandle resolvePushConstant(String path) {
-    //    return this.layout.pushConstants().resolve(path);
-    //}
-
     private VertexLayoutData createVertexLayouts(RenderPipelineData data, ArrayList<ReflectedShader2> shaders) {
         ArrayList<VertexLayoutData.Attribute> attribs = new ArrayList<>();
 

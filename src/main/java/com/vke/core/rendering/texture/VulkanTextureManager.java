@@ -13,6 +13,7 @@ import com.vke.core.rendering.Samplers;
 import com.vke.core.rendering.vulkan.descriptor.EngineDescriptorSetsManager;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import com.vke.core.rendering.vulkan.service.VulkanRenderer;
+import com.vke.core.rendering.vulkan.texture.VulkanTexture;
 import com.vke.core.services2.Services;
 
 import java.util.IdentityHashMap;
@@ -26,7 +27,7 @@ public class VulkanTextureManager implements TextureManager, EventListener {
     private final Texture[] bindlessTextures;
     private CISArrayHandle BINDLESS_HANDLE;
     private final EngineDescriptorSetsManager mgr;
-    private final Context ctx;
+    private final VulkanRenderSystem ctx;
     private final VulkanRenderer renderer;
 
     private Sampler sampler;
@@ -36,7 +37,7 @@ public class VulkanTextureManager implements TextureManager, EventListener {
         bindlessTextures = new Texture[BINDLESS_TEXTURES_COUNT];
         this.mgr = mgr;
         this.ctx = ctx;
-        this.renderer = ctx.service(ctx.getEngine().rendererType().serviceName).assumeImplementation();
+        this.renderer = ctx.renderer();
         this.sampler = Samplers.LINEAR;
 
         EventBus eventBus = ctx.service(Services.EVENT_BUS);
@@ -47,7 +48,6 @@ public class VulkanTextureManager implements TextureManager, EventListener {
     public void onAssetLoad(AssetEvents.AssetLoaded e) {
         var obj = e.handle.get();
         if (obj instanceof Texture tex) {
-            System.out.println("TEXTURE REGISTERED: " + e.handle.getMeta().getAssetName());
             ctx.runOnNextFrameSync(() -> {
                 registerTexture(tex);
             });
@@ -70,8 +70,10 @@ public class VulkanTextureManager implements TextureManager, EventListener {
 
         bindlessTextures[firstFree] = tex;
         textures.put(tex, firstFree);
+
         BINDLESS_HANDLE.set(firstFree, tex, sampler);
         renderer.scheduleDescriptorUpdate(mgr.ENGINE_PIPELINE_LAYOUT, BINDLESS_HANDLE);
+
         return firstFree;
     }
 

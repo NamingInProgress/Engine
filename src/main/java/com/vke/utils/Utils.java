@@ -1,16 +1,9 @@
 package com.vke.utils;
 
-import com.vke.api.assets.AssetHandle;
-import com.vke.api.assets.r.R;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.utils.OSType;
-import com.vke.core.assets2.assetfile.function.ValueType;
-import com.vke.core.file.jpeg.jfif.JfifMarker;
-import com.vke.core.rendering.graph2.renderpass.RenderPass;
 import com.vke.utils.functionalinterface.FaultySupplier;
 import com.vke.utils.io.SegmentedPath;
 import com.vke.utils.iter.Iter;
-import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
@@ -384,6 +377,16 @@ public class Utils {
             String name = nullablesAndTheirNames[i + 1].toString();
             if (nullable == null) return name;
         }
+        return null;
+    }
+
+    public static Infallible Infallable() {
+        try {
+            Class<Infallible> a = Infallible.class;
+            var c = a.getDeclaredConstructor();
+            c.setAccessible(true);
+            return c.newInstance();
+        } catch (Exception _) {}
         return null;
     }
 

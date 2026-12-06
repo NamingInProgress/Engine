@@ -24,6 +24,7 @@ public interface GameObject {
     void onSpawned();
 
     GameObjectTransform getTransform();
+    GameObjectTransform getLocalTransform();
 
     <G extends GameObject> G duplicate();
 

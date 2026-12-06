@@ -28,13 +28,40 @@ vec4 sampleTexture(int id, vec2 uv) {
     return texture(textures[nonuniformEXT(id)], uv);
 }
 
+vec3 aces(vec3 x) {
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+
 vec4 correctColor(vec4 col) {
-    vec4 color = col;
-    color = color / (color + vec4(1.0));
-    color = pow(color, vec4(1.0 / 2.2));
-    return color;
+    vec3 color = col.rgb;
+    color *= 1.0;
+
+    return vec4(aces(color), 1.0);
 }
 
 vec4 correctColor(vec3 col) {
     return correctColor(vec4(col, 1.0));
+}
+
+const float LIMIT = 65500.0;
+
+float handleChannel(float value) {
+    return isnan(value) ? 0 : (isinf(value) ? LIMIT : value);
+}
+
+vec2 handleInvalidValues(vec2 o) {
+    return vec2(handleChannel(o.x), handleChannel(o.y));
+}
+
+vec3 handleInvalidValues(vec3 o) {
+    return vec3(handleChannel(o.x), handleChannel(o.y), handleChannel(o.z));
+}
+
+vec4 handleInvalidValues(vec4 o) {
+    return vec4(handleChannel(o.x), handleChannel(o.y), handleChannel(o.z), handleChannel(o.w));
 }

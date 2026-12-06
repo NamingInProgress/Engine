@@ -87,6 +87,16 @@ public class RenderPipelineData {
         public AttachmentInfo(AttachmentType type, Format format) {
             this.type = type;
             this.format = format;
+            // TODO: Verify correcticity
+//        public AttachmentInfo(ConfigObjectNode c, Format defaultFormat) {
+//            Option<String> fmt = c.getStringOption(TEXTURE_FORMAT_NAME);
+//            if (fmt.isSome()) {
+//                String fmtStr = fmt.unwrap();
+//                var available = Iter.of(Format.values()).map(Format::name).collectToList();
+//                this.format = Format.valueOfOption(fmtStr).unwrapOrPanic(new IllegalArgumentException("Pipeline attachment format '" + fmtStr + "' is not a known format, please use any of " + available));
+//            } else {
+//                this.format = defaultFormat;
+//            }
         }
     }
 

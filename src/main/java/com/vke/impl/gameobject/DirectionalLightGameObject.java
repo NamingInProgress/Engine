@@ -38,7 +38,7 @@ public class DirectionalLightGameObject extends AbstractGameObject implements Re
 
     @Override
     protected ComponentMask createMask() {
-        return new ComponentMask(DirectionalLightC.ID, TransformC.ID, WorldTransformC.ID);
+        return ComponentMask.of(DirectionalLightC.ID);
     }
 
     @Override

@@ -12,7 +12,9 @@ import com.vke.api.rendering.abstraction.renderer.enums.buffer.MemoryUsage;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageAspect;
 import com.vke.api.rendering.vulkan.ImageLayout;
 import com.vke.api.rendering.vulkan.ImageState;
+import com.vke.api.rendering.vulkan.memory.VulkanBufferBarrier;
 import com.vke.api.rendering.vulkan.memory.VulkanImageBarrier;
+import com.vke.api.rendering.vulkan.memory.VulkanMemoryBarrier;
 import com.vke.core.framable.service.FramableManager;
 import com.vke.core.image.Bitmap;
 import com.vke.core.rendering.vulkan.VKEvents;
@@ -22,7 +24,11 @@ import com.vke.core.rendering.vulkan.command.VulkanCmdBuffers;
 import com.vke.core.rendering.vulkan.device.VulkanRenderDevice;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import com.vke.core.services2.Services;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK14;
+import org.lwjgl.vulkan.VkBufferMemoryBarrier2;
+import org.lwjgl.vulkan.VkDependencyInfo;
+import pl.epsi.jenderdoc.RenderDoc;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -47,7 +53,7 @@ public class VulkanTextureUploadQueue implements EventListener {
                 .equals(sys.device().getQueue(QueueType.TRANSFER));
     }
 
-    public void enqueue(VulkanTexture texture, Bitmap pixels) {
+    public synchronized void enqueue(VulkanTexture texture, Bitmap pixels) {
         this.queue.add(new QueuedUpload(texture, pixels));
     }
 
@@ -55,7 +61,7 @@ public class VulkanTextureUploadQueue implements EventListener {
         return queue.isEmpty();
     }
 
-    public void execute() {
+    public synchronized void execute() {
         if (isEmpty()) return;
         if (!loaded) throw new RuntimeException("Tried to execute before loading finished.");
 
@@ -106,9 +112,10 @@ public class VulkanTextureUploadQueue implements EventListener {
     }
 
     public void executeSeparate() {
+        //try (var _ = RenderDoc.capture()) {
         VulkanRenderDevice device = sys.device();
         ImmediateSubmit graphics = device.immediateSubmit(QueueType.GRAPHICS);
-        ImmediateSubmit transfer = device.immediateSubmit(QueueType.TRANSFER, true);
+        ImmediateSubmit transfer = device.immediateSubmit(QueueType.TRANSFER, true, false);
         VulkanCmdBuffers tcmd = (VulkanCmdBuffers) transfer.cmd();
         VulkanCmdBuffers gcmd = (VulkanCmdBuffers) graphics.cmd();
 
@@ -123,6 +130,8 @@ public class VulkanTextureUploadQueue implements EventListener {
             var bm = q.pxs;
             var t = q.texture;
 
+//            System.out.println("Uploading texture: " + t);
+
             int size = bm.width() * bm.height() * bm.pixelStride();
             ByteBuffer buffer = device.allocate(size);
             bm.uploadIntoBytebuffer(buffer);
@@ -134,24 +143,38 @@ public class VulkanTextureUploadQueue implements EventListener {
                     MemoryUsage.Bits.CPU_TO_GPU.into());
             stagingBuffers.add(buf);
 
+            //cpuBuf.free();
+
             t.transition(tcmd, ImageState.TRANSFER_DST);
 
             buf.uploadViaStaging(transfer);
+
+            buf.getGpuBuffer().barrier(tcmd, new VulkanBufferBarrier(
+                    new VulkanMemoryBarrier(
+                            VK14.VK_PIPELINE_STAGE_2_COPY_BIT,
+                            VK14.VK_PIPELINE_STAGE_2_COPY_BIT,
+                            VK14.VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                            VK14.VK_ACCESS_2_TRANSFER_READ_BIT
+                    )
+            ));
+
             tcmd.copyBufferToImage(buf.getGpuBuffer(), t, 0, 0);
 
             device.freeAllocation(buffer);
 
             t.transition(tcmd, new VulkanImageBarrier(
-                    VK14.VK_PIPELINE_STAGE_2_COPY_BIT,
-                    VK14.VK_PIPELINE_STAGE_2_NONE,
-                    VK14.VK_ACCESS_2_TRANSFER_WRITE_BIT,
-                    VK14.VK_ACCESS_2_NONE,
+                    new VulkanMemoryBarrier(
+                            VK14.VK_PIPELINE_STAGE_2_COPY_BIT,
+                            VK14.VK_PIPELINE_STAGE_2_NONE,
+                            VK14.VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                            VK14.VK_ACCESS_2_NONE,
+                            device.getTransferQueue().familyIndex(),
+                            device.getGraphicsQueue().familyIndex()
+                    ),
                     ImageLayout.TRANSFER_DST_OPTIMAL,
                     ImageLayout.SHADER_READONLY_OPTIMAL,
-                    0, 1,
-                    0, 1,
-                    device.getTransferQueue().familyIndex(),
-                    device.getGraphicsQueue().familyIndex(),
+                    0, -1,
+                    0, -1,
                     new ImageAspect(ImageAspect.Bits.COLOR)
             ), ImageState.FRAGMENT_SHADER_READ);
         }
@@ -162,16 +185,18 @@ public class VulkanTextureUploadQueue implements EventListener {
             var t = q.texture;
 
             t.transition(gcmd, new VulkanImageBarrier(
-                    VK14.VK_PIPELINE_STAGE_2_NONE,
-                    VK14.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-                    VK14.VK_ACCESS_2_NONE,
-                    VK14.VK_ACCESS_2_SHADER_READ_BIT,
+                    new VulkanMemoryBarrier(
+                            VK14.VK_PIPELINE_STAGE_2_NONE,
+                            VK14.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+                            VK14.VK_ACCESS_2_NONE,
+                            VK14.VK_ACCESS_2_SHADER_READ_BIT,
+                            device.getTransferQueue().familyIndex(),
+                            device.getGraphicsQueue().familyIndex()
+                    ),
                     ImageLayout.TRANSFER_DST_OPTIMAL,
                     ImageLayout.SHADER_READONLY_OPTIMAL,
-                    0, 1,
-                    0, 1,
-                    device.getTransferQueue().familyIndex(),
-                    device.getGraphicsQueue().familyIndex(),
+                    0, -1,
+                    0, -1,
                     new ImageAspect(ImageAspect.Bits.COLOR)
             ), ImageState.FRAGMENT_SHADER_READ);
         }
@@ -182,8 +207,10 @@ public class VulkanTextureUploadQueue implements EventListener {
             stagingBuffer.free();
         }
 
+
         transfer.free();
         graphics.free();
+        //}
     }
 
     public record QueuedUpload(VulkanTexture texture, Bitmap pxs) {

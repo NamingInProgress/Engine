@@ -3,6 +3,7 @@ package com.vke.core.rendering.vulkan.sampler;
 import com.vke.api.rendering.abstraction.renderer.data.Sampler;
 import com.vke.api.rendering.abstraction.renderer.enums.CompareOp;
 import com.vke.api.rendering.abstraction.renderer.enums.Filter;
+import com.vke.api.rendering.abstraction.renderer.enums.SamplerAddressMode;
 import com.vke.core.rendering.vulkan.device.VulkanRenderDevice;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import org.lwjgl.system.MemoryStack;
@@ -21,24 +22,28 @@ public class VulkanSampler implements Sampler {
 
     private final VulkanRenderDevice device;
 
-    public VulkanSampler(VulkanRenderSystem ctx, Description info) {
-        this(ctx, info.magFilter(), info.minFilter(), info.compareOp());
-    }
-
-    public VulkanSampler(VulkanRenderSystem ctx, Filter magFilter, Filter minFilter, CompareOp compareOp) {
-        this.magFilter = magFilter;
-        this.minFilter = minFilter;
-        this.compareOp = compareOp;
+    public VulkanSampler(VulkanRenderSystem ctx, Description desc) {
+        this.magFilter = desc.magFilter();
+        this.minFilter = desc.minFilter();
+        this.compareOp = desc.compareOp();
         this.device = ctx.device();
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
+
             VkSamplerCreateInfo info = VkSamplerCreateInfo.calloc(stack)
                     .sType$Default()
                     .magFilter(magFilter.getIntVal())
                     .minFilter(minFilter.getIntVal())
-                    .addressModeU(VK14.VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE)
-                    .addressModeV(VK14.VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE)
+                    .addressModeU(desc.U().getIntVal())
+                    .addressModeV(desc.V().getIntVal())
+                    .addressModeW(desc.W().getIntVal())
+                    .minLod(0.0f)
+                    .maxLod(VK14.VK_LOD_CLAMP_NONE)
                     .borderColor(VK14.VK_BORDER_COLOR_FLOAT_OPAQUE_BLACK);
+
+            if (desc.mipmapFilter() != null) {
+                info.mipmapMode(desc.mipmapFilter().getIntVal());
+            }
 
             if (compareOp != null) {
                 info.compareEnable(true);

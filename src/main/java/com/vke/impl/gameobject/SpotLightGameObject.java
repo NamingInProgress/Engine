@@ -68,7 +68,7 @@ public class SpotLightGameObject extends AbstractGameObject implements Restricte
 
     @Override
     protected ComponentMask createMask() {
-        return new ComponentMask(SpotLightC.ID, TransformC.ID, WorldTransformC.ID);
+        return ComponentMask.of(SpotLightC.ID);
     }
 
     @Override

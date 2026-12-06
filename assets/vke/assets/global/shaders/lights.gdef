@@ -5,6 +5,8 @@ const uint LIGHT_SUN = 2;
 
 const float PI = 3.14159265359;
 
+#include("vke:assets/global/shaders/util/pbr/light_util.gdef")
+
 struct Light {
     vec3 pos;
     float range;
@@ -30,47 +32,10 @@ layout (set = 2, binding = 1) readonly buffer Lights {
     Light lights[];
 } u_LightsBuffer;
 
-float distributionGGX(vec3 normal, vec3 halfway, float roughness) {
-    float a = roughness * roughness;
-    float a2 = a * a;
-    float NdotH = max(dot(normal, halfway), 0.0);
-    float NdotH2 = NdotH * NdotH;
-    float b = (NdotH2 * (a2 - 1)) + 1;
-    float b2 = b * b;
-    return a2 / (PI * b2);
-}
+layout (set = 4, binding = 0) uniform samplerCube u_IrradianceMap;
+layout (set = 4, binding = 1) uniform samplerCube u_PrefilterMap;
+layout (set = 4, binding = 2) uniform sampler2D u_BrdfLut;
 
-float k_direct(float roughness) {
-    return ((roughness + 1) * (roughness + 1)) / 8;
-}
-
-float k_ibl(float roughness) {
-    return (roughness * roughness) / 2;
-}
-
-float geometrySchlickGGX(float NdotV, float k) {
-    float denom = NdotV * (1.0 - k) + k;
-    return NdotV / denom;
-}
-
-float geometrySmith(vec3 normal, vec3 view, vec3 light, float k) {
-    float NdotV = max(dot(normal, view), 0.0);
-    float NdotL = max(dot(normal, light), 0.0);
-    float ggx1 = geometrySchlickGGX(NdotV, k);
-    float ggx2 = geometrySchlickGGX(NdotL, k);
-
-    return ggx1 * ggx2;
-}
-
-vec3 defaultF0(vec4 baseColor, float metalness) {
-    vec3 F0 = vec3(0.04);
-    F0 = mix(F0, baseColor.rgb, metalness);
-    return F0;
-}
-
-vec3 fresnelSchlick(float cosTheta, vec3 F0) {
-    return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
-}
 
 vec3 pointLight(Light l) {
     return l.color * l.intensity;
@@ -112,10 +77,10 @@ float getAttenuation(Light l, float distance) {
     // ====================================================
 
     // Linear fade from 1.0 at center to 0.0 at range edge
-    float normalizedDist = distance / l.range;
-    attenuation = clamp(1.0 - normalizedDist, 0.0, 1.0);
+//    float normalizedDist = distance / l.range;
+//    attenuation = clamp(1.0 - normalizedDist, 0.0, 1.0);
     // Optional: square it for a slightly nicer curve
-    attenuation *= attenuation;
+//    attenuation *= attenuation;
 
 
     // ====================================================
@@ -125,13 +90,13 @@ float getAttenuation(Light l, float distance) {
 
     // If your hotspot is still too bright, increase minRadius!
     // Try setting it to 10% of your range (light.range * 0.1)
-//    float distSq = distance * distance;
-//    float minRadius = max(l.range * 0.05, 0.5);
-//    float invSqrAtten = 1.0 / max(distSq, minRadius * minRadius);
-//
-//    float distOverRangeSq = distSq / (l.range * l.range);
-//    float window = clamp(1.0 - (distOverRangeSq * distOverRangeSq), 0.0, 1.0);
-//    attenuation = invSqrAtten * (window * window);
+    float distSq = distance * distance;
+    float minRadius = max(l.range * 0.05, 0.5);
+    float invSqrAtten = 1.0 / max(distSq, minRadius * minRadius);
+
+    float distOverRangeSq = distSq / (l.range * l.range);
+    float window = clamp(1.0 - (distOverRangeSq * distOverRangeSq), 0.0, 1.0);
+    attenuation = invSqrAtten * (window * window);
 
     // ====================================================
     return attenuation;
@@ -153,8 +118,6 @@ vec3 calculateLighting(vec3 N, vec3 V, vec3 fragPos, MaterialInputs mat) {
         }
         vec3 H = normalize(V + L);
 
-//        float attenuation = 1.0f / (distance * distance);
-//        vec3 radiance = l.color * getAttenuation(l, distance) * l.intensity;
         vec3 radiance = getRadiance(l, L) * getAttenuation(l, distance);
 
         vec3 F = fresnelSchlick(max(dot(H, V), 0.0), defaultF0(mat.baseColor, mat.metallic));
@@ -173,7 +136,25 @@ vec3 calculateLighting(vec3 N, vec3 V, vec3 fragPos, MaterialInputs mat) {
         Lo += (kD * mat.baseColor.xyz / PI + specular) * radiance * NdotL;
     }
 
-    vec3 ambient = vec3(1) * mat.baseColor.xyz * mat.occlusion;
+    vec3 R = reflect(-V, N);
+
+    const float MAX_REFLECTION_LOD = float(textureQueryLevels(u_PrefilterMap) - 1);
+
+    vec3 F = fresnelSchlickRoughness(max(dot(N, V), 0.0), defaultF0(mat.baseColor, mat.metallic), mat.roughness);
+
+
+    vec3 kS = F;
+    vec3 kD = 1.0 - kS;
+    kD *= 1.0 - mat.metallic;
+
+    vec3 irradiance = texture(u_IrradianceMap, N).rgb;
+    vec3 diffuse = irradiance * mat.baseColor.xyz;
+
+    vec3 prefilterColor = textureLod(u_PrefilterMap, R, mat.roughness * MAX_REFLECTION_LOD).rgb;
+    vec2 envBRDF = vktexture(u_BrdfLut, vec2(max(dot(N, V), 0.0), mat.roughness)).rg;
+    vec3 specular = prefilterColor * (F * envBRDF.x + envBRDF.y);
+
+    vec3 ambient = (kD * diffuse + specular) * mat.occlusion;
 
     return ambient + Lo + mat.emissive;
 }

@@ -11,7 +11,6 @@ import com.vke.core.Identifier;
 import com.vke.core.color.Color;
 import com.vke.core.color.RgbColor;
 import com.vke.core.parsing.config.utils.XmlUtils;
-import com.vke.utils.StringUtils;
 import com.vke.utils.Utils;
 import com.vke.utils.exception.Unreachable;
 import com.vke.utils.iter.helpers.option.None;
@@ -19,7 +18,6 @@ import com.vke.utils.iter.helpers.option.Option;
 import com.vke.utils.iter.helpers.option.Some;
 
 import java.io.IOException;
-import java.util.function.Function;
 
 public class BaseMaterialLayerDeserializer implements MaterialLayerDeserializer<BaseLayer> {
     private static AssetHandle<Texture> optionalTexture(XmlNode node, String fieldName, AssetHandle<Texture> defaultHandle) throws IOException {
@@ -57,7 +55,8 @@ public class BaseMaterialLayerDeserializer implements MaterialLayerDeserializer<
 
         var albedo = optionalTexture(node, "albedo", BaseLayer.ALBEDO);
         var normal = optionalTexture(node, "normal", BaseLayer.NORMAL);
-        var mr = optionalTexture(node, "metallic-roughness", BaseLayer.METALLIC_ROUGHNESS);
+        var m = optionalTexture(node, "metallic", BaseLayer.METALLIC_ROUGHNESS);
+        var r = optionalTexture(node, "roughness", BaseLayer.METALLIC_ROUGHNESS);
         var oc = optionalTexture(node, "occlusion", BaseLayer.OCCLUSION);
         var emissive = optionalTexture(node, "emissive", BaseLayer.EMISSIVE);
         var specular = optionalTexture(node, "specular", BaseLayer.SPECULAR);
@@ -71,6 +70,6 @@ public class BaseMaterialLayerDeserializer implements MaterialLayerDeserializer<
 
         RgbColor emissiveColor = XmlUtils.optionalField(node, "emissive-color", s -> Option.useIfNotFaulty(() -> Color.parse(context, s).toRgb()), Utils.arr("A valid color")).unwrapOrIdentity();
 
-        return new BaseLayer(color, albedo, normal, mr, oc, emissive, specular, normalScale, metallic, roughness, occlusion, emissiveColor, emissiveScale, specularScale);
+        return new BaseLayer(color, albedo, normal, m, r, oc, emissive, specular, normalScale, metallic, roughness, occlusion, emissiveColor, emissiveScale, specularScale);
     }
 }
