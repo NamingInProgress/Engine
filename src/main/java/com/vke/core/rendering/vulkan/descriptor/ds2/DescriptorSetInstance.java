@@ -95,8 +95,6 @@ public class DescriptorSetInstance implements Disposable {
             }
             return false;
         });
-
-        this.usedSets.clear();
     }
 
     public void requestNewDescriptorSet() {
@@ -130,6 +128,7 @@ public class DescriptorSetInstance implements Disposable {
             case SAMPLER -> new SamplerBinding(layout);
             case ACCELERATION_STRUCTURE -> throw new UnsupportedOperationException("Acceleration structures not implemented!"); // TO DO: implement this
             //                                                                                                                      no -v22
+            //                                                                                                                      yes -v22 today 6.12.26
         };
     }
 

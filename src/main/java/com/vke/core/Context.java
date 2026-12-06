@@ -26,7 +26,7 @@ public abstract class Context implements Namespace {
 
     public @NotNull Infallible throwException(Throwable e, String where) {
         getLogger().fatal("Fatal exception at %s", where);
-        throw new RuntimeException(e);
+        return Infallible.exit(218371236);
     }
 
     @Override
@@ -49,6 +49,10 @@ public abstract class Context implements Namespace {
 
     public void setProperty(String name, String value) {
         getEngine().setProperty(name, value);
+    }
+
+    public void setProperty(String name) {
+        setProperty(name, "true");
     }
 
     public String getProperty(String name) {

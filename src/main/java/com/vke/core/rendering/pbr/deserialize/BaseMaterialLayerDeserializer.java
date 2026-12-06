@@ -30,25 +30,6 @@ public class BaseMaterialLayerDeserializer implements MaterialLayerDeserializer<
         return R.textures.get(texName);
     }
 
-    private static float floatOrIdentity(XmlNode node, String name) throws IOException {
-        XmlNode other = node.find(name);
-        if (other == null) return 1;
-        XmlContent content = other.getContent();
-        Option<Option<Float>> opts = content.map(s -> Option.useIfNotFaulty(() -> Float.parseFloat(s)));
-        switch (opts) {
-            case Some(Some(Float val)) -> {
-                return val;
-            }
-            case Some(None<?>()) -> {
-                String error = "When providing a float for '" + name + "', it must be valid. yours isnt -> " + content.asString();
-                throw new Unreachable(XmlUtils.throwExceptionOnNode(node, error));
-            }
-            case None<?>() -> {
-                return 1.0f;
-            }
-        }
-    }
-
     @Override
     public BaseLayer deserializeLayer(Context context, XmlNode node) throws IOException {
         RgbColor color = XmlUtils.optionalField(node, "base-albedo", s -> Option.useIfNotFaulty(() -> Color.parse(context, s).toRgb()), Utils.arr("A valid color")).unwrapOrIdentity();
@@ -61,12 +42,12 @@ public class BaseMaterialLayerDeserializer implements MaterialLayerDeserializer<
         var emissive = optionalTexture(node, "emissive", BaseLayer.EMISSIVE);
         var specular = optionalTexture(node, "specular", BaseLayer.SPECULAR);
 
-        float normalScale = floatOrIdentity(node, "normal-scale");
-        float metallic = floatOrIdentity(node, "metallic-scale");
-        float roughness = floatOrIdentity(node, "roughness-scale");
-        float occlusion = floatOrIdentity(node, "occlusion-scale");
-        float emissiveScale = floatOrIdentity(node, "emissive-scale");
-        float specularScale = floatOrIdentity(node, "specular-scale");
+        float normalScale = XmlUtils.optionalFloatField(node, "normal-scale").unwrapOrIdentity();
+        float metallic = XmlUtils.optionalFloatField(node, "metallic-scale").unwrapOrIdentity();
+        float roughness = XmlUtils.optionalFloatField(node, "roughness-scale").unwrapOrIdentity();
+        float occlusion = XmlUtils.optionalFloatField(node, "occlusion-scale").unwrapOrIdentity();
+        float emissiveScale = XmlUtils.optionalFloatField(node, "emissive-scale").unwrapOrDefault();
+        float specularScale = XmlUtils.optionalFloatField(node, "specular-scale").unwrapOrIdentity();
 
         RgbColor emissiveColor = XmlUtils.optionalField(node, "emissive-color", s -> Option.useIfNotFaulty(() -> Color.parse(context, s).toRgb()), Utils.arr("A valid color")).unwrapOrIdentity();
 

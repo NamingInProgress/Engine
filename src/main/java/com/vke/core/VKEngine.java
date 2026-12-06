@@ -19,6 +19,7 @@ import com.vke.core.profiler.DummyProfilerImpl;
 import com.vke.core.services2.Services;
 import com.vke.core.window.service.WindowManager;
 import com.vke.api.app.Namespace;
+import com.vke.impl.event.EngineLifecycleEvents;
 import com.vke.utils.iter.Iter;
 
 import java.util.*;
@@ -53,7 +54,7 @@ public class VKEngine extends Context {
 
         this.createInfo = createInfo;
         this.namespaces = new ArrayList<>() {{ add(VKE_NAMESPACE);
-            if (!getAppNamespace().equals(VKE_NAMESPACE)) add(VKE_NAMESPACE);
+            if (!getAppNamespace().equals(VKE_NAMESPACE)) add(getAppNamespace());
         }};
         this.soutLogger = LoggerFactory.get(SOUT.TAG);
 
@@ -69,6 +70,8 @@ public class VKEngine extends Context {
         windowManager = service(Services.WINDOW_MANAGER);
 
         this.properties = new HashMap<>();
+
+        EVENT_BUS.fire(new EngineLifecycleEvents.EngineReadyEvent());
 
         registerSerializers();
     }
@@ -99,6 +102,8 @@ public class VKEngine extends Context {
         EVENT_BUS.fire(new AppLifecycleEvents.PreFree(app));
         app.free();
         EVENT_BUS.fire(new AppLifecycleEvents.PostFree(app));
+
+        EVENT_BUS.fire(new EngineLifecycleEvents.EngineCloseEvent());
 
         serviceManager.free();
         window.requestClose();

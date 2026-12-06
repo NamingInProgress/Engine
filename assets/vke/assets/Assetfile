@@ -59,6 +59,16 @@
     commit: asset
 }
 
+//materials/*.xml {
+    decode: decode(xml, xml),
+    convert: material,
+    rename: format({
+        mat: nicknameof(~),
+        text: "materials/$mat$"
+    }),
+    commit: asset
+}
+
 # meshes
 //**/*.obj {
     decode: decode(obj, obj),

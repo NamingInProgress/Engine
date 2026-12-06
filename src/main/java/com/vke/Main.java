@@ -7,6 +7,7 @@ import com.vke.core.EngineCreateInfo;
 import com.vke.core.VKEngine;
 import com.vke.core.logger.CoreLogger;
 import com.vke.core.logger.LoggerFactory;
+import com.vke.core.rendering.vulkan.debug.DebugMemoryTrackingFeature;
 import com.vke.core.scene.SceneApp;
 import com.vke.core.services2.Services;
 import com.vke.utils.Infallible;
@@ -23,12 +24,12 @@ public class Main {
 
     public static void main(String[] args) throws InterruptedException, IOException, SchemaMismatchException {
 //        System.los ad("/usr/lib/librenderdoc.so");
-        JenderDoc.init();
-        RenderDoc.captureOption(CaptureOption.RefAllResources, 1);
-        RenderDoc.captureOption(CaptureOption.CaptureAllCmdLists, 1);
-        RenderDoc.captureOption(CaptureOption.CaptureCallstacks, 1);
-        RenderDoc.captureOption(CaptureOption.SaveAllInitials, 1);
-        RenderDoc.captureOption(CaptureOption.ApiValidation, 1);
+//        JenderDoc.init();
+//        RenderDoc.captureOption(CaptureOption.RefAllResources, 1);
+//        RenderDoc.captureOption(CaptureOption.CaptureAllCmdLists, 1);
+//        RenderDoc.captureOption(CaptureOption.CaptureCallstacks, 1);
+//        RenderDoc.captureOption(CaptureOption.SaveAllInitials, 1);
+//        RenderDoc.captureOption(CaptureOption.ApiValidation, 1);
         //Infallible a = Utils.Infallable();
         //System.out.println(a);
 
@@ -38,12 +39,13 @@ public class Main {
         createInfo.windowCreateInfo = new WindowCreateInfo("BEAR test!");
 
         VKEngine engine = new VKEngine(createInfo);
+        //engine.setProperty("vke:assets-trace-logger");
         EventBus ev = engine.service(Services.EVENT_BUS);
 //        ev.register(new DebugLogFeature());
 //        ev.register(new DebugMemoryTrackingFeature());
         //engine.PROFILER = engine.service(Services.PROFILER);
 
         engine.start(new SceneApp("main"));
-        RenderDoc.free();
+//        RenderDoc.free();
     }
 }

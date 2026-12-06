@@ -69,5 +69,6 @@ public class NamespaceBundles implements Disposable {
         for (Bundle loadedBundle : loadedBundles) {
             loadedBundle.unload();
         }
+        global.unload();
     }
 }

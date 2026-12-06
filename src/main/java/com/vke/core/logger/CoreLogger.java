@@ -24,7 +24,8 @@ public class CoreLogger implements Logger {
         this(name, outputs, LogLevel.INFO);
     }
 
-    public CoreLogger setMinimumLogLevel(LogLevel level) {
+    @Override
+    public Logger minimumLogLevel(LogLevel level) {
         this.minimumLogLevel = level;
         return this;
     }

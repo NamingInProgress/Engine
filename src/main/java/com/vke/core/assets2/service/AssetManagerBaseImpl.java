@@ -12,6 +12,7 @@ import com.vke.core.VKEngine;
 import com.vke.core.assets2.AssetContext;
 import com.vke.core.assets2.AssetEvents;
 import com.vke.core.assets2.AssetfileExecutor;
+import com.vke.core.assets2.Assets;
 import com.vke.core.assets2.assetfile.function.builtin.__BuiltinFunctions;
 import com.vke.core.assets2.assetfile.stage.builtin.__BuiltinStages;
 import com.vke.core.assets2.bundle.Bundle;
@@ -44,6 +45,9 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
     protected void onInitialize() {
         this.ev = engine.EVENT_BUS;
         this.context = new AssetContext(engine);
+
+        Assets.setupLogger(context);
+
         VkeInPlaceAssets.register(context);
         __BuiltinFunctions.register(context);
         __BuiltinStages.register(context);

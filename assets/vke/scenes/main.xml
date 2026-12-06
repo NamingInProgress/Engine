@@ -1,4 +1,5 @@
-<scene class="com.vke.demo.DemoScene" render-graph="vke:demo">
+<!--<scene class="com.vke.demo.DemoScene" render-graph="vke:demo">-->
+<scene class="com.vke.demo.pbr.PbrTestScene" render-graph="vke:demo">
     <bundles>
         <bundle name="main"/>
     </bundles>

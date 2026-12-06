@@ -4,6 +4,8 @@ public interface Logger {
     void log(LogLevel level, String message);
     void log(LogLevel level, String message, Throwable throwable);
 
+    Logger minimumLogLevel(LogLevel level);
+
     default void formatLog(LogLevel level, String message, Object... args) {
         log(level, String.format(message, args));
     }
