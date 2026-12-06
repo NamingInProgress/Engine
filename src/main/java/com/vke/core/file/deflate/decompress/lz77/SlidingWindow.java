@@ -68,4 +68,10 @@ public class SlidingWindow {
         seam = writeIndex;
         bufferOccupied = Math.min(bufferOccupied + length, buffer.length);
     }
+
+    public void appendAll(byte[] src, int start, int length) {
+        for (int i = 0; i < length; i++) {
+            append(src[start + i]);
+        }
+    }
 }

@@ -56,6 +56,11 @@ public class ShittyBitInputStream implements BitInputStream {
         return read;
     }
 
+    @Override
+    public boolean isFinished() {
+        return false;
+    }
+
     private int read() throws IOException {
         if (input.isEmpty()) return -1;
         InputStream current = input.getFirst();

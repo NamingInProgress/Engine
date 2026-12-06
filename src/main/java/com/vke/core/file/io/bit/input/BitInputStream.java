@@ -15,4 +15,6 @@ public interface BitInputStream {
     void alignToByte() throws IOException;
 
     int readBytes(byte[] dst, int start, int length) throws IOException;
+
+    boolean isFinished();
 }
