@@ -28,7 +28,7 @@ public interface DeflateBlock {
         int bType = inputStream.readBits(2);
 
         if (bType == TYPE_UNCOMPRESSED) {
-            return new UncompressedBlock(bFinal);
+            return new UncompressedBlock(bFinal, window);
         }
 
         if (bType == TYPE_FIXED) {

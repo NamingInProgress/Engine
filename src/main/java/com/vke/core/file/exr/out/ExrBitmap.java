@@ -100,7 +100,7 @@ public class ExrBitmap implements Bitmap {
 
     public void setShortScanline(int x, int y, byte[] scanline, int start, int width) {
         if (y < 0) return;
-        int pixel_i = y * width * pixelStride();
+        int pixel_i = y * this.width * pixelStride();
         int byte_i = start;
         boolean alphaFound = false;
         for (int ch = 0; ch < nch_total; ch++) {

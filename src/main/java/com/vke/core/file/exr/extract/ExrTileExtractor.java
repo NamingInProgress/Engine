@@ -19,6 +19,8 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
     private int totalTiles;
 
     protected byte[] samples;
+    protected int tileWidth;
+    protected int tileHeight;
 
     protected ExrTileExtractor(ExrDecoder decoder, InputStream stream) {
         super(decoder, stream);
@@ -29,8 +31,8 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
         ExrHeader header = decoder.parts[part].header();
         Box2iAttr dw = header.dataWindow;
         assert header.tiles != null;
-        int tileWidth = header.tiles.xSize;
-        int tileHeight = header.tiles.ySize;
+        tileWidth = header.tiles.xSize;
+        tileHeight = header.tiles.ySize;
 
         int tileX = DataUtils.readU32LittleEndian(stream);
         int tileY = DataUtils.readU32LittleEndian(stream);
@@ -40,9 +42,6 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
 
         int tilesAcross = IntUtils.fastCeilDivPositive(dw.width(), tileWidth);
         int tilesDown = IntUtils.fastCeilDivPositive(dw.height(), tileHeight);
-
-        int xMax = dw.xMax;
-        int yMax = dw.yMax;
 
         int startX = dw.xMin + tileX * tileWidth;
         int startY = dw.yMin + tileY * tileHeight;
@@ -57,8 +56,6 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
 
         if (totalTiles >= tilesAcross * tilesDown) {
             satisfied = true;
-        } else {
-            System.out.println("NOT SATISFIED; read " + totalTiles + " tiles so far...");
         }
 
         int uncompressedSize = header.computeScanBlockByteSize(xPos, yPos, scanPixels, tileScans);
@@ -67,17 +64,13 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
         }
 
         ExrCompression cmpr = header.compression.compression;
-        System.out.println("decomp");
         long bytesRead = decoder.decompress(samples, 0, uncompressedSize, cmpr, dataSize);
-        System.out.println("decomp end");
         if (bytesRead < dataSize) {
             int remaining = (int) (dataSize - bytesRead);
             stream.skipNBytes(remaining);
         }
 
-        System.out.println("onTileRead start");
         onTileRead(part);
-        System.out.println("onTileRead end");
     }
 
     protected abstract void onTileRead(int part) throws IOException;
