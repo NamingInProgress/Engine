@@ -3,6 +3,10 @@ package com.vke.core.file.exr.decompress;
 import com.vke.api.file.ByteDecoder;
 import com.vke.api.file.DecodeException;
 import com.vke.api.file.Decoders;
+import jdk.incubator.vector.ByteVector;
+import jdk.incubator.vector.IntVector;
+import jdk.incubator.vector.VectorShape;
+import jdk.incubator.vector.VectorSpecies;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -24,19 +28,7 @@ public class ExrZipDecompressor implements ExrDecompressor {
                 }
                 n += read;
             }
-            int half = (length + 1) / 2;
-            byte last = tmp[0];
-            dst[0] = last;
-            for (int i = 1; i < length; i++) {
-                int d = tmp[i] + last - 128;
-                byte b = (byte) (d & 0xFF);
-                last = b;
-                if (i < half) {
-                    dst[start + i * 2] = b;
-                } else {
-                    dst[start + (i - half) * 2 + 1] = b;
-                }
-            }
+            predictAndReorderDefault(tmp, dst, start, length);
         } catch (DecodeException e) {
             throw new IOException(e);
         }

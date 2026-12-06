@@ -45,7 +45,7 @@ public class Main {
 //        ev.register(new DebugMemoryTrackingFeature());
         //engine.PROFILER = engine.service(Services.PROFILER);
 
-        engine.start(new SceneApp("main"));
+        engine.start(new SceneApp("test2d"));
 //        RenderDoc.free();
     }
 }

@@ -37,7 +37,7 @@ public class Test2DScene extends Scene {
     public void onLoad() throws Exception {
         try {
             if (Utils.TRUE) {
-                this.texture = R.textures.get("vke:Ocean.exr").acquire(context);
+                this.texture = R.textures.get("vke:cubemaps/thisisgoodcode.exr").acquire(context);
             } else {
 //                this.texture = R.textures.get("vke:png.png").acquire(context);
                 this.texture = R.textures.get("vke:Blobbies.exr").acquire(context);
