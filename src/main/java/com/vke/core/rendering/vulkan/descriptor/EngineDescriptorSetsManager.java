@@ -69,8 +69,7 @@ public class EngineDescriptorSetsManager implements Disposable, Framable {
                         .toList());
     }
 
-    @Override
-    public void preFrame() {
+    public void update() {
         toRemoveBindingUpdates.clear();
         for (var entry : scheduledBindingUpdates.entrySet()) {
             if (entry.getValue().anInt > 0) {
