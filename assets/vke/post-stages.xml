@@ -1,10 +1,12 @@
 <stages>
-    <simple-stage name="blur" pipeline="blur.pipeline.json">
+    <simple-stage name="blur" pipeline="vke:pipelines/post/blur.pipeline.xml">
         <uniforms>
             <uniform name="radius" type="float" default="1.0"/>
         </uniforms>
     </simple-stage>
-    <simple-stage name="invert_colors" pipeline="invert_colors.pipeline.json"/>
-    <simple-stage name="idk_something" pipeline="idk_something.pipeline.json"/>
+    <simple-stage name="invert_colors" pipeline="vke:pipelines/post/invert_colors.pipeline.xml"/>
+    <simple-stage name="idk_something" pipeline="vke:pipelines/post/idk_something.pipeline.xml"/>
     <custom-stage name="bloom" class="com.vke.impl.rendering.post.BloomPostEffect"/>
+    <custom-stage name="depth-render" class="com.vke.impl.rendering.post.DepthRenderingPostEffect"/>
+    <custom-stage name="normal-render" class="com.vke.impl.rendering.post.NormalRenderingPostEffect"/>
 </stages>

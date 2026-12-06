@@ -53,19 +53,6 @@
 
 # materials
 //materials/++/*.xml mat {
-    # handle all other files in the mat directory
-    ~//**/*\~ {
-        match-asset {
-            post-processing {
-                rename: format({
-                    mat: filenameof(~mat/),
-                    this: filenameof(~),
-                    text: "material/$mat$/$this$"
-                }),
-                commit: file
-            }
-        }
-    },
     decode: decode(xml, xml),
     convert: material,
     rename: nameof(~/),

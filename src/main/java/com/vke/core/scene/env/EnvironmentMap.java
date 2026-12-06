@@ -1,8 +1,9 @@
 package com.vke.core.scene.env;
 
 import com.vke.api.assets.AssetHandle;
+import com.vke.api.assets.ConfiguredAssetMeta;
 import com.vke.api.assets.r.R;
-import com.vke.api.parsing.config.node.ConfigNode;
+import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
@@ -20,16 +21,14 @@ import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.ValueResource;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.other.CISResource;
 import com.vke.core.Context;
-import com.vke.core.assets.meta.AttributedAssetMeta;
+import com.vke.core.parsing.config.utils.XmlUtils;
 import com.vke.core.rendering.Samplers;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
-import com.vke.core.rendering.vulkan.texture.VulkanImageView;
 import com.vke.core.rendering.vulkan.texture.VulkanTexture;
 import com.vke.core.rendering.vulkan.utils.VKUtils;
 import com.vke.core.services2.Services;
 import com.vke.utils.DrawUtils;
 import com.vke.utils.IntUtils;
-import com.vke.utils.Utils;
 import com.vke.utils.io.Disposable;
 import org.lwjgl.vulkan.VK14;
 
@@ -41,10 +40,10 @@ public class EnvironmentMap implements Disposable {
     private static final int prefilterMapSize = 256;
     private static final int prefilterMipLevels = IntUtils.fastiLogCeil2(prefilterMapSize);
 
-    private static final AssetHandle<RenderPipeline> e_to_s = R.pipelines.get("vke:equirectangular_to_spherical.pipeline.json");
-    private static final AssetHandle<RenderPipeline> irradiance_extraction = R.pipelines.get("vke:irradiance_extraction.pipeline.json");
-    private static final AssetHandle<RenderPipeline> prefilter_map_gen = R.pipelines.get("vke:prefilter_map_gen.pipeline.json");
-    private static final AssetHandle<RenderPipeline> brdf_convolution = R.pipelines.get("vke:brdf_convolution.pipeline.json");
+    private static final AssetHandle<RenderPipeline> e_to_s = R.pipelines.get("vke:pipelines/util/pbr/equirectangular_to_spherical.pipeline.xml");
+    private static final AssetHandle<RenderPipeline> irradiance_extraction = R.pipelines.get("vke:pipelines/util/pbr/irradiance_extraction.pipeline.xml");
+    private static final AssetHandle<RenderPipeline> prefilter_map_gen = R.pipelines.get("vke:pipelines/util/pbr/prefilter_map_gen.pipeline.xml");
+    private static final AssetHandle<RenderPipeline> brdf_convolution = R.pipelines.get("vke:pipelines/util/pbr/brdf_convolution.pipeline.xml");
 
     private final RenderSystem sys;
 
@@ -307,11 +306,15 @@ public class EnvironmentMap implements Disposable {
 
     public static EnvironmentMap ofAssetHandle(Context context, AssetHandle<Texture> map) throws IOException {
         MapType mapType = MapType.SPHERICAL;
-        if (map.getMeta() instanceof AttributedAssetMeta attribs) {
+
+        if_stmt:
+        if (map.getMeta() instanceof ConfiguredAssetMeta attribs) {
             try {
-                ConfigNode node = attribs.getAttributes().getAssetConfig();
-                ConfigNode envMapNode = node.getObject("environment-map");
-                String typeName = envMapNode.getStringOption("type").map(String::toUpperCase).unwrapOrNull();
+                XmlNode node = attribs.getConfiguration();
+                XmlNode envMapNode = node.find("environment-map");
+                if (envMapNode == null) break if_stmt;
+
+                String typeName = XmlUtils.optionalStringField(envMapNode, "type").unwrapOrNull();
                 mapType = MapType.valueOf(typeName);
             } catch (NullPointerException _) {
             } catch (IllegalArgumentException e) {

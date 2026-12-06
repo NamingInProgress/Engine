@@ -1,0 +1,10 @@
+<pipeline topology="TRIANGLES" cullMode="NONE" polygonMode="FILL">
+    <shaders>
+        <vertexsh src="shaders/util/pbr/skybox.vsh" />
+        <fragment src="shaders/util/pbr/skybox.fsh" />
+    </shaders>
+    <attachments>
+        <color format="RGBA16F" />
+        <depth format="DEPTH32F_STENCIL8" depthTestEnable="true" depthWriteEnable="true" depthCompareOperation="LEQUAL" />
+    </attachments>
+</pipeline>

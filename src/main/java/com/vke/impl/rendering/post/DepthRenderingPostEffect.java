@@ -19,7 +19,7 @@ import java.io.IOException;
 
 public class DepthRenderingPostEffect extends PostProcessEffect {
 
-    private final AssetHandle<RenderPipeline> depthRenderHandle = R.pipelines.get("vke:depth_render.pipeline.json");
+    private final AssetHandle<RenderPipeline> depthRenderHandle = R.pipelines.get("vke:pipelines/post/util/depth_render.pipeline.json");
     private CISResource depthTexRes;
 
     private GraphTexture depthTex;

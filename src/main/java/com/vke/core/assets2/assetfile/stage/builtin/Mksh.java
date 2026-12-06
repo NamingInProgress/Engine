@@ -41,7 +41,6 @@ public class Mksh implements AssetTransformingStage {
             return switch (data) {
                 case ResolvedAssetData res -> res;
                 case UnresolvedAssetData(_, FileIdentifier fid, AssetMeta meta) -> {
-                    System.err.println("MAKING SHADER " + fid);
                     Renderer renderer = context.service(Services.RENDERER);
                     RenderDevice device = renderer.getDevice();
                     Shader shader = device.createShader(fid, shaderType);

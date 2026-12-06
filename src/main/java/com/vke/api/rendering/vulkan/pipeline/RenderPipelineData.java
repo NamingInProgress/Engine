@@ -49,68 +49,18 @@ public class RenderPipelineData {
     // Shader
     public ShaderProgram shaders;
 
-    private static final String
-            DYNAMIC_STATES_ARRAY_NAME = "dynamicStates",
-            PRIMITVE_RESTART_ENABLE_NAME = "primitiveRestartEnable",
-            TOPOLOGY_NAME = "topology",
-            POLYGON_MODE_NAME = "polygonMode",
-            CULL_MODE_NAME = "cullMode",
-            WINDING_ORDER_NAME = "windingOrder",
-            LINE_WIDTH_NAME = "lineWidth",
-            DEPTH_BIAS_ENABLE_NAME = "depthBiasEnable",
-            DEPTH_BIAS_CONST_FAC_NAME = "depthBiasConstFactor",
-            DEPTH_BIAS_CLAMP_NAME = "depthBiasClamp",
-            DEPTH_BIAS_SLOPE_FAC_NAME = "depthBiasSlopeFactor",
-            ATTACHMENTS_ARRAY_NAME = "attachments",
-            AUTO_REGISTER_DYNAMIC_STATES_NAME = "autoRegisterDynamicStates",
-            SHADERS_ARRAY_NAME = "shaders",
-            BLEND_CONSTANTS_NAME = "blendConstants",
-            DYNAMIC_BUFFERS_ARRAY_NAME = "dynamicBuffers",
-            RUNTIME_SIZE_ARRAYS_NAME = "runtimeSizeArrays";
-
-    private static final String
-            SHADERS_ARRAY_IDENTIFIER_NAME = "src",
-            SHADERS_ARRAY_TYPE_NAME = "type";
-
-    private static final String
-            RUNTIME_SIZE_ARRAYS_NAME_NAME = "name",
-            RUNTIME_SIZE_ARRAYS_SIZE_NAME = "size";
-
 
     public static abstract class AttachmentInfo {
-        public static final String
-                TEXTURE_FORMAT_NAME = "format";
-
         public AttachmentType type;
         public Format format;
 
         public AttachmentInfo(AttachmentType type, Format format) {
             this.type = type;
             this.format = format;
-            // TODO: Verify correcticity
-//        public AttachmentInfo(ConfigObjectNode c, Format defaultFormat) {
-//            Option<String> fmt = c.getStringOption(TEXTURE_FORMAT_NAME);
-//            if (fmt.isSome()) {
-//                String fmtStr = fmt.unwrap();
-//                var available = Iter.of(Format.values()).map(Format::name).collectToList();
-//                this.format = Format.valueOfOption(fmtStr).unwrapOrPanic(new IllegalArgumentException("Pipeline attachment format '" + fmtStr + "' is not a known format, please use any of " + available));
-//            } else {
-//                this.format = defaultFormat;
-//            }
         }
     }
 
     public static class ColorAttachmentInfo extends AttachmentInfo {
-        public static final String
-                COLOR_WRITE_MASK_ARRAY_NAME = "colorWriteMask",
-                BLEND_ENABLE_NAME = "blendEnable",
-                SRC_BLEND_FACTOR_NAME = "srcBlendFactor",
-                DST_BLEND_FACTOR_NAME = "dstBlendFactor",
-                SRC_ALPHA_BLEND_FACTOR_NAME = "srcAlphaBlendFactor",
-                DST_ALPHA_BLEND_FACTOR_NAME = "dstAlphaBlendFactor",
-                COLOR_BLEND_OPERATION_NAME = "colorBlendOperation",
-                ALPHA_BLEND_OPERATION_NAME = "alphaBlendOperation";
-
         public int colorWriteMask = VK14.VK_COLOR_COMPONENT_R_BIT | VK14.VK_COLOR_COMPONENT_G_BIT | VK14.VK_COLOR_COMPONENT_B_BIT | VK14.VK_COLOR_COMPONENT_A_BIT;
         public boolean blendEnable = false;
         public BlendFactor srcBlendFactor = BlendFactor.SRC_ALPHA;
@@ -126,11 +76,6 @@ public class RenderPipelineData {
     }
 
     public static class DepthAttachmentInfo extends AttachmentInfo {
-        public static final String
-                DEPTH_TEST_ENABLE_NAME = "depthTestEnable",
-                DEPTH_WRITE_ENABLE_NAME = "depthWriteEnable",
-                DEPTH_COMPARE_OP_NAME = "depthCompareOperation";
-
         public boolean depthTestEnable = true;
         public boolean depthWriteEnable = true;
         public CompareOp depthCompareOp = CompareOp.LEQUAL;
@@ -141,20 +86,6 @@ public class RenderPipelineData {
     }
 
     public static class StencilAttachmentInfo extends AttachmentInfo {
-        public static final String
-                STENCIL_TEST_ENABLE_NAME = "stencilTestEnable",
-                FRONT_STENCIL_OP_NAME = "frontOperation",
-                BACK_STENCIL_OP_NAME = "backOperation";
-
-        public static final String
-                FAIL_OP_NAME = "failOp",
-                PASS_OP_NAME = "passOp",
-                DEPTH_FAIL_OP_NAME = "depthFailOp",
-                COMPARE_OP_NAME = "compareOp",
-                COMPARE_MASK_NAME = "compareMask",
-                WRITE_MASK_NAME = "writeMask",
-                REFERENCE_NAME = "reference";
-
         public boolean stencilTestEnable = false;
         public StencilOpState frontStencilOp = new StencilOpState();
         public StencilOpState backStencilOp = new StencilOpState();

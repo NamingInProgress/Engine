@@ -21,7 +21,7 @@ import java.util.List;
 
 public class SSRRenderPass extends RenderPass {
 
-    private static final AssetHandle<RenderPipeline> SSR_PIPELINE = R.pipelines.get("ssr.pipeline.json");
+    private static final AssetHandle<RenderPipeline> SSR_PIPELINE = R.pipelines.get("vke:pipelines/util/pbr/ssr.pipeline.xml");
     private CISResource u_ColorTex, u_NormalTex, u_DepthTex;
 
     private final GraphTexture colorIn, normalIn, depthIn;

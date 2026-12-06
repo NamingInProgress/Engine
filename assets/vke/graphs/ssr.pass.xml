@@ -1,0 +1,6 @@
+<render-pass name="ssr" class="com.vke.impl.rendering.pass.SSRRenderPass">
+    <inputs>
+    </inputs>
+    <outputs>
+    </outputs>
+</render-pass>

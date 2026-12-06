@@ -1,10 +1,9 @@
 <pipeline topology="TRIANGLES" cullMode="NONE" polygonMode="FILL">
     <shaders>
         <vertexsh src="shaders/util/full_screen.vsh" />
-        <fragment src="shaders/util/full_screen.fsh" />
+        <fragment src="shaders/util/pbr/brdf_convolution.fsh" />
     </shaders>
     <attachments>
-        <color />
-        <depth format="DEPTH32F" />
+        <color format="RG16F" />
     </attachments>
 </pipeline>

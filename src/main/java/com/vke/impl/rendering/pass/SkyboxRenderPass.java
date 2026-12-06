@@ -21,7 +21,7 @@ public class SkyboxRenderPass extends RenderPass {
 
     private GraphTexture color, depth;
 
-    private final AssetHandle<RenderPipeline> pipeline = R.pipelines.get("skybox.pipeline.json");
+    private final AssetHandle<RenderPipeline> pipeline = R.pipelines.get("vke:pipelines/util/pbr/skybox.pipeline.xml");
     private CISResource map;
 
     public SkyboxRenderPass(RenderSystem sys, RenderGraph graph, Def def) {

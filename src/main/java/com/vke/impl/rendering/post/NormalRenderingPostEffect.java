@@ -19,7 +19,7 @@ import java.io.IOException;
 
 public class NormalRenderingPostEffect extends PostProcessEffect {
 
-    private final AssetHandle<RenderPipeline> normalRenderHandle = R.pipelines.get("vke:normal_render.pipeline.json");
+    private final AssetHandle<RenderPipeline> normalRenderHandle = R.pipelines.get("vke:pipelines/post/util/normal_render.pipeline.xml");
     private CISResource normalTexRes;
 
     private GraphTexture normalTex;

@@ -1,0 +1,9 @@
+<pipeline topology="TRIANGLES" cullMode="NONE" polygonMode="FILL">
+    <shaders>
+        <vertexsh src="shaders/util/full_screen.vsh" />
+        <fragment src="shaders/util/pbr/equirectangular_to_spherical.fsh" />
+    </shaders>
+    <attachments>
+        <color format="RGBA16F" />
+    </attachments>
+</pipeline>

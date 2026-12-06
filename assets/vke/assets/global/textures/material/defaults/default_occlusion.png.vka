@@ -1,6 +1,5 @@
 <asset-meta>
-    <pipeline-config/>
-    <asset-config>
+    <configuration>
         <format>RGBA8</format>
-    </asset-config>
+    </configuration>
 </asset-meta>
