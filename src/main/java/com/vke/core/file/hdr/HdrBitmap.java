@@ -12,6 +12,7 @@ public class HdrBitmap implements Bitmap {
     private final int height;
     private final HdrHeader header;
     private final float invExposure;
+    private final float scale_r, scale_g, scale_b;
 
     private final byte[] rgba_f32_bytes;
 
@@ -25,6 +26,9 @@ public class HdrBitmap implements Bitmap {
         } else {
             this.invExposure = 1.0f;
         }
+        this.scale_r = header.sr * invExposure;
+        this.scale_g = header.sg * invExposure;
+        this.scale_b = header.sb * invExposure;
     }
 
     @Override
@@ -114,9 +118,9 @@ public class HdrBitmap implements Bitmap {
     }
 
     public void setPixelRGB(int scanIdx, int colIdx, byte exp, byte r, byte g, byte b, boolean flipY) {
-        int sr = createFloatingChannel(exp, r, header.sr * invExposure);
-        int sg = createFloatingChannel(exp, g, header.sg * invExposure);
-        int sb = createFloatingChannel(exp, b, header.sb * invExposure);
+        int sr = createFloatingChannel(exp, r, scale_r);
+        int sg = createFloatingChannel(exp, g, scale_g);
+        int sb = createFloatingChannel(exp, b, scale_b);
         int actual = mapIndex(scanIdx, colIdx, flipY) * pixelStride();
         storeF32(sr, actual);
         storeF32(sg, actual + 4);
