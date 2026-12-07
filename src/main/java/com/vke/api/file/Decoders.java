@@ -22,6 +22,7 @@ public class Decoders {
         decoders.put(ExrBmpDecoder.KEY, ExrBmpDecoder::new);
         decoders.put(XmlDecoder.KEY, XmlDecoder::new);
         decoders.put(VkzImmDecoder.KEY, VkzImmDecoder::new);
+        decoders.put(HdrBmpDecoder.KEY, HdrBmpDecoder::new);
     }
 
     @SuppressWarnings("unchecked")

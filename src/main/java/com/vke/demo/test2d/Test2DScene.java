@@ -36,11 +36,11 @@ public class Test2DScene extends Scene {
     @Override
     public void onLoad() throws Exception {
         try {
-            if (Utils.TRUE) {
+            if (Utils.FALSE) {
                 this.texture = R.textures.get("vke:cubemaps/thisisgoodcode.exr").acquire(context);
             } else {
 //                this.texture = R.textures.get("vke:png.png").acquire(context);
-                this.texture = R.textures.get("vke:Blobbies.exr").acquire(context);
+                this.texture = R.textures.get("vke:cubemaps/hdr.hdr").acquire(context);
             }
 
             Renderer renderer = context.service(Services.RENDERER);
