@@ -183,11 +183,11 @@
         </dependency>
     </dependencies>
 
-        <!--
-    Source - https://stackoverflow.com/a
-    Posted by IAdapter, modified by community. See post 'Timeline' for change history
-    Retrieved 2026-01-16, License - CC BY-SA 4.0
-    -->
+    <!--
+Source - https://stackoverflow.com/a
+Posted by IAdapter, modified by community. See post 'Timeline' for change history
+Retrieved 2026-01-16, License - CC BY-SA 4.0
+-->
     <build>
         <plugins>
             <plugin>
@@ -253,4 +253,3 @@
         </plugins>
     </build>
 </project>
-
