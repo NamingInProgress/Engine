@@ -13,7 +13,9 @@ public abstract class PngChunk {
     protected int crc;
     protected Crc32 checksum;
 
-    public static PngChunk readNextChunk(InputStream input) throws IOException {
+    private static final byte[] intbuffer = new byte[4];
+
+    public static PngChunk readNextChunk(InputStream input, boolean disableChecksums) throws IOException {
         int dataLength = DataUtils.readU32BigEndian(input);
         int type = DataUtils.readU32BigEndian(input);
         PngChunk chunk = switch (type) {
@@ -28,17 +30,24 @@ public abstract class PngChunk {
         chunk.dataLength = dataLength;
         chunk.chunkType = type;
 
-        chunk.checksum = new Crc32();
-        chunk.checksum.nextByte((type >>> 24) & 0xFF);
-        chunk.checksum.nextByte((type >>> 16) & 0xFF);
-        chunk.checksum.nextByte((type >>> 8) & 0xFF);
-        chunk.checksum.nextByte(type & 0xFF);
+        if (disableChecksums) {
+            chunk.checksum = null;
+        } else {
+            chunk.checksum = new Crc32();
+            intbuffer[0] = (byte) ((type >>> 24) & 0xFF);
+            intbuffer[1] = (byte) ((type >>> 16) & 0xFF);
+            intbuffer[2] = (byte) ((type >>> 8) & 0xFF);
+            intbuffer[3] = (byte) ((type) & 0xFF);
+            chunk.checksum.update(intbuffer, 0, 4);
+        }
 
         chunk.readContents(input);
 
         chunk.crc = DataUtils.readU32BigEndian(input);
-        if (chunk.checksum.get() != chunk.crc) {
-            throw new IOException("CRC mismatch in chunk " + chunk.getChunkTypeString());
+        if (!disableChecksums) {
+            if (chunk.checksum.get() != chunk.crc) {
+                throw new IOException("CRC mismatch in chunk " + chunk.getChunkTypeString());
+            }
         }
 
         return chunk;
@@ -51,16 +60,22 @@ public abstract class PngChunk {
         int b = DataUtils.readU8(stream);
         int c = DataUtils.readU8(stream);
         int d = DataUtils.readU8(stream);
-        checksum.nextByte(a);
-        checksum.nextByte(b);
-        checksum.nextByte(c);
-        checksum.nextByte(d);
+        if (checksum != null) {
+            intbuffer[0] = (byte) a;
+            intbuffer[1] = (byte) b;
+            intbuffer[2] = (byte) c;
+            intbuffer[3] = (byte) d;
+            checksum.update(intbuffer, 0, 4);
+        }
         return DataUtils.abcd(a, b, c, d);
     }
 
     protected int readInt8(InputStream stream) throws IOException {
         int b = DataUtils.readU8(stream);
-        checksum.nextByte(b);
+        if (checksum != null) {
+            intbuffer[0] = (byte) b;
+            checksum.update(intbuffer, 0, 1);
+        }
         return b;
     }
 

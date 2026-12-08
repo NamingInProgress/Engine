@@ -14,11 +14,11 @@ import java.io.InputStream;
 
 public class ExrZipDecompressor implements ExrDecompressor {
     @Override
-    public void decompress(InputStream stream, byte[] dst, int start, int length) throws IOException {
+    public void decompress(InputStream stream, byte[] dst, int start, int length, boolean disableChecksums) throws IOException {
         try {
             ByteDecoder zlib = Decoders.make("zlib");
             if (zlib == null) throw new IOException("No zlib decoder found");
-            zlib.setSource(stream);
+            zlib.setSource(stream, disableChecksums);
 
             byte[] tmp = new byte[length];
             for (int n = 0; n < length;) {

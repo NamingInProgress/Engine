@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 public interface ExrDecompressor {
-    void decompress(InputStream stream, byte[] dst, int start, int length) throws IOException;
+    void decompress(InputStream stream, byte[] dst, int start, int length, boolean disableChecksums) throws IOException;
 
     default void predictAndReorderDefault(byte[] in, byte[] dst, int start, int length) {
         int half = (length + 1) / 2;

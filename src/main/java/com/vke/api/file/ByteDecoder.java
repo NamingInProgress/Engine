@@ -2,21 +2,22 @@ package com.vke.api.file;
 
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
+import com.vke.core.VkeProperties;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Arrays;
 
 public interface ByteDecoder extends Decoder<byte[]> {
-    default void setSource(byte[] src) {
-        setSource(src, 0, src.length);
+    default void setSource(byte[] src, boolean disableChecksums) {
+        setSource(src, 0, src.length, disableChecksums);
     }
 
-    default void setSource(byte[] src, int start, int length) {
-        setSource(new ByteArrayInputStream(src, start, length));
+    default void setSource(byte[] src, int start, int length, boolean disableChecksums) {
+        setSource(new ByteArrayInputStream(src, start, length), disableChecksums);
     }
 
-    void setSource(InputStream stream);
+    void setSource(InputStream stream, boolean disableChecksums);
 
     default int decode(byte[] dst) throws DecodeException {
         return decode(dst, 0, dst.length);
@@ -27,7 +28,8 @@ public interface ByteDecoder extends Decoder<byte[]> {
 
     @Override
     default byte[] decode(Context context, InputStream input) throws DecodeException {
-        setSource(input);
+        boolean disableChecksums = VkeProperties.disableChecksums(context);
+        setSource(input, disableChecksums);
         final int BUF_SIZE = 4096;
         int bytesRead = 0;
         byte[] buffer = new byte[BUF_SIZE];

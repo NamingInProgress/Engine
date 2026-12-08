@@ -7,7 +7,7 @@ import java.util.Arrays;
 
 public class ExrRleDecompressor implements ExrDecompressor{
     @Override
-    public void decompress(InputStream stream, byte[] dst, int start, int length) throws IOException {
+    public void decompress(InputStream stream, byte[] dst, int start, int length, boolean disableChecksums) throws IOException {
         byte[] tmp = new byte[length];
         int byteCount = 0;
         int r;

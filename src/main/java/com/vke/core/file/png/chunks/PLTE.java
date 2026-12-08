@@ -1,5 +1,7 @@
 package com.vke.core.file.png.chunks;
 
+import com.vke.core.file.utils.DataUtils;
+
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -19,13 +21,29 @@ public class PLTE extends PngChunk {
         }
 
         palette = new int[entries][3];
-        for (int i = 0; i < entries; i++) {
-            int r = readInt8(stream);
-            int g = readInt8(stream);
-            int b = readInt8(stream);
-            palette[i][0] = r;
-            palette[i][1] = g;
-            palette[i][2] = b;
+        if (checksum != null) {
+            byte[] bytes = new byte[entries * 3];
+            for (int i = 0; i < entries; i++) {
+                int r = DataUtils.readU8(stream);
+                int g = DataUtils.readU8(stream);
+                int b = DataUtils.readU8(stream);
+                palette[i][0] = r;
+                palette[i][1] = g;
+                palette[i][2] = b;
+                bytes[i * 3] = (byte) r;
+                bytes[i * 3 + 1] = (byte) g;
+                bytes[i * 3 + 2] = (byte) b;
+            }
+            checksum.update(bytes, 0, entries * 3);
+        } else {
+            for (int i = 0; i < entries; i++) {
+                int r = DataUtils.readU8(stream);
+                int g = DataUtils.readU8(stream);
+                int b = DataUtils.readU8(stream);
+                palette[i][0] = r;
+                palette[i][1] = g;
+                palette[i][2] = b;
+            }
         }
     }
 

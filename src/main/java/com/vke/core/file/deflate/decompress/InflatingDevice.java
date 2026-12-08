@@ -57,9 +57,12 @@ public class InflatingDevice {
                 currentBlock = DeflateBlock.createNextBlock(bitStream, window);
             }
 
-            int decoded = currentBlock.inflateBytes(bitStream, dst, start, length, checksum);
+            int decoded = currentBlock.inflateBytes(bitStream, dst, start, length);
 
             if (decoded > 0) {
+                if (checksum != null) {
+                    checksum.update(dst, start, decoded);
+                }
                 if (currentBlock.isFinished()) {
                     if (currentBlock.bFinal()) {
                         finished = true;

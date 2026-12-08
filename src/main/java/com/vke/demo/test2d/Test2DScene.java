@@ -1,5 +1,6 @@
 package com.vke.demo.test2d;
 
+import com.vke.Main;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
@@ -35,6 +36,8 @@ public class Test2DScene extends Scene {
 
     @Override
     public void onLoad() throws Exception {
+        Main.STOPWATCH.stop();
+        System.out.println("Loaded all the assets in " + Main.STOPWATCH.getMillis() + "ms");
         try {
             if (Utils.FALSE) {
                 this.texture = R.textures.get("vke:cubemaps/thisisgoodcode.exr").acquire(context);

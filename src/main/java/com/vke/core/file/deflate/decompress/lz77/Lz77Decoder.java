@@ -96,7 +96,7 @@ public class Lz77Decoder {
 
     }
 
-    public final int decodeNextBytes(BitInputStream bitStream, byte[] dst, int start, int length, @Nullable Checksum32 checksum) throws IOException {
+    public final int decodeNextBytes(BitInputStream bitStream, byte[] dst, int start, int length) throws IOException {
         if (finished) {
             return -1;
         }
@@ -112,12 +112,11 @@ public class Lz77Decoder {
                     for (int i = 0; i < handleLength; i++) {
                         byte b = slidingWindow.backtrack(pendingDistance);
                         slidingWindow.append(b);
-                        if (checksum != null) checksum.nextByte(b);
                         dst[start + totalRead + i] = b;
                     }
                 } else {
                     //the slice to copy is fully in the sliding window, so we can use a fast version
-                    slidingWindow.fastBacktrackAndAppend(dst, start + totalRead, handleLength, pendingDistance, checksum);
+                    slidingWindow.fastBacktrackAndAppend(dst, start + totalRead, handleLength, pendingDistance);
                 }
                 totalRead += handleLength;
                 pendingLength -= handleLength;
@@ -138,7 +137,6 @@ public class Lz77Decoder {
                     //byte literal
                     byte b = (byte) symbol;
                     slidingWindow.append(b);
-                    if (checksum != null) checksum.nextByte(b);
                     dst[start + n] = b;
                     continue;
                 }

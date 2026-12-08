@@ -5,13 +5,8 @@ import com.vke.api.logger.Logger;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
-import com.vke.core.logger.ConsoleOutput;
-import com.vke.core.logger.LoggerConfig;
+import com.vke.core.VkeProperties;
 import com.vke.core.logger.LoggerFactory;
-import com.vke.utils.types.StaticFinal;
-
-import java.nio.file.Path;
-import java.util.List;
 
 public class Assets {
     public static Logger LOGGER;
@@ -19,11 +14,10 @@ public class Assets {
 
     public static void setupLogger(Context context) {
         LOGGER = LoggerFactory.get("Asset System");
-        String s = context.getProperty("vke:assets-trace-logger");
-        if (s != null) {
-            LOGGER.minimumLogLevel(LogLevel.TRACE);
-        } else {
+        if (VkeProperties.assetsSilentLogger(context)) {
             LOGGER.minimumLogLevel(LogLevel.DEBUG);
+        } else {
+            LOGGER.minimumLogLevel(LogLevel.TRACE);
         }
     }
 

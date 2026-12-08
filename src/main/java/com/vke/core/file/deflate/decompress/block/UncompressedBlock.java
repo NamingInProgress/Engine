@@ -25,7 +25,7 @@ public class UncompressedBlock implements DeflateBlock {
 
 
     @Override
-    public int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length, @Nullable Checksum32 checksum) throws IOException {
+    public int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length) throws IOException {
         inputStream.setOrdering(BitOrdering.LSB_FIRST);
         if (!initialized) {
             inputStream.alignToByte();
@@ -39,12 +39,6 @@ public class UncompressedBlock implements DeflateBlock {
             //we are guaranteed to be aligned to bytes here
             int toRead = Math.min(length, this.length - bytesRead);
             int read = inputStream.readBytes(dst, start, toRead);
-            if (checksum != null) {
-                //i have to find a better way
-                for (int n = 0; n < read; n++) {
-                    checksum.nextByte(dst[start + n]);
-                }
-            }
             if (read > 0) {
                 window.appendAll(dst, start, read);
                 bytesRead += read;

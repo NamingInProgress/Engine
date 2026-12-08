@@ -38,31 +38,17 @@ public class SlidingWindow {
         return buffer[index];
     }
 
-    public final void fastBacktrackAndAppend(byte[] dst, int start, int length, int distance, @Nullable Checksum32 checksum) {
+    public final void fastBacktrackAndAppend(byte[] dst, int start, int length, int distance) {
         int readIndex = (seam - distance) & mask;
         int writeIndex = seam;
 
-        if (checksum == null) {
-            for (int i = 0; i < length; i++) {
-                byte b = buffer[readIndex];
-                buffer[writeIndex] = b;
-                dst[start + i] = b;
+        for (int i = 0; i < length; i++) {
+            byte b = buffer[readIndex];
+            buffer[writeIndex] = b;
+            dst[start + i] = b;
 
-                readIndex = (readIndex + 1) & mask;
-                writeIndex = (writeIndex + 1) & mask;
-            }
-        }
-        else {
-            for (int i = 0; i < length; i++) {
-                byte b = buffer[readIndex];
-                buffer[writeIndex] = b;
-                dst[start + i] = b;
-                //i have this as a separate for loop so the jit can do stuff here
-                checksum.nextByte(b);
-
-                readIndex = (readIndex + 1) & mask;
-                writeIndex = (writeIndex + 1) & mask;
-            }
+            readIndex = (readIndex + 1) & mask;
+            writeIndex = (writeIndex + 1) & mask;
         }
 
         seam = writeIndex;

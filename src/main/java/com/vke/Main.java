@@ -11,6 +11,7 @@ import com.vke.core.rendering.vulkan.debug.DebugMemoryTrackingFeature;
 import com.vke.core.scene.SceneApp;
 import com.vke.core.services2.Services;
 import com.vke.utils.Infallible;
+import com.vke.utils.Stopwatch;
 import com.vke.utils.Utils;
 import pl.epsi.jenderdoc.CaptureOption;
 import pl.epsi.jenderdoc.JenderDoc;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 
 public class Main {
+    public static final Stopwatch STOPWATCH = new Stopwatch();
     public static final CoreLogger LOG = LoggerFactory.get("VkEngine");
 
     public static void main(String[] args) throws InterruptedException, IOException, SchemaMismatchException {
@@ -45,6 +47,10 @@ public class Main {
 //        ev.register(new DebugMemoryTrackingFeature());
         //engine.PROFILER = engine.service(Services.PROFILER);
 
+        engine.setProperty("vke:disable-checksums");
+        engine.setProperty("vke:assets-silent-logger");
+
+        STOPWATCH.start();
         engine.start(new SceneApp("test2d"));
 //        RenderDoc.free();
     }

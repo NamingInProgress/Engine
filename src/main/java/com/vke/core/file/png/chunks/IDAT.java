@@ -17,9 +17,8 @@ public class IDAT extends PngChunk {
             }
             n += r;
         }
-        for (int i = 0; i < dataLength; i++) {
-            //fast cache friendly loop hopefully
-            checksum.nextByte(zlibData[i]);
+        if (checksum != null) {
+            checksum.update(zlibData, 0, dataLength);
         }
     }
 

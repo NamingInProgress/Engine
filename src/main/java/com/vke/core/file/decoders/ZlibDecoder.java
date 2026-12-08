@@ -14,8 +14,8 @@ public class ZlibDecoder implements ByteDecoder {
     private ZlibDecompressor zlib;
 
     @Override
-    public void setSource(InputStream stream) {
-        this.zlib = new ZlibDecompressor(FastBitInputStream.withLimitRespect(stream));
+    public void setSource(InputStream stream, boolean disableChecksums) {
+        this.zlib = new ZlibDecompressor(FastBitInputStream.withLimitRespect(stream), disableChecksums);
     }
 
     @Override

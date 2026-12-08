@@ -25,6 +25,7 @@ public class ExrDecoder {
     public static final Logger LOGGER = LoggerFactory.get("EXR Decoder");
 
     private final InputStream stream;
+    private final boolean disableChecksums;
     public final ExrHeaderHead head;
     public final ExrPart[] parts;
 
@@ -37,8 +38,9 @@ public class ExrDecoder {
             ExrCompression.RLE, new ExrRleDecompressor()
     );
 
-    public ExrDecoder(InputStream stream) throws IOException {
+    public ExrDecoder(InputStream stream, boolean disableChecksums) throws IOException {
         this.stream = stream;
+        this.disableChecksums = disableChecksums;
         this.attrFactories = new HashMap<>();
         registerAttrs();
         this.head = new ExrHeaderHead(stream);
@@ -149,7 +151,7 @@ public class ExrDecoder {
         }
         PositionedInputStream pStream = new PositionedInputStream(stream);
         LimitedInputStream limited = new LimitedInputStream(pStream, streamLimit);
-        decomp.decompress(limited, dst, start, length);
+        decomp.decompress(limited, dst, start, length, disableChecksums);
         return pStream.getPosition();
     }
 }

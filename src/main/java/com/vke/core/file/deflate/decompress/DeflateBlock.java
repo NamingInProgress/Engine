@@ -16,7 +16,7 @@ public interface DeflateBlock {
     int TYPE_FIXED = 1;
     int TYPE_DYNAMIC = 2;
 
-    int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length, @Nullable Checksum32 checksum) throws IOException;
+    int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length) throws IOException;
 
     boolean bFinal();
 

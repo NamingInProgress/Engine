@@ -28,9 +28,13 @@ public class GzipDecompressor extends WrappingDecompressor {
 
     private final Crc32 crc32;
 
-    public GzipDecompressor(BitInputStream stream) {
+    public GzipDecompressor(BitInputStream stream, boolean disableChecksums) {
         this.stream = stream;
-        this.crc32 = new Crc32();
+        if (disableChecksums) {
+            this.crc32 = null;
+        } else {
+            this.crc32 = new Crc32();
+        }
     }
 
     @Override
@@ -84,11 +88,13 @@ public class GzipDecompressor extends WrappingDecompressor {
         long crc32 = BitStreamUtils.readLittleEndian32(stream) & 0xffffffffL;
         long isize = BitStreamUtils.readLittleEndian32(stream) & 0xffffffffL;
 
-        int deflateCrc32 = this.crc32.get();
-        long computedCrc32 = deflateCrc32 & 0xffffffffL;
+        if (this.crc32 != null) {
+            int deflateCrc32 = this.crc32.get();
+            long computedCrc32 = deflateCrc32 & 0xffffffffL;
 
-        if (computedCrc32 != crc32) {
-            throw new IOException(String.format("CRC32 mismatch: expected=%08x actual=%08x", crc32, computedCrc32));
+            if (computedCrc32 != crc32) {
+                throw new IOException(String.format("CRC32 mismatch: expected=%08x actual=%08x", crc32, computedCrc32));
+            }
         }
     }
 
