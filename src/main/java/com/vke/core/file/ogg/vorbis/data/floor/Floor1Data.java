@@ -30,7 +30,7 @@ public class Floor1Data {
         if (!unused) {
             sortArrays();
         }
-        int n = windowData.n;
+        int n = windowData.n / 2;
 
         float[] floor = new float[n];
 

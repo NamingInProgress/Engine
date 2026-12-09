@@ -29,7 +29,8 @@ public class ResidueDecoder {
             int chCount = 0;
             int[] submapChannels = new int[ident.channels];
             for (int j = 0; j < ident.channels; j++) {
-                if (mapping.mux() != null && mapping.mux().length > 0 && mapping.mux()[j] == i) {
+                int submapOfChannel = (mapping.mux() != null && mapping.mux().length > 0) ? mapping.mux()[j] : 0;
+                if (submapOfChannel == i) {
                     submapChannels[chCount++] = j;
                 }
             }
