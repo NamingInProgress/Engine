@@ -10,7 +10,7 @@ public interface EventBus extends Service {
     void register(EventListener instance);
     void remove(EventListener instance);
     /**
-     * @return true when success, false when canceled
+     * @return Usually true, becomes false when the event was cancelled
      */
     boolean fire(Event event);
 

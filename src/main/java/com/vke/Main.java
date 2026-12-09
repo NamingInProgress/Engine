@@ -40,6 +40,7 @@ public class Main {
 
         VKEngine engine = new VKEngine(createInfo);
         //engine.setProperty("vke:assets-trace-logger");
+        engine.setProperty("vke:wm-trace-logger");
         EventBus ev = engine.service(Services.EVENT_BUS);
 //        ev.register(new DebugLogFeature());
 //        ev.register(new DebugMemoryTrackingFeature());

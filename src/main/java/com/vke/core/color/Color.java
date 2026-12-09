@@ -4,9 +4,9 @@ import com.carrotsearch.hppc.IntStack;
 import com.vke.api.assets.AssetHandle;
 import com.vke.core.Context;
 import com.vke.core.assets2.service.AssetManager;
-import com.vke.core.geom.GeomUtils;
 import com.vke.core.services2.Services;
 import com.vke.impl.color.HslColor;
+import com.vke.utils.Consts;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -252,13 +252,13 @@ public abstract class Color {
                                 return new RgbColor(digits);
                             }
                             case 3 -> {
-                                float h = (digits[0] / 360f) * GeomUtils.PI2F;
+                                float h = (digits[0] / 360f) * Consts.PI2F;
                                 float s = digits[1];
                                 float l = digits[2];
                                 return new HslColor(new float[] { h, s, l, 1 });
                             }
                             case 4 -> {
-                                float h = (digits[0] / 360f) * GeomUtils.PI2F;
+                                float h = (digits[0] / 360f) * Consts.PI2F;
                                 float s = digits[1];
                                 float l = digits[2];
                                 float a = digits[3];

@@ -2,7 +2,7 @@ package com.vke.impl.color;
 
 import com.vke.core.color.Color;
 import com.vke.core.color.RgbColor;
-import com.vke.core.geom.GeomUtils;
+import com.vke.utils.Consts;
 import com.vke.utils.exception.Unreachable;
 
 import java.util.Arrays;
@@ -39,7 +39,7 @@ public class HslColor extends Color {
             else throw new Unreachable();
             h /= 6f;
 
-            this.components = new float[] { h * GeomUtils.PI2F, s, l, a };
+            this.components = new float[] { h * Consts.PI2F, s, l, a };
         }
     }
 
@@ -65,7 +65,7 @@ public class HslColor extends Color {
     //https://stackoverflow.com/questions/2353211/hsl-to-rgb-color-conversion
     @Override
     public RgbColor toRgb() {
-        float h = components[0] / GeomUtils.PI2F;
+        float h = components[0] / Consts.PI2F;
         float s = components[1];
         float l = components[2];
         float a = components[3];
