@@ -51,7 +51,7 @@ public class FloorCurveData {
         if (amplitude > 0) {
             FloatArrayList coefficients = new FloatArrayList();
 
-            int bookNumBits = Helpers.ilog(floor0.f0_numBooks());
+            int bookNumBits = Helpers.ilog(floor0.f0_numBooks() - 1);
             int bookNum = bitStream.readBits(bookNumBits);
 
             if (bookNum >= floor0.f0_numBooks()) {
@@ -68,14 +68,10 @@ public class FloorCurveData {
             float last = 0.0f;
             while (coefficients.size() < floor0.f0_order()) {
                 float[] tempVector = targetBook.decodeVQ(bitStream);
-
                 for (float v : tempVector) {
-                    float accumulatedVal = v + last;
-                    coefficients.add(accumulatedVal);
-                }
-
-                if (tempVector.length > 0) {
-                    last += tempVector[tempVector.length - 1];
+                    last += v;
+                    coefficients.add(last);
+                    if (coefficients.size() >= floor0.f0_order()) break;
                 }
             }
 
@@ -131,8 +127,7 @@ public class FloorCurveData {
 
                 if (book >= 0) {
                     Codebook subBook = d.setup.codebooks[book];
-                    int y = subBook.getSymbolDecoder().decodeSymbol(bitStream);
-                    floor1_Y[j + offset] = Math.clamp(y, 0, range);
+                    floor1_Y[j + offset] = subBook.getSymbolDecoder().decodeSymbol(bitStream);
                 } else {
                     floor1_Y[j + offset] = 0;
                 }

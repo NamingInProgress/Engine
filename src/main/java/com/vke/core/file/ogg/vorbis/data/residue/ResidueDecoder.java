@@ -122,35 +122,38 @@ public class ResidueDecoder {
                         if (!skip[j]) {
                             int vqclass = classifications[j][partitionCount];
                             int vqbookIdx = residue.books()[vqclass][pass];
-                            if (vqbookIdx < 0) continue;
 
+                            if (vqbookIdx < 0) continue;
                             Codebook vqbook = setup.codebooks[vqbookIdx];
-                            //spec says if not unused??? appearently this is correct
                             if (vqbook != null && vqbook.entries != 0) {
-                                float[] vqVec = vqbook.decodeVQ(stream);
                                 switch (type) {
                                     case 0 -> {
                                         int offset = limitBegin + partitionCount * residue.partitionSize();
-                                        int dim = vqVec.length;
+                                        int dim = vqbook.dimensions;
                                         int step = residue.partitionSize() / dim;
                                         for (int s = 0; s < step; s++) {
+                                            float[] vqVec = vqbook.decodeVQ(stream);
                                             for (int d = 0; d < dim; d++) {
                                                 int targetIdx = offset + s + d * step;
-                                                if (targetIdx < n2) {
-                                                    coded[j][targetIdx] += vqVec[d];
-                                                }
+                                                coded[j][targetIdx] += vqVec[d];
                                             }
                                         }
                                     }
                                     case 1, 2 -> {
                                         int base = limitBegin + partitionCount * residue.partitionSize();
                                         int limit = type == 2 ? codedLength : n2;
-                                        for (int k = 0; k < vqVec.length && base + k < limit; k++) {
-                                            coded[j][base + k] += vqVec[k];
+                                        int partitionEnd = Math.min(base + residue.partitionSize(), limit);
+                                        int vectorsToDecode = (residue.partitionSize() + vqbook.dimensions - 1) / vqbook.dimensions;
+                                        for (int k = 0; k < vectorsToDecode; k++) {
+                                            float[] vqVec = vqbook.decodeVQ(stream);
+                                            for (int d = 0; d < vqVec.length && base + k * vqbook.dimensions + d < partitionEnd; d++) {
+                                                coded[j][base + k * vqbook.dimensions + d] += vqVec[d];
+                                            }
                                         }
                                     }
                                 }
                             }
+
                         }
                     }
                     partitionCount++;

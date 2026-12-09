@@ -11,7 +11,7 @@ public class IMDCT {
             B = new float[n];
             C = new float[n];
 
-            for (int k = 0; k < n / 4; k++) {
+            for (int k = 0; k < n / 2; k++) {
                 A[2 * k] = (float) Math.cos((4 * k * Math.PI) / n);
                 A[2 * k + 1] = (float) -Math.sin((4 * k * Math.PI) / n);
                 B[2 * k] = (float) Math.cos((2 * k + 1) * Math.PI / (2 * n));
@@ -23,6 +23,16 @@ public class IMDCT {
                 C[2 * k + 1] = (float) -Math.sin(2 * (2 * k + 1) * Math.PI / n);
             }
         }
+    }
+
+    public static float[] referenceIMDCT(float[] spectrum, int n) {
+        float[] output = new float[n];
+        for (int p = 0; p < n; p++) {
+            double sum = 0;
+            for (int m = 0; m < n / 2; m++) sum += spectrum[m] * Math.cos(Math.PI / (2.0 * n) * (2 * p + 1 + n / 2.0) * (2 * m + 1));
+            output[p] = (float) (sum * n / 4.0);
+        }
+        return output;
     }
 
     //based on here: https://media.taricorp.net/eusipco_corrected.pdf
@@ -59,13 +69,13 @@ public class IMDCT {
             float d2 = v[p + 1] - v[4 * k + 1];
             w[p + 3] = v[p + 3] + v[4 * k + 3];
             w[p + 1] = v[p + 1] + v[4 * k + 1];
-            w[4 * k + 3] = d1 * tf.A[n2 - 4 + 4 * k] - d2 * tf.A[n2 - 3 + 4 * k];
-            w[4 * k + 1] = d2 * tf.A[n2 - 4 + 4 * k] + d1 * tf.A[n2 - 3 + 4 * k];
+            w[4 * k + 3] = d1 * tf.A[n2 - 4 - 4 * k] - d2 * tf.A[n2 - 3 - 4 * k];
+            w[4 * k + 1] = d2 * tf.A[n2 - 4 - 4 * k] + d1 * tf.A[n2 - 3 - 4 * k];
         }
 
         //STEP 3
         for (int l = 0; l <= log2n - 4; l++) {
-            int k0 = n >> (l + 2);
+            int k0 = (n >> (l + 2));
             int k1 = 1 << (l + 3);
             float[] next = new float[n];
 

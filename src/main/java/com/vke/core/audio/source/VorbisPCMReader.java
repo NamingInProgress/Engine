@@ -14,7 +14,9 @@ public class VorbisPCMReader implements PCMReader {
     private final StreamingResampler resampler;
     private final PCMInfo info;
 
-    private float[][] resampleBuf;
+    private float[][] pending;
+    private int pendingPos;
+    private boolean failed;
 
     public VorbisPCMReader(VorbisDecoder decoder) throws IOException {
         this.decoder = decoder;
@@ -24,50 +26,39 @@ public class VorbisPCMReader implements PCMReader {
 
     @Override
     public int fetchFrames(float[][] dst, int dstPos, int frames) {
-        try {
-            float[][] chSamples = decoder.decodeAudioPacket();
-            if (chSamples == null || chSamples.length == 0 || chSamples[0] == null) {
-                return 0;
-            }
-
-            int channels = chSamples.length;
-            int srcFrames = chSamples[0].length;
-            if (srcFrames == 0) {
-                return 0;
-            }
-
-            float[][] frameMajor = new float[srcFrames][channels];
-            for (int f = 0; f < srcFrames; f++) {
-                for (int c = 0; c < channels; c++) {
-                    frameMajor[f][c] = chSamples[c][f];
+        int written = 0;
+        int maxFrames = Math.min(frames, dst.length - dstPos);
+        while (written < maxFrames) {
+            if (pending == null || pendingPos >= pending.length) {
+                if (failed) break;
+                try {
+                    float[][] decoded = decoder.decodeAudioPacket();
+                    if (decoded == null || decoded.length == 0 || decoded[0] == null || decoded[0].length == 0) break;
+                    int channels = decoded.length;
+                    int srcFrames = decoded[0].length;
+                    float[][] frameMajor = new float[srcFrames][channels];
+                    for (int f = 0; f < srcFrames; f++) for (int c = 0; c < channels; c++) frameMajor[f][c] = decoded[c][f];
+                    int outFrames = info.sampleRate == PlaybackState.SAMPLE_RATE ? srcFrames : (int) Math.round(srcFrames * ((double) PlaybackState.SAMPLE_RATE / info.sampleRate));
+                    pending = new float[outFrames][channels];
+                    pendingPos = 0;
+                    if (info.sampleRate == PlaybackState.SAMPLE_RATE) System.arraycopy(frameMajor, 0, pending, 0, srcFrames);
+                    else {
+                        int produced = resampler.resample(pending, frameMajor, 0, srcFrames, info.sampleRate, channels);
+                        if (produced < pending.length) pending = java.util.Arrays.copyOf(pending, produced);
+                    }
+                } catch (IOException e) {
+                    failed = true;
+                    break;
                 }
             }
-
-            int maxOut = Math.min(frames, dst.length - dstPos);
-            if (maxOut <= 0) {
-                return 0;
-            }
-
-            int expectedOut;
-            if (info.sampleRate == PlaybackState.SAMPLE_RATE) {
-                expectedOut = srcFrames;
-            } else {
-                expectedOut = (int) Math.round(srcFrames * ((double) PlaybackState.SAMPLE_RATE / info.sampleRate));
-            }
-
-            if (resampleBuf == null || resampleBuf.length < expectedOut) {
-                resampleBuf = new float[expectedOut][channels];
-            }
-
-            int produced = resampler.resample(resampleBuf, frameMajor, 0, srcFrames, info.sampleRate, channels);
-            int toCopy = Math.min(produced, maxOut);
-            System.arraycopy(resampleBuf, 0, dst, dstPos, toCopy);
-
-            position += toCopy;
-            return toCopy;
-        } catch (IOException e) {
-            return 0;
+            if (pendingPos >= pending.length) break;
+            int count = Math.min(maxFrames - written, pending.length - pendingPos);
+            System.arraycopy(pending, pendingPos, dst, dstPos + written, count);
+            pendingPos += count;
+            written += count;
         }
+        position += written;
+        return written;
     }
 
     @Override

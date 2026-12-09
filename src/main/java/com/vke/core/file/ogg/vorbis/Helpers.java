@@ -69,6 +69,7 @@ public class Helpers {
     public static void render_line(int x0, int y0, int x1, int y1, float[] v) {
         int dy = y1 - y0;
         int adx = x1 - x0;
+        if (adx <= 0 || x0 >= v.length || x1 < 0) return;
         int ady = Math.abs(dy);
         int base = dy / adx;
         int x = x0;

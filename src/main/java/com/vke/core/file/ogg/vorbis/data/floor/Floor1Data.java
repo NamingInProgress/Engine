@@ -50,15 +50,7 @@ public class Floor1Data {
             }
         }
 
-        if (hx < n) {
-            Helpers.render_line(hx, hy, n, hy, floor);
-        }
-
-        if (hx > n) {
-            //idk what to do here tbh
-            //https://xiph.org/vorbis/doc/Vorbis_I_spec.pdf
-            //step 2: curve synthesis -> pt. 14
-        }
+        Helpers.render_line(lx, ly, n, ly, floor);
 
         for (int i = 0; i < floor.length; i++) {
             floor[i] = Floor1InverseDbTable.VALUES[(int) floor[i]];
