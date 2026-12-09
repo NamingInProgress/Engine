@@ -42,6 +42,8 @@ public class GlfwWindow implements Window {
             throw new Unreachable();
         }
 
+        setupCallbacks();
+
         int[] x = new int[1]; int[] y = new int[1];
         GLFW.glfwGetWindowPos(primaryMonitor, x, y);
 
@@ -59,6 +61,10 @@ public class GlfwWindow implements Window {
         if (conf.fullscreen()) {
             setOpenState(OpenWindowState.Fullscreen);
         }
+    }
+
+    private void setupCallbacks() {
+
     }
 
     @Override

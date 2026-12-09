@@ -14,10 +14,10 @@ public class Assets {
 
     public static void setupLogger(Context context) {
         LOGGER = LoggerFactory.get("Asset System");
-        if (VkeProperties.assetsSilentLogger(context)) {
-            LOGGER.minimumLogLevel(LogLevel.DEBUG);
-        } else {
+        if (VkeProperties.assetsTraceLogger(context)) {
             LOGGER.minimumLogLevel(LogLevel.TRACE);
+        } else {
+            LOGGER.minimumLogLevel(LogLevel.DEBUG);
         }
     }
 

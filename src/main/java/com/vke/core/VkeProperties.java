@@ -1,11 +1,20 @@
 package com.vke.core;
 
 public class VkeProperties {
-    public static boolean assetsSilentLogger(Context context) {
-        return context.hasProperty("vke:assets-silent-logger");
+
+    public static final String WM_TRACE_LOGGER = "vke:wm-trace-logger";
+    public static final String DISABLE_CHECKSUMS = "vke:disable-checksums";
+    public static final String ASSETS_TRACE_LOGGER = "vke:assets-trace-logger";
+
+    public static boolean assetsTraceLogger(Context context) {
+        return context.hasProperty(ASSETS_TRACE_LOGGER);
     }
 
     public static boolean disableChecksums(Context context) {
-        return context.hasProperty("vke:disable-checksums");
+        return context.hasProperty(DISABLE_CHECKSUMS);
+    }
+
+    public static boolean wmTraceLogger(Context context) {
+        return context.hasProperty(WM_TRACE_LOGGER);
     }
 }

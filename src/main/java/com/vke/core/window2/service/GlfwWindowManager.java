@@ -10,6 +10,7 @@ import com.vke.api.utils.OSType;
 import com.vke.api.window2.Window;
 import com.vke.api.window2.WindowConfig;
 import com.vke.core.VKEngine;
+import com.vke.core.VkeProperties;
 import com.vke.core.logger.LoggerFactory;
 import com.vke.core.services2.Services;
 import com.vke.core.window2.GlfwWindow;
@@ -39,8 +40,7 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
         this.bus = engine.service(Services.EVENT_BUS);
 
         LOGGER = LoggerFactory.get("Glfw Window Manager");
-        String s = engine.getProperty("vke:wm-silent-logger");
-        if (!engine.hasProperty("vke:wm-silent-logger")) {
+        if (VkeProperties.wmTraceLogger(engine)) {
             LOGGER.minimumLogLevel(LogLevel.TRACE);
         } else {
             LOGGER.minimumLogLevel(LogLevel.DEBUG);

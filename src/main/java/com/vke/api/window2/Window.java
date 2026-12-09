@@ -14,6 +14,7 @@ public interface Window {
     OpenWindowState getOpenState();
     void setOpenState(OpenWindowState state);
 
+
     int getWidth();
     int getHeight();
 
@@ -46,6 +47,7 @@ public interface Window {
     void setPosition(int x, int y);
     void setX(int x);
     void setY(int y);
+
 
     void setTitle(CharSequence title);
     CharSequence getTitle();

@@ -5,6 +5,7 @@ import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.window.WindowCreateInfo;
 import com.vke.core.EngineCreateInfo;
 import com.vke.core.VKEngine;
+import com.vke.core.VkeProperties;
 import com.vke.core.logger.CoreLogger;
 import com.vke.core.logger.LoggerFactory;
 import com.vke.core.rendering.vulkan.debug.DebugMemoryTrackingFeature;
@@ -41,15 +42,14 @@ public class Main {
         createInfo.windowCreateInfo = new WindowCreateInfo("BEAR test!");
 
         VKEngine engine = new VKEngine(createInfo);
-        //engine.setProperty("vke:assets-trace-logger");
-        engine.setProperty("vke:wm-trace-logger");
         EventBus ev = engine.service(Services.EVENT_BUS);
 //        ev.register(new DebugLogFeature());
 //        ev.register(new DebugMemoryTrackingFeature());
         //engine.PROFILER = engine.service(Services.PROFILER);
 
-        engine.setProperty("vke:disable-checksums");
-        engine.setProperty("vke:assets-silent-logger");
+        engine.setProperty(VkeProperties.WM_TRACE_LOGGER);
+        engine.setProperty(VkeProperties.DISABLE_CHECKSUMS);
+        engine.setProperty(VkeProperties.ASSETS_TRACE_LOGGER);
 
         STOPWATCH.start();
         engine.start(new SceneApp("test2d"));
