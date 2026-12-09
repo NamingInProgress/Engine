@@ -27,7 +27,9 @@ public class Floor1Data {
     }
 
     public float[] compute(WindowData windowData) throws IOException {
-        sortArrays();
+        if (!unused) {
+            sortArrays();
+        }
         int n = windowData.n;
 
         float[] floor = new float[n];
@@ -39,7 +41,7 @@ public class Floor1Data {
         for (int i = 1; i < floorValues; i++) {
             if (step2Flag[i]) {
                 hy = finalY[i] * multiplier;
-                hx = xList[i] * multiplier;
+                hx = xList[i];
                 Helpers.render_line(lx, ly, hx, hy, floor);
                 lx = hx;
                 ly = hy;

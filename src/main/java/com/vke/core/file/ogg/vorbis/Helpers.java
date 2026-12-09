@@ -83,6 +83,7 @@ public class Helpers {
         }
 
         ady -= Math.abs(base) * adx;
+        if (x >= v.length) return;
         v[x] = y;
         for (int ix = x0 + 1; ix < x1; ix++) {
             err += ady;
@@ -92,7 +93,8 @@ public class Helpers {
             } else {
                 y += base;
             }
-            v[x] = y;
+            if (ix >= v.length) return;
+            v[ix] = y;
         }
     }
 }

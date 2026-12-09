@@ -1,6 +1,5 @@
 package com.vke.core.file.ogg.vorbis.data.floor;
 
-import com.carrotsearch.hppc.ByteArrayList;
 import com.carrotsearch.hppc.FloatArrayList;
 import com.vke.core.file.io.bit.input.BitInputStream;
 import com.vke.core.file.ogg.vorbis.Helpers;
@@ -12,8 +11,6 @@ import com.vke.core.file.ogg.vorbis.header.setup.floor.Floor1;
 import com.vke.utils.Utils;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
 
 public class FloorCurveData {
     private final BitInputStream bitStream;
@@ -31,7 +28,7 @@ public class FloorCurveData {
         this.d = d;
         this.ch = ch;
 
-        if (d.mapping.submasks() > 1 && d.mapping.mux() != null && d.mapping.mux().length > 0) {
+        if (d.mapping.submaps() > 1 && d.mapping.mux() != null && d.mapping.mux().length > 0) {
             this.submapNum = d.mapping.mux()[ch];
         } else {
             this.submapNum = 0;
@@ -152,7 +149,7 @@ public class FloorCurveData {
         finalY[0] = floor1_Y[0];
         finalY[1] = floor1_Y[1];
 
-        int[] xList = floor1.xList();
+        int[] xList = floor1.xList().clone();
 
         for (int i = 2; i < floor1.values(); i++) {
             int lowNeighborOff = Helpers.low_neighbor(xList, i);

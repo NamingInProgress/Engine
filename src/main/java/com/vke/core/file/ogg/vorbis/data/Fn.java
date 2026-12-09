@@ -79,14 +79,14 @@ public class Fn {
     }
 
     public static double p_even(double omega, int floorOrder, float[] coeff) {
-        double p = dv(1 - cos2(omega), 2);
+        double p = dv(1 - cos(omega), 2);
         int pLim = (int) dv(floorOrder - 2, 2);
         return p * prod(pLim, 0, j -> 4 * sq(cos(coeff[2 * j + 1]) - cos(omega)));
 
     }
 
     public static double q_even(double omega, int floorOrder, float[] coeff) {
-        double q = dv(1 + cos2(omega), 2);
+        double q = dv(1 + cos(omega), 2);
         int qLim = (int) dv(floorOrder - 2, 2);
         return q * prod(qLim, 0, j -> 4 * sq(cos(coeff[2 * j]) - cos(omega)));
     }

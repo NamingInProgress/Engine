@@ -16,27 +16,37 @@ public class VorbisHMCodeGenerator {
                 continue;
             }
 
-            int rawCode = nextCode[len];
-            int reversedCode = Integer.reverse(rawCode) >>> (32 - len);
+            int code = nextCode[len];
+            codes[i] = new Code(code, len, i);
 
-            codes[i] = new Code(reversedCode, len, i);
-
-            int entry = len;
-            while (entry > 0) {
-                nextCode[entry]++;
-                if ((nextCode[entry] & 1) == 0) {
-                    entry--;
-                } else {
-                    break;
-                }
-            }
-
-            if (entry > 0) {
-                for (int bit = len + 1; bit <= 32; bit++) {
-                    nextCode[bit] = nextCode[bit - 1] << 1;
-                }
-            }
+            claimShorter(nextCode, len);
+            pruneLonger(nextCode, len, code);
         }
         return codes;
+    }
+
+    private static void claimShorter(int[] nextCode, int len) {
+        for (int j = len; j > 0; j--) {
+            if ((nextCode[j] & 1) != 0) {
+                if (j == 1) {
+                    nextCode[1]++;
+                } else {
+                    nextCode[j] = nextCode[j - 1] << 1;
+                }
+                return;
+            }
+            nextCode[j]++;
+        }
+    }
+
+    private static void pruneLonger(int[] nextCode, int len, int claimed) {
+        int parent = claimed;
+        for (int j = len + 1; j <= 32; j++) {
+            if ((nextCode[j] >>> 1) != parent) {
+                return;
+            }
+            parent = nextCode[j];
+            nextCode[j] = nextCode[j - 1] << 1;
+        }
     }
 }
