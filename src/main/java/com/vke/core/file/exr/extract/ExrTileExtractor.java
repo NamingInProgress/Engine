@@ -19,6 +19,8 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
     private int totalTiles;
 
     protected byte[] samples;
+    protected int tileWidth;
+    protected int tileHeight;
 
     protected ExrTileExtractor(ExrDecoder decoder, InputStream stream) {
         super(decoder, stream);
@@ -29,8 +31,8 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
         ExrHeader header = decoder.parts[part].header();
         Box2iAttr dw = header.dataWindow;
         assert header.tiles != null;
-        int tileWidth = header.tiles.xSize;
-        int tileHeight = header.tiles.ySize;
+        tileWidth = header.tiles.xSize;
+        tileHeight = header.tiles.ySize;
 
         int tileX = DataUtils.readU32LittleEndian(stream);
         int tileY = DataUtils.readU32LittleEndian(stream);
@@ -38,23 +40,25 @@ public abstract class ExrTileExtractor extends ExrAbstractExtractor{
         int levelY = DataUtils.readU32LittleEndian(stream);
         int dataSize = DataUtils.readU32LittleEndian(stream);
 
-        xPos = tileX * tileWidth;
-        yPos = tileY * tileHeight;
-
         int tilesAcross = IntUtils.fastCeilDivPositive(dw.width(), tileWidth);
         int tilesDown = IntUtils.fastCeilDivPositive(dw.height(), tileHeight);
 
-        int xMax = dw.xMax;
-        int yMax = dw.yMax;
-        tileScans = Math.min(tileHeight, yMax - tileY + 1);
-        scanPixels = Math.min(tileWidth, xMax - tileX + 1);
+        int startX = dw.xMin + tileX * tileWidth;
+        int startY = dw.yMin + tileY * tileHeight;
+
+        xPos = startX;
+        yPos = startY;
+
+        scanPixels = Math.clamp(tileWidth, 0, dw.xMax - startX + 1);
+        tileScans = Math.clamp(tileHeight, 0, dw.yMax - startY + 1);
+
         totalTiles++;
 
         if (totalTiles >= tilesAcross * tilesDown) {
             satisfied = true;
         }
 
-        int uncompressedSize = header.computeScanBlockByteSize(tileX, tileY, scanPixels, tileScans);
+        int uncompressedSize = header.computeScanBlockByteSize(xPos, yPos, scanPixels, tileScans);
         if (samples == null || samples.length < uncompressedSize) {
             samples = new byte[uncompressedSize];
         }

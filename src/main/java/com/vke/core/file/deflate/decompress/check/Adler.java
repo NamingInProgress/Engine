@@ -7,9 +7,12 @@ public class Adler implements Checksum32 {
     private int s2 = 0;
 
     @Override
-    public void nextByte(int u8) {
-        s1 = (s1 + (u8 & 0xFF)) % MOD_ADLER;
-        s2 = (s2 + s1) % MOD_ADLER;
+    public void update(byte[] bytes, int start, int length) {
+        for (int i = 0; i < length; i++) {
+            int u8 = bytes[start + i];
+            s1 = (s1 + (u8 & 0xFF)) % MOD_ADLER;
+            s2 = (s2 + s1) % MOD_ADLER;
+        }
     }
 
     @Override

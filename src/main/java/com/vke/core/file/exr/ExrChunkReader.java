@@ -109,6 +109,7 @@ public class ExrChunkReader {
                     skipChunk(part);
                 }
             } catch (EOFException eof) {
+                logger.error("eof exception: ");
                 break;
             }
         }

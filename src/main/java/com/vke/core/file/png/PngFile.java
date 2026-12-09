@@ -1,5 +1,7 @@
 package com.vke.core.file.png;
 
+import com.vke.core.Context;
+import com.vke.core.VkeProperties;
 import com.vke.core.file.io.bit.input.FastBitInputStream;
 import com.vke.core.file.io.bit.input.ShittyBitInputStream;
 import com.vke.core.file.png.chunks.*;
@@ -28,16 +30,18 @@ public class PngFile {
     private final PngInfo pngInfo;
     private final Bitmap output;
 
-    public PngFile(InputStream inputStream) throws IOException {
-        this(inputStream, false);
+    public PngFile(Context context, InputStream inputStream) throws IOException {
+        this(context, inputStream, false);
     }
 
-    public PngFile(InputStream inputStream, boolean flipVertically) throws IOException {
+    public PngFile(Context context, InputStream inputStream, boolean flipVertically) throws IOException {
         if (!verifySignature(inputStream)) {
             throw new IOException("Illegal PNG file received!");
         }
 
-        PngChunk first = PngChunk.readNextChunk(inputStream);
+        boolean disableChecksums = VkeProperties.disableChecksums(context);
+
+        PngChunk first = PngChunk.readNextChunk(inputStream, disableChecksums);
         if (!(first instanceof IHDR ihdr)) {
             throw new IOException("Illegal chunk found! Expected IHDR!");
         }
@@ -50,7 +54,7 @@ public class PngFile {
         Vector<InputStream> streams = new Vector<>();
         loop:
         while (true) {
-            PngChunk chunk = PngChunk.readNextChunk(inputStream);
+            PngChunk chunk = PngChunk.readNextChunk(inputStream, disableChecksums);
             switch (chunk) {
                 case IEND _:
                     break loop;
@@ -66,7 +70,7 @@ public class PngFile {
         }
 
         InputStream streamSequence = new SequenceInputStream(streams.elements());
-        ZlibDecompressor idatDecompressor = new ZlibDecompressor(new FastBitInputStream(streamSequence));
+        ZlibDecompressor idatDecompressor = new ZlibDecompressor(new FastBitInputStream(streamSequence), disableChecksums);
 
         if (pngInfo.interlacingMethod == PngInfo.InterlacingMethod.Adam7) {
             //then i hate my life

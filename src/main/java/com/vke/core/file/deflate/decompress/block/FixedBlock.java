@@ -49,8 +49,8 @@ public class FixedBlock implements DeflateBlock {
     }
 
     @Override
-    public int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length, @Nullable Checksum32 checksum) throws IOException {
-        return decoder.decodeNextBytes(inputStream, dst, start, length, checksum);
+    public int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length) throws IOException {
+        return decoder.decodeNextBytes(inputStream, dst, start, length);
     }
 
     @Override

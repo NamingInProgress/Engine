@@ -1,7 +1,7 @@
 package com.vke.core.file.deflate.decompress.check;
 
 public interface Checksum32 {
-    void nextByte(int u8);
+    void update(byte[] bytes, int start, int length);
 
     int get();
 }

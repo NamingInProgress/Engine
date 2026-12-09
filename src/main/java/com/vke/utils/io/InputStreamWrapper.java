@@ -20,38 +20,8 @@ public class InputStreamWrapper extends InputStream {
     }
 
     @Override
-    public int read(@NotNull byte[] b) throws IOException {
-        return parent.read(b);
-    }
-
-    @Override
     public int read(@NotNull byte[] b, int off, int len) throws IOException {
         return parent.read(b, off, len);
-    }
-
-    @Override
-    public @NotNull byte[] readAllBytes() throws IOException {
-        return parent.readAllBytes();
-    }
-
-    @Override
-    public @NotNull byte[] readNBytes(int len) throws IOException {
-        return parent.readNBytes(len);
-    }
-
-    @Override
-    public int readNBytes(@NotNull byte[] b, int off, int len) throws IOException {
-        return parent.readNBytes(b, off, len);
-    }
-
-    @Override
-    public long skip(long n) throws IOException {
-        return parent.skip(n);
-    }
-
-    @Override
-    public void skipNBytes(long n) throws IOException {
-        parent.skipNBytes(n);
     }
 
     @Override
@@ -79,8 +49,4 @@ public class InputStreamWrapper extends InputStream {
         return parent.markSupported();
     }
 
-    @Override
-    public long transferTo(OutputStream out) throws IOException {
-        return parent.transferTo(out);
-    }
 }

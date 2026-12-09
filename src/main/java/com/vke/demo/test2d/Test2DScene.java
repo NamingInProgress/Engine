@@ -1,5 +1,6 @@
 package com.vke.demo.test2d;
 
+import com.vke.Main;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
@@ -35,12 +36,14 @@ public class Test2DScene extends Scene {
 
     @Override
     public void onLoad() throws Exception {
+        Main.STOPWATCH.stop();
+        System.out.println("Loaded all the assets in " + Main.STOPWATCH.getMillis() + "ms");
         try {
             if (Utils.FALSE) {
-                this.texture = R.textures.get("vke:Ocean.exr").acquire(context);
+                this.texture = R.textures.get("vke:cubemaps/thisisgoodcode.exr").acquire(context);
             } else {
 //                this.texture = R.textures.get("vke:png.png").acquire(context);
-                this.texture = R.textures.get("vke:Blobbies.exr").acquire(context);
+                this.texture = R.textures.get("vke:cubemaps/hdr.hdr").acquire(context);
             }
 
             Renderer renderer = context.service(Services.RENDERER);

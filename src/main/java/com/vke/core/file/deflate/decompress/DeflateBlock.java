@@ -16,7 +16,7 @@ public interface DeflateBlock {
     int TYPE_FIXED = 1;
     int TYPE_DYNAMIC = 2;
 
-    int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length, @Nullable Checksum32 checksum) throws IOException;
+    int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length) throws IOException;
 
     boolean bFinal();
 
@@ -28,7 +28,7 @@ public interface DeflateBlock {
         int bType = inputStream.readBits(2);
 
         if (bType == TYPE_UNCOMPRESSED) {
-            return new UncompressedBlock(bFinal);
+            return new UncompressedBlock(bFinal, window);
         }
 
         if (bType == TYPE_FIXED) {

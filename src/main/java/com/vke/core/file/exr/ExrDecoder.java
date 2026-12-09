@@ -3,6 +3,7 @@ package com.vke.core.file.exr;
 import com.vke.api.logger.Logger;
 import com.vke.core.file.exr.decompress.ExrDecompressor;
 import com.vke.core.file.exr.decompress.ExrNoneDecompressor;
+import com.vke.core.file.exr.decompress.ExrRleDecompressor;
 import com.vke.core.file.exr.decompress.ExrZipDecompressor;
 import com.vke.core.file.exr.extract.ExrBitmapExtractor;
 import com.vke.core.file.exr.extract.ExrScanlineBitmapExtractor;
@@ -11,6 +12,7 @@ import com.vke.core.file.exr.head.*;
 import com.vke.core.file.exr.head.attr.*;
 import com.vke.core.file.utils.DataUtils;
 import com.vke.core.logger.LoggerFactory;
+import com.vke.utils.StringUtils;
 import com.vke.utils.io.LimitedInputStream;
 import com.vke.utils.io.PositionedInputStream;
 
@@ -23,6 +25,7 @@ public class ExrDecoder {
     public static final Logger LOGGER = LoggerFactory.get("EXR Decoder");
 
     private final InputStream stream;
+    private final boolean disableChecksums;
     public final ExrHeaderHead head;
     public final ExrPart[] parts;
 
@@ -30,11 +33,14 @@ public class ExrDecoder {
 
     private static final Map<ExrCompression, ExrDecompressor> DECOMPRESSORS = Map.of(
             ExrCompression.NO, new ExrNoneDecompressor(),
-            ExrCompression.ZIP, new ExrZipDecompressor()
+            ExrCompression.ZIP, new ExrZipDecompressor(),
+            ExrCompression.ZIPS, new ExrZipDecompressor(),
+            ExrCompression.RLE, new ExrRleDecompressor()
     );
 
-    public ExrDecoder(InputStream stream) throws IOException {
+    public ExrDecoder(InputStream stream, boolean disableChecksums) throws IOException {
         this.stream = stream;
+        this.disableChecksums = disableChecksums;
         this.attrFactories = new HashMap<>();
         registerAttrs();
         this.head = new ExrHeaderHead(stream);
@@ -135,13 +141,17 @@ public class ExrDecoder {
     }
 
     public long decompress(byte[] dst, int start, int length, ExrCompression cmpr, int streamLimit) throws IOException {
+        if (cmpr != ExrCompression.NO && streamLimit == length) {
+            cmpr = ExrCompression.NO;
+        }
         ExrDecompressor decomp = getDecompressor(cmpr);
         if (decomp == null) {
-            throw new IOException("No decompressor found for compression method " + cmpr);
+            String valid = StringUtils.joinNiceLanguage(DECOMPRESSORS.keySet().toArray(new ExrCompression[0]), true);
+            throw new IOException("No decompressor found for compression method " + cmpr + ". Since the \"spec\" is literally the c source code, i can not be asked to implement more than " + valid + ". use like ffmpeg to convert the image to a differnt compression lol");
         }
         PositionedInputStream pStream = new PositionedInputStream(stream);
         LimitedInputStream limited = new LimitedInputStream(pStream, streamLimit);
-        decomp.decompress(limited, dst, start, length);
+        decomp.decompress(limited, dst, start, length, disableChecksums);
         return pStream.getPosition();
     }
 }

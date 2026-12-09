@@ -4,6 +4,7 @@ import com.vke.api.file.DecodeException;
 import com.vke.api.file.Decoder;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.core.Context;
+import com.vke.core.VkeProperties;
 import com.vke.core.file.exr.ExrChunkReader;
 import com.vke.core.file.exr.ExrDecoder;
 import com.vke.core.file.exr.extract.ExrBitmapExtractor;
@@ -19,7 +20,7 @@ public class ExrBmpDecoder implements Decoder<Bitmap> {
     @Override
     public Bitmap decode(Context context, InputStream input) throws DecodeException {
         return Utils.chainExceptions(() -> {
-            ExrDecoder decoder = new ExrDecoder(input);
+            ExrDecoder decoder = new ExrDecoder(input, VkeProperties.disableChecksums(context));
             ExrChunkReader chunkReader = decoder.createChunkReader();
             Renderer renderer = context.service(Services.RENDERER);
             ExrBitmapExtractor extractor = decoder.createBitmapExtractor(0, renderer.renderSystem().flipImages());

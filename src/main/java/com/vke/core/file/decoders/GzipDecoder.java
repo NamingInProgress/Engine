@@ -14,8 +14,8 @@ public class GzipDecoder implements ByteDecoder {
     private GzipDecompressor gzip;
 
     @Override
-    public void setSource(InputStream stream) {
-        this.gzip = new GzipDecompressor(FastBitInputStream.withLimitRespect(stream));
+    public void setSource(InputStream stream, boolean disableChecksums) {
+        this.gzip = new GzipDecompressor(FastBitInputStream.withLimitRespect(stream), disableChecksums);
     }
 
     @Override

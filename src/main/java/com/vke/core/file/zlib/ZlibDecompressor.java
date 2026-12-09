@@ -21,9 +21,13 @@ public class ZlibDecompressor extends WrappingDecompressor {
 
     private final Adler adler;
 
-    public ZlibDecompressor(BitInputStream stream) {
+    public ZlibDecompressor(BitInputStream stream, boolean disableChecksum) {
         this.stream = stream;
-        this.adler = new Adler();
+        if (disableChecksum) {
+            this.adler = null;
+        } else {
+            this.adler = new Adler();
+        }
     }
 
     @Override
@@ -75,9 +79,11 @@ public class ZlibDecompressor extends WrappingDecompressor {
         stream.setOrdering(BitOrdering.LSB_FIRST);
         stream.alignToByte();
         int adler = BitStreamUtils.readBigEndian32(stream);
-        int computedAdler = this.adler.get();
-        if (adler != computedAdler) {
-            throw new IOException(String.format("Adler32 mismatch: expected=%08d actual=%08d", adler, computedAdler));
+        if (this.adler != null) {
+            int computedAdler = this.adler.get();
+            if (adler != computedAdler) {
+                throw new IOException(String.format("Adler32 mismatch: expected=%08d actual=%08d", adler, computedAdler));
+            }
         }
     }
 

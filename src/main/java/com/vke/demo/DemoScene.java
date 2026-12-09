@@ -91,7 +91,7 @@ public class DemoScene extends Scene {
         setupInputAndCamera();
 
 //        getEnvironment().setEnvironmentMap("cubemaps/output.exr");
-        getEnvironment().setEnvironmentMap("cubemaps/testMap.exr");
+        getEnvironment().setEnvironmentMap("cubemaps/Ocean.exr");
 //        getEnvironment().setEnvironmentMap("cubemaps/something.png");
     }
 

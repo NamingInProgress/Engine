@@ -114,7 +114,7 @@ public class PbrTestScene extends Scene {
         lightBase.destroy();
 
 //        getEnvironment().setEnvironmentMap("cubemaps/something.png");
-        getEnvironment().setEnvironmentMap("cubemaps/output.exr");
+        getEnvironment().setEnvironmentMap("cubemaps/Ocean.exr");
 //        getEnvironment().setEnvironmentMap("Blobbies.exr");
         setupInputAndCamera();
     }

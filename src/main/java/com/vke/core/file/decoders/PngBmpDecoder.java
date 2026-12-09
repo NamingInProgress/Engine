@@ -18,7 +18,7 @@ public class PngBmpDecoder implements Decoder<Bitmap> {
     public Bitmap decode(Context context, InputStream input) throws DecodeException {
         Renderer renderer = context.service(Services.RENDERER);
         try {
-            return new PngFile(input, renderer.renderSystem().flipImages()).getOutput();
+            return new PngFile(context, input, renderer.renderSystem().flipImages()).getOutput();
         } catch (IOException e) {
             throw new DecodeException(e);
         }

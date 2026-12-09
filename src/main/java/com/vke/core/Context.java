@@ -60,7 +60,8 @@ public abstract class Context implements Namespace {
     }
 
     public boolean hasProperty(String name) {
-        return getProperty(name) != null;
+        String val;
+        return (val = getProperty(name)) != null && "true".equals(val);
     }
 
     @SuppressWarnings("unchecked")

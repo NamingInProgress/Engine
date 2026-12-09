@@ -30,12 +30,12 @@ public class DynamicBlock implements DeflateBlock {
     }
 
     @Override
-    public int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length, @Nullable Checksum32 checksum) throws IOException {
+    public int inflateBytes(BitInputStream inputStream, byte[] dst, int start, int length) throws IOException {
         if (!initialized) {
             initialize(inputStream);
             initialized = true;
         }
-        return decoder.decodeNextBytes(inputStream, dst, start, length, checksum);
+        return decoder.decodeNextBytes(inputStream, dst, start, length);
     }
 
     private void initialize(BitInputStream bitStream) throws IOException {

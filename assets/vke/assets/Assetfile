@@ -95,6 +95,12 @@
     }
 }
 
+//**/*.hdr {
+    :texture: {
+        decoder: hdr-bmp
+    }
+}
+
 # pipelines
 //pipelines/**/* {
     decode: decode(xml, xml),
