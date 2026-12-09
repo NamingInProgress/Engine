@@ -74,6 +74,51 @@ public class VorbisAudioPacketDecoder {
         ResidueDecoder residueDecoder = new ResidueDecoder(info, mapping);
         float[][] residues = residueDecoder.decodeResidues(floorUnused, windowData, bitStream);
 
+        //4.3.5 in docs -> inverse coupling
+        for (int i = mapping.couplingSteps() - 1; i >= 0; i--) {
+            float[] magnitudes = residues[mapping.magnitude()[i]];
+            float[] angles = residues[mapping.angle()[i]];
+            for (int n = 0; n < magnitudes.length; n++) {
+                float m = magnitudes[n];
+                float a = angles[n];
+                float newM, newA;
+                if (m > 0) {
+                    if (a > 0) {
+                        newM = m;
+                        newA = m - a;
+                    } else {
+                        newA = m;
+                        newM = m + a;
+                    }
+                } else {
+                    if (a > 0) {
+                        newM = m;
+                        newA = m + a;
+                    } else {
+                        newA = m;
+                        newM = m - a;
+                    }
+                }
+                magnitudes[n] = newM;
+                angles[n] = newA;
+            }
+        }
+
+        //spec says 64 bit integer is enough
+        float[][] spectrum = new float[floorCurves.length][];
+        for (int j = 0; j < floorCurves.length; j++) {
+            float[] vec = new float[windowData.n / 2];
+            for (int i = 0; i < vec.length; i++) {
+                vec[i] = (long) (floorCurves[j][i] * residues[j][i]);
+            }
+            spectrum[j] = vec;
+        }
+
+        IMDCT.TwiddleFactors factors = new IMDCT.TwiddleFactors(windowData.n);
+        for (int j = 0; j < spectrum.length; j++) {
+            float[] y = IMDCT.compute(spectrum[j], windowData.n, factors);
+
+        }
 
         return null;
     }

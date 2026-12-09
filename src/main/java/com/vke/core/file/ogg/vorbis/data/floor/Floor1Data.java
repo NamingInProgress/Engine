@@ -27,9 +27,11 @@ public class Floor1Data {
     }
 
     public float[] compute(WindowData windowData) throws IOException {
-        if (!unused) {
-            sortArrays();
+        if (unused) {
+            return new float[windowData.n / 2];
         }
+
+        sortArrays();
         int n = windowData.n / 2;
 
         float[] floor = new float[n];

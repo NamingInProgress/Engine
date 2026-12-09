@@ -80,9 +80,26 @@ public class ResidueDecoder {
 
         if (nToRead == 0) return vectors;
 
+        boolean interleaved = type == 2;
+        int codedChannels = interleaved ? 1 : nch;
+        int codedLength = interleaved ? n2 * nch : n2;
+
+        boolean[] skip = doNotDecode;
+        if (interleaved) {
+            boolean allSkipped = true;
+            for (boolean flag : doNotDecode) {
+                if (!flag) {
+                    allSkipped = false;
+                }
+            }
+            skip = new boolean[]{allSkipped};
+        }
+
+        float[][] coded = new float[codedChannels][codedLength];
+
         int allocSize = ((partitionsToRead + classwordsPerCodeword - 1) / classwordsPerCodeword) * classwordsPerCodeword;
-        int[][] classifications = new int[nch][];
-        for (int j = 0; j < nch; j++) {
+        int[][] classifications = new int[codedChannels][];
+        for (int j = 0; j < codedChannels; j++) {
             classifications[j] = new int[allocSize];
         }
 
@@ -90,8 +107,8 @@ public class ResidueDecoder {
             int partitionCount = 0;
             while (partitionCount < partitionsToRead) {
                 if (pass == 0) {
-                    for (int j = 0; j < nch; j++) {
-                        if (!doNotDecode[j]) {
+                    for (int j = 0; j < codedChannels; j++) {
+                        if (!skip[j]) {
                             int tmp = classbook.getSymbolDecoder().decodeSymbol(stream);
                             for (int i = classwordsPerCodeword - 1; i >= 0; i--) {
                                 classifications[j][i + partitionCount] = tmp % residue.classifications();
@@ -101,8 +118,8 @@ public class ResidueDecoder {
                     }
                 }
                 for (int i = 0; i < classwordsPerCodeword && partitionCount < partitionsToRead; i++) {
-                    for (int j = 0; j < nch; j++) {
-                        if (!doNotDecode[j]) {
+                    for (int j = 0; j < codedChannels; j++) {
+                        if (!skip[j]) {
                             int vqclass = classifications[j][partitionCount];
                             int vqbookIdx = residue.books()[vqclass][pass];
                             if (vqbookIdx < 0) continue;
@@ -120,26 +137,15 @@ public class ResidueDecoder {
                                             for (int d = 0; d < dim; d++) {
                                                 int targetIdx = offset + s + d * step;
                                                 if (targetIdx < n2) {
-                                                    vectors[j][targetIdx] += vqVec[d];
+                                                    coded[j][targetIdx] += vqVec[d];
                                                 }
                                             }
                                         }
                                     }
-                                    case 1 -> {
+                                    case 1, 2 -> {
                                         int base = limitBegin + partitionCount * residue.partitionSize();
                                         for (int k = 0; k < vqVec.length && base + k < n2; k++) {
-                                            vectors[j][base + k] += vqVec[k];
-                                        }
-                                    }
-                                    case 2 -> {
-                                        int interleaveIdx = limitBegin + partitionCount * residue.partitionSize();
-                                        for (int k = 0; k < vqVec.length; k++) {
-                                            int idx = interleaveIdx + k;
-                                            int chIdx = idx % nch;
-                                            int binIdx = idx / nch;
-                                            if (binIdx < n2 && !doNotDecode[chIdx]) {
-                                                vectors[chIdx][binIdx] += vqVec[k];
-                                            }
+                                            coded[j][base + k] += vqVec[k];
                                         }
                                     }
                                 }
@@ -151,6 +157,12 @@ public class ResidueDecoder {
             }
         }
 
+        if (!interleaved) {
+            return coded;
+        }
+        for (int idx = 0; idx < codedLength; idx++) {
+            vectors[idx % nch][idx / nch] = coded[0][idx];
+        }
         return vectors;
     }
 }
