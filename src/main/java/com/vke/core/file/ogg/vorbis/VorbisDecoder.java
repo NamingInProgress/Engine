@@ -5,6 +5,7 @@ import com.vke.core.audio.pcm.PCMInfo;
 import com.vke.core.file.io.bit.BitOrdering;
 import com.vke.core.file.io.bit.BitStreamUtils;
 import com.vke.core.file.io.bit.input.BitInputStream;
+import com.vke.core.file.io.bit.input.FastBitInputStream;
 import com.vke.core.file.io.bit.input.ShittyBitInputStream;
 import com.vke.core.file.ogg.OggPacketReader;
 import com.vke.core.file.ogg.vorbis.data.VorbisAudioPacketDecoder;
@@ -31,8 +32,9 @@ public class VorbisDecoder implements AudioDecoder {
     private BitInputStream bitStream;
 
     private VorbisPCMInfoExtension info;
-
     private VorbisAudioPacketDecoder audioPacketDecoder;
+
+    private boolean primerCollected;
 
     public VorbisDecoder(InputStream stream) {
         this.oggDecoder = new OggPacketReader(stream);
@@ -81,7 +83,7 @@ public class VorbisDecoder implements AudioDecoder {
     private void setupPacket() throws IOException {
         byte[] packet = oggDecoder.readNextPacket();
         this.stream = new ByteArrayInputStream(packet);
-        this.bitStream = new ShittyBitInputStream(stream);
+        this.bitStream = new FastBitInputStream(stream);
         this.bitStream.setOrdering(BitOrdering.LSB_FIRST);
     }
 
@@ -96,15 +98,10 @@ public class VorbisDecoder implements AudioDecoder {
         return new VorbisHeaderPacketHeader(type);
     }
 
-    public Object decodeAudioPacket() throws IOException {
+    public float[][] decodeAudioPacket() throws IOException {
         setupPacket();
-
-        boolean isntAudioPacket = BitStreamUtils.readFlag(bitStream);
-        if (!isntAudioPacket) {
-            return audioPacketDecoder.decodeAudioPacket(bitStream);
-        }
-        //spec says:
-        //"the decoder must ignore the packet and not attempt decoding it to audio"
-        return decodeAudioPacket();
+        boolean isHeaderPacket = BitStreamUtils.readFlag(bitStream);
+        if (isHeaderPacket) return decodeAudioPacket();
+        return audioPacketDecoder.decodeAudioPacket(bitStream);
     }
 }

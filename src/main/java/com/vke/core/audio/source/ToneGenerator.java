@@ -1,6 +1,6 @@
 package com.vke.core.audio.source;
 
-import com.vke.core.audio.PreloadedAudioClip;
+import com.vke.core.audio.ReadingPCMAudioClip;
 import com.vke.core.audio.pcm.PCMInfo;
 import com.vke.core.audio.pcm.reader.ArrayPCMReader;
 import com.vke.core.audio.playback.PlaybackState;
@@ -19,6 +19,6 @@ public class ToneGenerator {
             pcm[i][0] = (float) Math.sin(2.0 * Math.PI * frequency * i / sampleRate);
         }
 
-        return new PreloadedAudioClip(new ArrayPCMReader(pcm, info));
+        return new ReadingPCMAudioClip(new ArrayPCMReader(pcm, info));
     }
 }

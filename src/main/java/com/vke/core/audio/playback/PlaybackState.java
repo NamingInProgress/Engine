@@ -10,10 +10,10 @@ public class PlaybackState implements PlayingAudio {
 
     private float[][] block;
     private int blockPos;
+    private int blockSize;
     private PCMReader reader;
     private PCMInfo info;
 
-    private long blockSize;
     private boolean stopped;
     private boolean eof;
 
@@ -24,42 +24,66 @@ public class PlaybackState implements PlayingAudio {
 
     public static PlaybackState fromReader(PCMReader reader) {
         PCMInfo info = reader.getInfo();
-        PlaybackState pcm = new PlaybackState();
-        pcm.block = new float[BLOCK_SIZE][info.channels];
-        pcm.blockPos = 0;
-        pcm.reader = reader;
-        pcm.info = info;
-        int read = pcm.fillBlock();
-        pcm.blockSize = read;
-        pcm.eof = (read < BLOCK_SIZE);
+        PlaybackState state = new PlaybackState();
+        state.block = new float[BLOCK_SIZE][info.channels];
+        for (int i = 0; i < BLOCK_SIZE; i++) {
+            state.block[i] = new float[info.channels];
+        }
+        state.blockPos = 0;
+        state.reader = reader;
+        state.info = info;
+        state.volume = 1f;
+        state.pan = 0f;
+        state.looping = false;
 
-        pcm.volume = 1f;
-        pcm.pan = 0f;
-        pcm.looping = false;
-        return pcm;
+        state.refillBlock();
+        return state;
     }
 
-    private int fillBlock() {
-        return reader.fetchFrames(block, 0, BLOCK_SIZE);
+    private void refillBlock() {
+        blockPos = 0;
+        blockSize = 0;
+        if (eof || stopped) {
+            return;
+        }
+
+        int emptyReads = 0;
+        while (blockSize < BLOCK_SIZE) {
+            int read = reader.fetchFrames(block, blockSize, BLOCK_SIZE - blockSize);
+            if (read > 0) {
+                blockSize += read;
+                emptyReads = 0;
+            } else {
+                emptyReads++;
+                if (emptyReads >= 8) {
+                    eof = true;
+                    break;
+                }
+            }
+        }
     }
 
     public float[] nextFrame() {
+        if (stopped) {
+            return new float[info.channels];
+        }
+
         if (blockPos >= blockSize && !eof) {
-            int read = fillBlock();
-            blockSize = read;
-            blockPos = 0;
-            if (read < BLOCK_SIZE) {
-                eof = true;
-            }
+            refillBlock();
         }
 
         if (blockPos >= blockSize) {
+            if (looping) {
+                seekFrame(0);
+                if (blockPos < blockSize) {
+                    return block[blockPos++];
+                }
+            }
             return new float[info.channels];
         }
 
         float[] frame = block[blockPos++];
-        if (looping && !hasMoreFrames()) {
-            eof = false;
+        if (blockPos >= blockSize && eof && looping) {
             seekFrame(0);
         }
         return frame;
@@ -67,7 +91,7 @@ public class PlaybackState implements PlayingAudio {
 
     public boolean hasMoreFrames() {
         if (stopped) return false;
-
+        if (looping) return true;
         return !(eof && blockPos >= blockSize);
     }
 
@@ -77,7 +101,7 @@ public class PlaybackState implements PlayingAudio {
 
     @Override
     public void setLooping(boolean looping) {
-        this.looping = true;
+        this.looping = looping;
     }
 
     @Override
@@ -100,16 +124,15 @@ public class PlaybackState implements PlayingAudio {
 
     @Override
     public void seek(long milliseconds) {
-        long frame = (milliseconds / 1000) * SAMPLE_RATE;
+        long frame = (milliseconds * SAMPLE_RATE) / 1000L;
         seekFrame(frame);
     }
 
     @Override
     public void seekFrame(long frame) {
-        reader.seek(frame);
-        blockPos = 0;
-        int read = fillBlock();
-        blockSize = read;
-        eof = (read < BLOCK_SIZE);
+        stopped = false;
+        eof = false;
+        reader.seek(Math.max(0L, frame));
+        refillBlock();
     }
 }

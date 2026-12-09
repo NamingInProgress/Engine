@@ -26,7 +26,7 @@ public abstract class Context implements Namespace {
 
     public @NotNull Infallible throwException(Throwable e, String where) {
         getLogger().fatal("Fatal exception at %s", where);
-        return Infallible.exit(218371236);
+        throw new RuntimeException(e);
     }
 
     @Override

@@ -144,7 +144,8 @@ public class ResidueDecoder {
                                     }
                                     case 1, 2 -> {
                                         int base = limitBegin + partitionCount * residue.partitionSize();
-                                        for (int k = 0; k < vqVec.length && base + k < n2; k++) {
+                                        int limit = type == 2 ? codedLength : n2;
+                                        for (int k = 0; k < vqVec.length && base + k < limit; k++) {
                                             coded[j][base + k] += vqVec[k];
                                         }
                                     }

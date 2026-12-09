@@ -7,7 +7,6 @@ import com.vke.core.file.ogg.vorbis.data.floor.FloorCurveDecoder;
 import com.vke.core.file.ogg.vorbis.data.residue.ResidueDecoder;
 import com.vke.core.file.ogg.vorbis.data.window.WindowData;
 import com.vke.core.file.ogg.vorbis.data.window.WindowDecoder;
-import com.vke.core.file.ogg.vorbis.data.window.WindowPart;
 import com.vke.core.file.ogg.vorbis.header.IdentHeader;
 import com.vke.core.file.ogg.vorbis.header.VorbisPCMInfoExtension;
 import com.vke.core.file.ogg.vorbis.header.setup.Mapping;
@@ -22,7 +21,8 @@ public class VorbisAudioPacketDecoder {
     private final IdentHeader ident;
 
     private BitInputStream bitStream;
-    private WindowPart prevWindow;
+    private float[][] prevBlock;
+    private int prevN;
 
     public VorbisAudioPacketDecoder(VorbisPCMInfoExtension info) {
         this.info = info;
@@ -30,7 +30,7 @@ public class VorbisAudioPacketDecoder {
         this.ident = info.identHeader();
     }
 
-    public Object decodeAudioPacket(BitInputStream bitStream) throws IOException {
+    public float[][] decodeAudioPacket(BitInputStream bitStream) throws IOException {
         this.bitStream = bitStream;
 
         int modeCount = setup.modes.length;
@@ -39,6 +39,9 @@ public class VorbisAudioPacketDecoder {
 
         WindowDecoder windowDecoder = new WindowDecoder(info, mode, bitStream);
         WindowData windowData = windowDecoder.decodeWindow();
+
+        int n = windowData.n;
+        int n2 = n / 2;
 
         FloorCurveDecoder floorCurve = new FloorCurveDecoder(info, bitStream, mode);
         FloorCurveData[] curveDatas = floorCurve.decodeCurves();
@@ -78,9 +81,9 @@ public class VorbisAudioPacketDecoder {
         for (int i = mapping.couplingSteps() - 1; i >= 0; i--) {
             float[] magnitudes = residues[mapping.magnitude()[i]];
             float[] angles = residues[mapping.angle()[i]];
-            for (int n = 0; n < magnitudes.length; n++) {
-                float m = magnitudes[n];
-                float a = angles[n];
+            for (int mag = 0; mag < magnitudes.length; mag++) {
+                float m = magnitudes[mag];
+                float a = angles[mag];
                 float newM, newA;
                 if (m > 0) {
                     if (a > 0) {
@@ -99,29 +102,66 @@ public class VorbisAudioPacketDecoder {
                         newM = m - a;
                     }
                 }
-                magnitudes[n] = newM;
-                angles[n] = newA;
+                magnitudes[mag] = newM;
+                angles[mag] = newA;
             }
         }
 
         //spec says 64 bit integer is enough
         float[][] spectrum = new float[floorCurves.length][];
         for (int j = 0; j < floorCurves.length; j++) {
-            float[] vec = new float[windowData.n / 2];
+            float[] vec = new float[n2];
+            if (floorUnused[j] || floorCurves[j] == null) {
+                spectrum[j] = vec;
+                continue;
+            }
             for (int i = 0; i < vec.length; i++) {
-                vec[i] = (long) (floorCurves[j][i] * residues[j][i]);
+                vec[i] = floorCurves[j][i] * residues[j][i];
             }
             spectrum[j] = vec;
         }
 
-        IMDCT.TwiddleFactors factors = new IMDCT.TwiddleFactors(windowData.n);
-        for (int j = 0; j < spectrum.length; j++) {
-            float[] y = IMDCT.compute(spectrum[j], windowData.n, factors);
 
+        float[] win = windowData.window;
+
+        float[][] currentBlock = new float[ident.channels][n];
+        IMDCT.TwiddleFactors factors = new IMDCT.TwiddleFactors(n);
+
+        for (int ch = 0; ch < spectrum.length; ch++) {
+            float[] y = IMDCT.compute(spectrum[ch], n, factors);
+            for (int i = 0; i < n; i++) {
+                currentBlock[ch][i] = y[i] * win[i];
+            }
         }
 
-        return null;
+        if (prevBlock == null) {
+            prevBlock = currentBlock;
+            prevN = n;
+            return new float[ident.channels][0];
+        }
+
+        int outputFrames = (prevN + n) / 4;
+        int prevStart = prevN / 2;
+        int currStart = n / 2 - outputFrames;
+
+        float[][] pcm = new float[ident.channels][outputFrames];
+
+        for (int ch = 0; ch < ident.channels; ch++) {
+            for (int i = 0; i < outputFrames; i++) {
+                int prevIndex = prevStart + i;
+                int currIndex = currStart + i;
+
+                float previous = (prevIndex >= 0 && prevIndex < prevN) ? prevBlock[ch][prevIndex] : 0f;
+                float current = (currIndex >= 0 && currIndex < n) ? currentBlock[ch][currIndex] : 0f;
+
+                pcm[ch][i] = previous + current;
+            }
+        }
+
+        prevBlock = currentBlock;
+        prevN = n;
+
+        return pcm;
+
     }
-
-
 }
