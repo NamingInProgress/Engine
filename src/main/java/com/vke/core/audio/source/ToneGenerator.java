@@ -1,6 +1,7 @@
 package com.vke.core.audio.source;
 
-import com.vke.core.audio.PreloadedAudioClip;
+import com.vke.core.audio.clip.AudioClip;
+import com.vke.core.audio.clip.PreloadedAudioClip;
 import com.vke.core.audio.pcm.PCMInfo;
 import com.vke.core.audio.pcm.reader.ArrayPCMReader;
 import com.vke.core.audio.playback.PlaybackState;

@@ -62,6 +62,7 @@ public class Mixer3D implements Mixer {
         PlaybackState3D v;
         while ((v = queued.poll()) != null) {
             active.add(v);
+            v.getInnerState().processCommands();
         }
 
         if (ear == null) return;

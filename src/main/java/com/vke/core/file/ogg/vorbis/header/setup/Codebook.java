@@ -62,13 +62,11 @@ public class Codebook {
             return new float[dimensions];
         } else if (lookupType == 1) {
             float last = 0;
-            int lookupDivisor = 1;
+            long lookupDivisor = 1;
             for (int i = 0; i < dimensions; i++) {
-                int off = (entry / lookupDivisor) % lookupValues;
+                int off = (int) ((entry / lookupDivisor) % lookupValues);
                 vector[i] = multiplicands[off] * deltaVal + minVal + last;
-                if (seqP) {
-                    last = vector[i];
-                }
+                if (seqP) last = vector[i];
                 lookupDivisor *= lookupValues;
             }
 

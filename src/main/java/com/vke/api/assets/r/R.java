@@ -5,7 +5,7 @@ import com.vke.api.parsing.schema.XmlSchema;
 import com.vke.api.parsing.xml.XmlDocument;
 import com.vke.api.rendering.abstraction.renderer.pipeline.ComputePipeline;
 import com.vke.api.rendering.pbr.Material;
-import com.vke.core.audio.source.AudioClip;
+import com.vke.core.audio.clip.AudioClip;
 import com.vke.core.image.Bitmap;
 import com.vke.core.mesh.MeshPrefab;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;

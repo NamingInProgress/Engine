@@ -5,8 +5,9 @@ import com.vke.api.assets.r.R;
 import com.vke.api.audio.playback.PlayingAudio;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
-import com.vke.core.audio.source.AudioClip;
+import com.vke.core.audio.clip.AudioClip;
 
+import java.io.IOException;
 import java.util.List;
 
 public class AudioManager2DScopedImpl implements AudioManager2D {
@@ -19,22 +20,22 @@ public class AudioManager2DScopedImpl implements AudioManager2D {
     }
 
     @Override
-    public PlayingAudio play(AudioClip audio) {
+    public PlayingAudio play(AudioClip audio) throws IOException {
         return base.play(audio);
     }
 
     @Override
-    public PlayingAudio play(AssetHandle<AudioClip> audio) {
+    public PlayingAudio play(AssetHandle<AudioClip> audio) throws IOException {
         return base.play(audio);
     }
 
     @Override
-    public PlayingAudio play(Identifier audio) {
+    public PlayingAudio play(Identifier audio) throws IOException {
         return play(R.audios.get(audio));
     }
 
     @Override
-    public PlayingAudio play(String audio) {
+    public PlayingAudio play(String audio) throws IOException {
         return play(context.id(audio));
     }
 

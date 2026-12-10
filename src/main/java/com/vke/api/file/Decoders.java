@@ -25,6 +25,10 @@ public class Decoders {
         decoders.put(HdrBmpDecoder.KEY, HdrBmpDecoder::new);
     }
 
+    public void register(String key, Supplier<AnyDecoder> newDecoder) {
+        decoders.put(key, newDecoder);
+    }
+
     @SuppressWarnings("unchecked")
     public static <D extends AnyDecoder> D make(String type) {
         try {

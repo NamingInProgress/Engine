@@ -43,6 +43,13 @@
     commit: discard
 }
 
+//audio/**/*.ogg {
+    mkfid {},
+    convert: ogg_stream,
+    reinterpret: audio_stream,
+    commit: asset
+}
+
 # fonts
 //fonts/*.vkz {
     decode: decode(vkz-imm, vkz),

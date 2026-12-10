@@ -4,6 +4,8 @@ import com.vke.core.file.ogg.vorbis.data.Fn;
 import com.vke.core.file.ogg.vorbis.data.window.WindowData;
 import com.vke.core.file.ogg.vorbis.header.setup.floor.Floor0;
 
+import java.util.Arrays;
+
 public class Floor0Data {
     public final Floor0 floor0Setup;
     public final boolean unused;
@@ -17,11 +19,11 @@ public class Floor0Data {
         this.amplitude = amplitude;
     }
 
-    public float[] compute(WindowData windowData) {
+    public void computeAndMultiply(WindowData windowData, float[] dst) {
         int n = windowData.n / 2;
 
         if (unused || amplitude == 0) {
-            return new float[n];
+            return;
         }
 
         int floorRate = floor0Setup.f0_rate();
@@ -35,7 +37,6 @@ public class Floor0Data {
             map[i] = Fn.map(n, i, floorRate, barkMapSize);
         }
 
-        float[] output = new float[n];
         int i = 0;
         while (i < n) {
             float mapped = map[i];
@@ -53,11 +54,9 @@ public class Floor0Data {
             float value = (float) linearFloor;
 
             do {
-                output[i] = value;
+                dst[i] *= value;
                 i++;
             } while (i < n && map[i] == mapped);
         }
-
-        return output;
     }
 }

@@ -10,5 +10,7 @@ public class __BuiltinStages {
         context.registerStage("if", new If());
         context.registerStage("ignore", new Ignore());
         context.registerStage("mksh", new Mksh());
+        context.registerStage("mkfid", new Mkfid());
+        context.registerStage("reinterpret", new Reinterpret());
     }
 }

@@ -4,8 +4,7 @@ import com.carrotsearch.hppc.FloatArrayList;
 import com.vke.core.file.io.bit.input.BitInputStream;
 import com.vke.core.file.ogg.vorbis.Helpers;
 import com.vke.core.file.ogg.vorbis.VorbisStreamUndecodableException;
-import com.vke.core.file.ogg.vorbis.header.setup.Codebook;
-import com.vke.core.file.ogg.vorbis.header.setup.FloorConfig;
+import com.vke.core.file.ogg.vorbis.header.setup.*;
 import com.vke.core.file.ogg.vorbis.header.setup.floor.Floor0;
 import com.vke.core.file.ogg.vorbis.header.setup.floor.Floor1;
 import com.vke.utils.Utils;
@@ -14,28 +13,28 @@ import java.io.IOException;
 
 public class FloorCurveData {
     private final BitInputStream bitStream;
-    private final FloorCurveDecoder d;
     public final int ch;
 
-    private final int submapNum;
+    private final SetupHeader setup;
     private final FloorConfig floor;
 
     public Floor0Data floor0Data;
     public Floor1Data floor1Data;
 
-    public FloorCurveData(FloorCurveDecoder d, int ch) throws IOException {
-        this.bitStream = d.bitStream;
-        this.d = d;
+    public FloorCurveData(SetupHeader setup, Mapping mapping, BitInputStream bitStream, int ch) throws IOException {
+        this.setup = setup;
+        this.bitStream = bitStream;
         this.ch = ch;
 
-        if (d.mapping.submaps() > 1 && d.mapping.mux() != null && d.mapping.mux().length > 0) {
-            this.submapNum = d.mapping.mux()[ch];
+        int submapNum;
+        if (mapping.submaps() > 1 && mapping.mux() != null && mapping.mux().length > 0) {
+            submapNum = mapping.mux()[ch];
         } else {
-            this.submapNum = 0;
+            submapNum = 0;
         }
 
-        int floorNum = d.mapping.floor()[submapNum];
-        this.floor = d.setup.floorConfigs[floorNum];
+        int floorNum = mapping.floor()[submapNum];
+        this.floor = setup.floorConfigs[floorNum];
         int floorType = floor.type;
         if (floorType == 0) {
             decodeFloor0();
@@ -51,7 +50,7 @@ public class FloorCurveData {
         if (amplitude > 0) {
             FloatArrayList coefficients = new FloatArrayList();
 
-            int bookNumBits = Helpers.ilog(floor0.f0_numBooks());
+            int bookNumBits = Helpers.ilog(floor0.f0_numBooks() - 1);
             int bookNum = bitStream.readBits(bookNumBits);
 
             if (bookNum >= floor0.f0_numBooks()) {
@@ -59,23 +58,19 @@ public class FloorCurveData {
             }
 
             int actualCodebookIdx = floor0.f0_bookList()[bookNum];
-            if (!Utils.verifyArrayIndex(actualCodebookIdx, d.setup.codebooks)) {
+            if (!Utils.verifyArrayIndex(actualCodebookIdx, setup.codebooks)) {
                 throw new VorbisStreamUndecodableException("Floor0 references invalid codebook slot.");
             }
 
-            Codebook targetBook = d.setup.codebooks[actualCodebookIdx];
+            Codebook targetBook = setup.codebooks[actualCodebookIdx];
 
             float last = 0.0f;
             while (coefficients.size() < floor0.f0_order()) {
                 float[] tempVector = targetBook.decodeVQ(bitStream);
-
                 for (float v : tempVector) {
-                    float accumulatedVal = v + last;
-                    coefficients.add(accumulatedVal);
-                }
-
-                if (tempVector.length > 0) {
-                    last += tempVector[tempVector.length - 1];
+                    last += v;
+                    coefficients.add(last);
+                    if (coefficients.size() >= floor0.f0_order()) break;
                 }
             }
 
@@ -120,7 +115,7 @@ public class FloorCurveData {
             int cval = 0;
             if (cbits > 0) {
                 int codeBookNr = floor1.classMasterbooks()[klass];
-                Codebook codebook = d.setup.codebooks[codeBookNr];
+                Codebook codebook = setup.codebooks[codeBookNr];
                 cval = codebook.getSymbolDecoder().decodeSymbol(bitStream);
             }
 
@@ -130,9 +125,8 @@ public class FloorCurveData {
                 cval = cval >>> cbits;
 
                 if (book >= 0) {
-                    Codebook subBook = d.setup.codebooks[book];
-                    int y = subBook.getSymbolDecoder().decodeSymbol(bitStream);
-                    floor1_Y[j + offset] = Math.clamp(y, 0, range);
+                    Codebook subBook = setup.codebooks[book];
+                    floor1_Y[j + offset] = subBook.getSymbolDecoder().decodeSymbol(bitStream);
                 } else {
                     floor1_Y[j + offset] = 0;
                 }

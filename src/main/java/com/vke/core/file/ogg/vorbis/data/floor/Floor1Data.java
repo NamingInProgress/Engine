@@ -4,6 +4,7 @@ import com.vke.core.file.ogg.vorbis.Helpers;
 import com.vke.core.file.ogg.vorbis.data.window.WindowData;
 
 import java.io.IOException;
+import java.util.Arrays;
 
 public class Floor1Data {
     public static final int[] RANGE_VALS = {256, 128, 86, 64};
@@ -24,17 +25,19 @@ public class Floor1Data {
         this.step2Flag = step2Flag;
         this.multiplier = multiplier;
         this.floorValues = floorValues;
+
+        if (!unused) {
+            sortArrays();
+        }
     }
 
-    public float[] compute(WindowData windowData) throws IOException {
+    public void computeAndMultiply(WindowData windowData, float[] dst, float[] buffer) throws IOException {
+        int n = windowData.n / 2;
         if (unused) {
-            return new float[windowData.n / 2];
+            return;
         }
 
-        sortArrays();
-        int n = windowData.n / 2;
-
-        float[] floor = new float[n];
+        Arrays.fill(buffer, 0, n, 0);
 
         int hx = 0;
         int hy = 0;
@@ -44,27 +47,17 @@ public class Floor1Data {
             if (step2Flag[i]) {
                 hy = finalY[i] * multiplier;
                 hx = xList[i];
-                Helpers.render_line(lx, ly, hx, hy, floor);
+                Helpers.render_line(lx, ly, hx, hy, buffer);
                 lx = hx;
                 ly = hy;
             }
         }
 
-        if (hx < n) {
-            Helpers.render_line(hx, hy, n, hy, floor);
-        }
+        Helpers.render_line(lx, ly, n, ly, buffer);
 
-        if (hx > n) {
-            //idk what to do here tbh
-            //https://xiph.org/vorbis/doc/Vorbis_I_spec.pdf
-            //step 2: curve synthesis -> pt. 14
+        for (int i = 0; i < n; i++) {
+            dst[i] *= Floor1InverseDbTable.VALUES[(int) buffer[i]];
         }
-
-        for (int i = 0; i < floor.length; i++) {
-            floor[i] = Floor1InverseDbTable.VALUES[(int) floor[i]];
-        }
-
-        return floor;
     }
 
     private void sortArrays() {

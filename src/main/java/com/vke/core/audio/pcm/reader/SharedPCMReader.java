@@ -2,7 +2,7 @@ package com.vke.core.audio.pcm.reader;
 
 import com.vke.core.audio.pcm.PCMInfo;
 
-//ONLY USE FOR PRELOADED AUDIO SOURCES OR IT WILL DRAIN PERFORMANCE
+//ONLY USE FOR PRELOADED AUDIO SOURCES OR IT WILL DRAIN PERFORMANCE OR NOT EVEN WORK AT ALL
 public class SharedPCMReader implements PCMReader {
     private final PCMReader inner;
     private final Object lock;

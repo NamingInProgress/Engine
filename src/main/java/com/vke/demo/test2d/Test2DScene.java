@@ -2,6 +2,7 @@ package com.vke.demo.test2d;
 
 import com.vke.Main;
 import com.vke.api.assets.r.R;
+import com.vke.api.audio.playback.PlayingAudio;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageTiling;
@@ -11,6 +12,7 @@ import com.vke.api.scene.Scene;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
+import com.vke.core.audio.playback2d.service.AudioManager2D;
 import com.vke.core.color.Color;
 import com.vke.core.color.RgbColor;
 import com.vke.core.file.deflate.decompress.huffman.HMSymbolDecoder;
@@ -38,6 +40,15 @@ public class Test2DScene extends Scene {
     public void onLoad() throws Exception {
         Main.STOPWATCH.stop();
         System.out.println("Loaded all the assets in " + Main.STOPWATCH.getMillis() + "ms");
+
+        AudioManager2D audio2d = context.service(Services.AUDIO_MANAGER_2D);
+        PlayingAudio audio1 = audio2d.play("vke:audio/Audio_test_german.ogg");
+        audio1.seek(17000);
+        audio1.setLooping(true);
+
+        PlayingAudio audio2 = audio2d.play("vke:audio/Audio_test_german.ogg");
+        audio2.setLooping(true);
+
         try {
             if (Utils.FALSE) {
                 this.texture = R.textures.get("vke:cubemaps/thisisgoodcode.exr").acquire(context);

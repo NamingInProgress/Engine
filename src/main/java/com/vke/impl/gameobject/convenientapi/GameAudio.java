@@ -6,11 +6,12 @@ import com.vke.core.Identifier;
 import com.vke.core.audio.playback3d.Ear;
 import com.vke.core.audio.playback3d.Speaker;
 import com.vke.core.audio.playback3d.service.AudioManager3D;
-import com.vke.core.audio.source.AudioClip;
+import com.vke.core.audio.clip.AudioClip;
 import com.vke.core.game.object.GameObject;
 import com.vke.core.game.object.GameObjectTransform;
 import com.vke.core.services2.Services;
 
+import java.io.IOException;
 import java.util.IdentityHashMap;
 
 public class GameAudio {
@@ -49,22 +50,22 @@ public class GameAudio {
         return speaker;
     }
 
-    public static synchronized PlayingAudio playAudio(GameObject target, AudioClip audio) {
+    public static synchronized PlayingAudio playAudio(GameObject target, AudioClip audio) throws IOException {
         Speaker speaker = setupSpeaker(target);
         return speaker.play(audio);
     }
 
-    public static synchronized PlayingAudio playAudio(GameObject target, AssetHandle<AudioClip> audio) {
+    public static synchronized PlayingAudio playAudio(GameObject target, AssetHandle<AudioClip> audio) throws IOException {
         Speaker speaker = setupSpeaker(target);
         return speaker.play(audio);
     }
 
-    public static synchronized PlayingAudio playAudio(GameObject target, Identifier audio) {
+    public static synchronized PlayingAudio playAudio(GameObject target, Identifier audio) throws IOException {
         Speaker speaker = setupSpeaker(target);
         return speaker.play(audio);
     }
 
-    public static synchronized PlayingAudio playAudio(GameObject target, String audio) {
+    public static synchronized PlayingAudio playAudio(GameObject target, String audio) throws IOException {
         Speaker speaker = setupSpeaker(target);
         return speaker.play(audio);
     }
