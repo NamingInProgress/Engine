@@ -25,7 +25,7 @@ public class VulkanRenderSystem extends RenderSystem {
     public VulkanRenderSystem(Context baseContext, VulkanRenderer renderer) {
         super(baseContext);
         this.renderer = renderer;
-        this.windowHandle = getEngine().getWindow().getHandle();
+        this.windowHandle = getEngine().getWindow().id().value();
     }
 
     @Override

@@ -48,8 +48,9 @@ public class Main {
         //engine.PROFILER = engine.service(Services.PROFILER);
 
         engine.setProperty(VkeProperties.WM_TRACE_LOGGER);
+        engine.setProperty(VkeProperties.EVENT_BUS_TRACE_LOGGER, "false");
         engine.setProperty(VkeProperties.DISABLE_CHECKSUMS);
-        engine.setProperty(VkeProperties.ASSETS_TRACE_LOGGER);
+//        engine.setProperty(VkeProperties.ASSETS_TRACE_LOGGER);
 
         STOPWATCH.start();
         engine.start(new SceneApp("main"));

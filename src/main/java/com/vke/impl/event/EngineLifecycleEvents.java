@@ -9,6 +9,8 @@ public class EngineLifecycleEvents {
      */
     public static class EngineReadyEvent implements Event { }
 
+    public static class PropertiesReadyEvent implements Event { }
+
     /**
      *  This event is VERY late in the engine
      */

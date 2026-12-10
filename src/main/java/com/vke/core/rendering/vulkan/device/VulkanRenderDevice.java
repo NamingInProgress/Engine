@@ -221,7 +221,7 @@ public class VulkanRenderDevice implements RenderDevice {
     private void setupSurface() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             LongBuffer pSurface = stack.mallocLong(1);
-            GLFWVulkan.glfwCreateWindowSurface(instance, engine.getWindow().getHandle(), null, pSurface);
+            GLFWVulkan.glfwCreateWindowSurface(instance, engine.getWindow().id().value(), null, pSurface);
             surface = pSurface.get(0);
         }
     }

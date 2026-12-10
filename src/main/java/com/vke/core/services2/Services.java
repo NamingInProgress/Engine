@@ -40,8 +40,8 @@ import com.vke.core.rendering.vulkan.service.VulkanRendererAPI;
 import com.vke.core.rendering.vulkan.shader.service.ShaderCompilerAPI;
 import com.vke.core.rendering.vulkan.shader.service.ShaderCompilerImpl;
 import com.vke.core.rendering.vulkan.service.VulkanRenderer;
-import com.vke.core.window.service.WindowManagerAPI;
-import com.vke.core.window.service.WindowManagerImpl;
+import com.vke.core.window2.service.GlfwWindowManager;
+import com.vke.core.window2.service.WindowManagerAPI;
 
 public class Services {
     public static final String RENDERER = "rnd";
@@ -81,7 +81,7 @@ public class Services {
         manager.registerNewService(AUDIO_MANAGER_2D, new AudioManager2DAPI(new AudioManager2DBaseImpl(engine)));
         manager.registerNewService(AUDIO_MANAGER_3D, new AudioManager3DAPI(new AudioManager3DBaseImpl(engine)));
         manager.registerNewService(AUDIO_MANAGER_MASTER, new AudioManagerMasterAPI(new AudioManagerMasterImpl(engine)));
-        manager.registerNewService(WINDOW_MANAGER, new WindowManagerAPI(new WindowManagerImpl(engine)));
+        manager.registerNewService(WINDOW_MANAGER, new WindowManagerAPI(new GlfwWindowManager(engine)));
         manager.registerNewService(FRAMABLE_MANAGER, new FramableManagerAPI(new FramableManagerImpl(engine)));
         manager.registerNewService(GRAPH_MANAGER, new GraphManagerAPI(new GraphManagerBaseImpl(engine)));
         manager.registerNewService(POST_PROCESS, new PostProcessManagerAPI(new PostProcessManagerBaseImpl(engine)));

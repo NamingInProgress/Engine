@@ -9,13 +9,14 @@ import com.vke.core.VKEngine;
 import com.vke.core.VkeProperties;
 import com.vke.core.logger.LoggerFactory;
 import com.vke.core.services2.Services;
+import com.vke.impl.event.EngineLifecycleEvents;
 import com.vke.utils.ReflectUtils;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.*;
 
-public class EventBusImpl extends ServiceImpl implements EventBus {
+public class EventBusImpl extends ServiceImpl implements EventBus, EventListener {
 
     private static final String HERE = "EventBus";
 
@@ -26,7 +27,10 @@ public class EventBusImpl extends ServiceImpl implements EventBus {
 
     public EventBusImpl(VKEngine engine) {
         super(Services.EVENT_BUS, engine);
+    }
 
+    @SubscribeEvent
+    public void onPropertiesReady(EngineLifecycleEvents.PropertiesReadyEvent ev) {
         if (VkeProperties.eventBusTraceLogger(engine)) {
             LOGGER.minimumLogLevel(LogLevel.TRACE);
         }
@@ -36,7 +40,7 @@ public class EventBusImpl extends ServiceImpl implements EventBus {
     public void register(EventListener listener) {
         List<Method> subscribers = ReflectUtils.getAnnotatedMethods(listener.getClass(), SubscribeEvent.class);
 
-        LOGGER.trace("Registering event listener (class: %s, object: %s)", listener.getClass().getName(), listener);
+        LOGGER.trace("Registering event listener (class: %s, object: %s)", listener.getClass().getSimpleName(), listener);
 
         for (Method subscriber : subscribers) {
             Class<?>[] params = subscriber.getParameterTypes();
@@ -55,7 +59,7 @@ public class EventBusImpl extends ServiceImpl implements EventBus {
 
                 try {
                     listeners.add(new CallableHandler(listener, priority, ReflectUtils.asMethodHandle(subscriber)));
-                    LOGGER.trace("Registered event listener for event %s on class %s", clazz.getName(), listener.getClass().getName());
+                    LOGGER.trace("\tRegistered event listener for event %s on class %s", clazz.getSimpleName(), listener.getClass().getSimpleName());
                 } catch (IllegalAccessException e) {
                     engine.throwException(e, HERE);
                 }
@@ -73,7 +77,7 @@ public class EventBusImpl extends ServiceImpl implements EventBus {
     public void remove(EventListener listener) {
         List<Method> subscribers = ReflectUtils.getAnnotatedMethods(listener.getClass(), SubscribeEvent.class);
 
-        LOGGER.trace("Removing registered event listener (class: %s, object: %s)", listener.getClass().getName(), listener);
+        LOGGER.trace("Removing event listener (class: %s, object: %s)", listener.getClass().getSimpleName(), listener);
 
         for (Method subscriber : subscribers) {
             Class<?>[] params = subscriber.getParameterTypes();
@@ -87,7 +91,7 @@ public class EventBusImpl extends ServiceImpl implements EventBus {
                 Class<? extends Event> eventClass = (Class<? extends Event>) params[0];
                 handlers.getOrDefault(eventClass, new ArrayList<>())
                         .remove(new CallableHandler(listener, 0, null));
-                LOGGER.trace("Removied registered event listener for event %s on class %s", eventClass.getName(), listener.getClass().getName());
+                LOGGER.trace("\tRemovied event listener for event %s on class %s", eventClass.getSimpleName(), listener.getClass().getSimpleName());
             } else {
                 engine.throwException(new IllegalArgumentException("The provided argument in method %s is not a valid event".formatted(subscriber.getName())), HERE);
             }
@@ -140,7 +144,7 @@ public class EventBusImpl extends ServiceImpl implements EventBus {
 
     @Override
     protected void onInitialize() {
-
+        register(this);
     }
 
     @Override

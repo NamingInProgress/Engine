@@ -1,17 +1,17 @@
 package com.vke.core.input.mouse;
 
-import com.vke.api.window.Window;
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
+import com.vke.api.event2.SubscribeEvent;
+import com.vke.api.window2.Action;
 import com.vke.core.VKEngine;
 import com.vke.core.input.PressableState;
-import com.vke.core.window.GlfwWindow;
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWCursorPosCallback;
-import org.lwjgl.glfw.GLFWMouseButtonCallback;
-import org.lwjgl.glfw.GLFWScrollCallback;
+import com.vke.core.services2.Services;
+import com.vke.core.window2.WindowEvents;
 
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class MouseInputImpl implements MouseInput {
+public class MouseInputImpl implements MouseInput, EventListener {
     private final VKEngine engine;
     private final MousePositionState positionState;
     private final MouseScrollState scrollState;
@@ -32,33 +32,28 @@ public class MouseInputImpl implements MouseInput {
 
         this.buttonListeners = new CopyOnWriteArrayList<>();
 
-        Window window = engine.getWindow();
-        long windowHandle = window.getHandle();
-        GLFW.glfwSetCursorPosCallback(windowHandle, new GLFWCursorPosCallback() {
-            @Override
-            public void invoke(long hwmd, double x, double y) {
-                positionState.setXY(x, window.getSize().height() - y);
-            }
-        });
+        EventBus bus = engine.service(Services.EVENT_BUS);
+        bus.register(this);
+    }
 
-        GLFW.glfwSetMouseButtonCallback(windowHandle, new GLFWMouseButtonCallback() {
-            @Override
-            public void invoke(long window, int glfwButton, int action, int mods) {
-                Button button = Button.fromGlfw(glfwButton);
-                if (action == GLFW.GLFW_PRESS) {
-                    onPress(button);
-                } else if (action == GLFW.GLFW_RELEASE) {
-                    onRelease(button);
-                }
-            }
-        });
+    @SubscribeEvent
+    public void onMouseMove(WindowEvents.WindowMouseMoveEvent e) {
+        // TODO: Fucking obliterate this shit when i redo vulkan
+        positionState.setXY(e.x, e.window.getHeight() - e.y);
+    }
 
-        GLFW.glfwSetScrollCallback(windowHandle, new GLFWScrollCallback() {
-            @Override
-            public void invoke(long window, double dx, double dy) {
-                scrollState.setDxDy(dx, dy);
-            }
-        });
+    @SubscribeEvent
+    public void onMouseClick(WindowEvents.WindowMouseClickedEvent e) {
+        if (e.action == Action.Press) {
+            onPress(e.button);
+        } else if (e.action == Action.Release) {
+            onRelease(e.button);
+        }
+    }
+
+    @SubscribeEvent
+    public void onMouseScroll(WindowEvents.WindowMouseScrollEvent e) {
+        scrollState.setDxDy(e.dx, e.dy);
     }
 
     @Override

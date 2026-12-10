@@ -1,6 +1,7 @@
 package com.vke.impl.gameobject.controller;
 
-import com.vke.api.window.Window;
+import com.vke.api.window2.CursorState;
+import com.vke.api.window2.Window;
 import com.vke.core.Context;
 import com.vke.core.game.object.GameObject;
 import com.vke.core.game.object.GameObjectTransform;
@@ -113,7 +114,7 @@ public class FreecamController extends AbstractGameObjectController {
     public void setAttachedObject(GameObject object) {
         super.setAttachedObject(object);
         if (object != null) {
-            window.hideCursor();
+            window.setCursorState(CursorState.Hidden);
         }
     }
 

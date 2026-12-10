@@ -1,7 +1,8 @@
 package com.vke.demo;
 
 import com.vke.api.scene.Scene;
-import com.vke.api.window.Window;
+import com.vke.api.window2.CursorState;
+import com.vke.api.window2.Window;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
 import com.vke.core.color.RgbColor;
@@ -192,13 +193,13 @@ public class DemoScene extends Scene {
         }
 
         if (keyToggleCursor.wasJustPressed()) {
-            lockedCursor = !lockedCursor;
             Window window = context.getEngine().getWindow();
             if (lockedCursor) {
-                window.showCursor();
+                window.setCursorState(CursorState.Normal);
             } else {
-                window.hideCursor();
+                window.setCursorState(CursorState.Hidden);
             }
+            lockedCursor = !lockedCursor;
         }
 
         if (keyLogCamera.wasJustPressed()) {

@@ -4,7 +4,8 @@ import com.vke.api.app.App;
 import com.vke.api.app.Version;
 import com.vke.api.event2.EventBus;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
-import com.vke.api.window.Window;
+import com.vke.api.window2.Window;
+import com.vke.api.window2.WindowConfig;
 import com.vke.core.framable.service.FramableManager;
 import com.vke.core.mesh.MeshPrefab;
 import com.vke.api.logger.Logger;
@@ -17,12 +18,16 @@ import com.vke.core.profiler.service.Profiler;
 import com.vke.core.services2.ServiceManager;
 import com.vke.core.profiler.DummyProfilerImpl;
 import com.vke.core.services2.Services;
-import com.vke.core.window.service.WindowManager;
 import com.vke.api.app.Namespace;
+import com.vke.core.window2.service.WindowManager;
 import com.vke.impl.event.EngineLifecycleEvents;
 import com.vke.utils.iter.Iter;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.system.Configuration;
 
 import java.util.*;
+
+import static org.lwjgl.glfw.GLFW.glfwPollEvents;
 
 public class VKEngine extends Context {
     public static final String VKE_NAMESPACE = "vke";
@@ -75,9 +80,11 @@ public class VKEngine extends Context {
     }
 
     public void start(App app) {
+        bus.fire(new EngineLifecycleEvents.PropertiesReadyEvent());
+
         framableManager.registerFramable(app);
 
-        this.window = windowManager.createWindow(createInfo.windowCreateInfo);
+        this.window = windowManager.createWindow(WindowConfig.defaults());
 
         this.app = app;
         AppLifecycleEvents.PreLoad event = new AppLifecycleEvents.PreLoad(app);
@@ -92,6 +99,14 @@ public class VKEngine extends Context {
 
         this.window.show();
 
+        while (!GLFW.glfwWindowShouldClose(window.id().value())) {
+            if (window.getOpenState() != Window.OpenWindowState.Minimized) {
+                framableManager.handlePossibleFrame();
+            }
+
+            glfwPollEvents();
+        }
+
         renderer.beforeTerminate();
         free();
     }
@@ -103,9 +118,8 @@ public class VKEngine extends Context {
 
         bus.fire(new EngineLifecycleEvents.EngineCloseEvent());
 
-        serviceManager.free();
         window.requestClose();
-        window.cleanUp();
+        serviceManager.free();
     }
 
     public Window getWindow() {

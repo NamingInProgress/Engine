@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class LoggerFactory {
 
     static {
-        init(new LoggerConfig(LogLevel.TRACE), List.of(new ConsoleOutput(System.out)));
+        init(new LoggerConfig(LogLevel.DEBUG), List.of(new ConsoleOutput(System.out)));
     }
 
     private static final Map<String, CoreLogger> LOGGERS = new ConcurrentHashMap<>();

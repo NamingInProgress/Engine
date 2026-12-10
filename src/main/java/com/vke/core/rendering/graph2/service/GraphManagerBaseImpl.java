@@ -10,7 +10,7 @@ import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.services2.ScopedServiceImpl;
-import com.vke.api.window.Window;
+import com.vke.api.window2.Window;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
@@ -52,9 +52,9 @@ public class GraphManagerBaseImpl extends ScopedServiceImpl<GraphManagerScopedIm
         rebuildGraphs();
     }
 
-    public void queueRebuild(Window.Size newSize) {
+    public void queueRebuild(int w, int h) {
         for (RenderGraph g : graphs.values()) {
-            g.rebuild(newSize.width(), newSize.height());
+            g.rebuild(w, h);
         }
     }
 
@@ -79,7 +79,7 @@ public class GraphManagerBaseImpl extends ScopedServiceImpl<GraphManagerScopedIm
 
     @Override
     public void rebuildGraphs() {
-        queueRebuild(engine.getWindow().getSize());
+        queueRebuild(engine.getWindow().getWidth(), engine.getWindow().getHeight());
     }
 
     @Override

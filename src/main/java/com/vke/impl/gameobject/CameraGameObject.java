@@ -5,7 +5,7 @@ import com.vke.api.event2.EventListener;
 import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
-import com.vke.api.window.Window;
+import com.vke.api.window2.Window;
 import com.vke.api.window.WindowResizeEvent;
 import com.vke.core.Context;
 import com.vke.core.ecs.CRef;
@@ -15,6 +15,7 @@ import com.vke.core.game.object.GameObject;
 import com.vke.core.game.object.GameObjectTransform;
 import com.vke.core.game.object.RestrictedGameObject;
 import com.vke.core.services2.Services;
+import com.vke.core.window2.WindowEvents;
 import com.vke.impl.ecs.TransformC;
 import com.vke.impl.ecs.camera.CameraC;
 import org.joml.Matrix4f;
@@ -43,12 +44,13 @@ public class CameraGameObject extends AbstractGameObject implements RestrictedGa
     public void onSpawned() {
         this.cameraComponentRef = ecs.obtainComponentReference(entityId, CameraC.ID);
         Window window = ctx.getEngine().getWindow();
-        Window.Size size = window.getSize();
-        onWindowResize(new WindowResizeEvent(window, size.width(), size.height()));
+        //onWindowResize(new WindowResizeEvent(window, window.getWidth(), window.getHeight()));
+        onWindowResize(new WindowEvents.WindowSetSizeEvent(window, window.getWidth(), window.getHeight(),
+                window.getWidth(), window.getHeight()));
     }
 
     @SubscribeEvent
-    public void onWindowResize(WindowResizeEvent event) {
+    public void onWindowResize(WindowEvents.WindowSetSizeEvent event) {
         //PLEASE BRO I hate these one-liners with the generic
         RenderSystem sys = ctx.<Renderer>service(Services.RENDERER).renderSystem();
         CameraC c = cameraComponentRef.getComponent();
@@ -92,8 +94,9 @@ public class CameraGameObject extends AbstractGameObject implements RestrictedGa
         c.isOrtho[cameraComponentRef.getIndex()] = ortho;
 
         Window window = ctx.getEngine().getWindow();
-        Window.Size size = window.getSize();
-        onWindowResize(new WindowResizeEvent(window, size.width(), size.height()));
+//        onWindowResize(new WindowResizeEvent(window, window.getWidth(), window.getHeight()));
+        onWindowResize(new WindowEvents.WindowSetSizeEvent(window, window.getWidth(), window.getHeight(),
+                window.getWidth(), window.getHeight()));
     }
 
     public boolean isOrtho() {

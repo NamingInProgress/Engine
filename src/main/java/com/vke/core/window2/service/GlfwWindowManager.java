@@ -1,8 +1,8 @@
 package com.vke.core.window2.service;
 
-import com.vke.api.event.EventBus;
-import com.vke.api.event.EventListener;
-import com.vke.api.event.SubscribeEvent;
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
+import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.logger.LogLevel;
 import com.vke.api.logger.Logger;
 import com.vke.api.services2.ServiceImpl;
@@ -106,7 +106,7 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
 
         LOGGER.trace("Created new GLFW Window with id %d", id.value());
 
-        bus.fire(new WindowEvents.WindowCreateEvent(window, id, config));
+        bus.fire(new WindowEvents.WindowCreateEvent(window, config));
 
         return window;
     }
@@ -116,7 +116,7 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
         Window w = windows.get(id);
 
         if (w != null) {
-            boolean alive = bus.fire(new WindowEvents.WindowCloseEvent(w, id));
+            boolean alive = bus.fire(new WindowEvents.WindowCloseEvent(w));
 
             if (!alive) {
                 LOGGER.trace("Cancelled the window close event for id: " + id);

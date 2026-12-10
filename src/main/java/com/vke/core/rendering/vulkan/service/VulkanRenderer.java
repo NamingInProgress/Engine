@@ -24,7 +24,7 @@ import com.vke.core.rendering.DefaultRenderAssets;
 import com.vke.api.rendering.vulkan.descriptors2.handles.UniformHandle;
 import com.vke.api.rendering.vulkan.descriptors2.handles.buf.BufferHandle;
 import com.vke.api.services2.ServiceImpl;
-import com.vke.api.window.Window;
+import com.vke.api.window2.Window;
 import com.vke.core.Context;
 import com.vke.core.EngineCreateInfo;
 import com.vke.core.VKEngine;
@@ -111,6 +111,7 @@ public class VulkanRenderer extends ServiceImpl implements Renderer, Framable {
     public VulkanRenderer(Context context, EngineCreateInfo createInfo) {
         super(Services.RENDERER, context.getEngine());
         Configuration.STACK_SIZE.set(256);
+
         this.engine = context.getEngine();
         this.baseContext = context;
         this.createInfo = createInfo;
@@ -130,7 +131,8 @@ public class VulkanRenderer extends ServiceImpl implements Renderer, Framable {
 
         this.device = new VulkanRenderDevice(ctx);
         this.bindlessTexturesCount = calculateBindlessTexturesCount();
-        this.swapchain = device.createSwapchain(new Swapchain.Description(createInfo.vsync, engine.getWindow().getHandle()));
+        // TODO: Change the .id.value hack, it only works because the id is the GLFW windows handle
+        this.swapchain = device.createSwapchain(new Swapchain.Description(createInfo.vsync, engine.getWindow().id().value()));
 
         this.frameCounter = new FrameCounter(createInfo.vulkanCreateInfo.framesInFlight);
         this.imagesInFlight = new VulkanFence[this.swapchain.getImageCount()];
@@ -226,8 +228,8 @@ public class VulkanRenderer extends ServiceImpl implements Renderer, Framable {
         PROFILER.end();
 
         Window window = baseContext.getEngine().getWindow();
-        int width = window.getSize().width();
-        int height = window.getSize().height();
+        int width = window.getWidth();
+        int height = window.getHeight();
 
         Scissor sc = new Scissor(0, 0, width, height);
         Viewport wp = new Viewport(0, 0, width, height);

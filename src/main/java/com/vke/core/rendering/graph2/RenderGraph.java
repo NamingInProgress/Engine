@@ -6,7 +6,7 @@ import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
 import com.vke.api.scene.Scene;
-import com.vke.api.window.Window;
+import com.vke.api.window2.Window;
 import com.vke.core.Identifier;
 import com.vke.core.rendering.graph2.parse.RenderPassReconstructor;
 import com.vke.core.rendering.graph2.renderpass.DataRenderPass;
@@ -56,8 +56,8 @@ public class RenderGraph {
             renderPass.onLoad();
         }
 
-        Window.Size size = sys.getEngine().getWindow().getSize();
-        rebuild(size.width(), size.height());
+        Window window = sys.getEngine().getWindow();
+        rebuild(window.getWidth(), window.getHeight());
     }
 
     private RenderPass createInstance(RenderPass.Def def) {

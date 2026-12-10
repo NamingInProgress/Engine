@@ -4,7 +4,8 @@ import com.vke.api.assets.r.R;
 import com.vke.api.rendering.pbr.BaseLayer;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.api.scene.Scene;
-import com.vke.api.window.Window;
+import com.vke.api.window2.CursorState;
+import com.vke.api.window2.Window;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
 import com.vke.core.color.RgbColor;
@@ -137,19 +138,6 @@ public class PbrTestScene extends Scene {
         keyToggleCursor = keyboard.key(Key.T);
         keyEsc = keyboard.key(Key.ESCAPE);
         keyLogCamera = keyboard.key(Key.J);
-
-        Window window = context.getEngine().getWindow();
-        keyboard.key(Key.F11).listen(newState -> {
-            if (newState == PressableState.State.JustPressed) {
-                Window.OpenWindowState winState = window.getOpenState();
-                if (winState != Window.OpenWindowState.Fullscreen) {
-                    winState = Window.OpenWindowState.Fullscreen;
-                } else {
-                    winState = Window.OpenWindowState.Normal;
-                }
-                window.setOpenState(winState);
-            }
-        });
     }
 
     @Override
@@ -167,13 +155,13 @@ public class PbrTestScene extends Scene {
         }
 
         if (keyToggleCursor.wasJustPressed()) {
-            lockedCursor = !lockedCursor;
             Window window = context.getEngine().getWindow();
             if (lockedCursor) {
-                window.showCursor();
+                window.setCursorState(CursorState.Normal);
             } else {
-                window.hideCursor();
+                window.setCursorState(CursorState.Hidden);
             }
+            lockedCursor = !lockedCursor;
         }
 
         if (keyLogCamera.wasJustPressed()) {

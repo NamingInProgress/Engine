@@ -1,8 +1,14 @@
 package com.vke.core.input.keyboard;
 
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
+import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.framable.Framable;
+import com.vke.api.window2.Action;
 import com.vke.core.VKEngine;
 import com.vke.core.input.PressableState;
+import com.vke.core.services2.Services;
+import com.vke.core.window2.WindowEvents;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWCharCallback;
 import org.lwjgl.glfw.GLFWKeyCallback;
@@ -10,14 +16,13 @@ import org.lwjgl.glfw.GLFWKeyCallback;
 import java.util.HashSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class KeyboardInputImpl implements Framable, KeyboardInput {
+public class KeyboardInputImpl implements Framable, KeyboardInput, EventListener {
     private static final int KEY_AMOUNT = Key.values().length;
     private final SingleKeyState[] keyStates;
 
     private final CopyOnWriteArrayList<KeyListener> listeners;
 
     private final HashSet<KeyStrokeImpl> keyStrokes;
-
 
     public KeyboardInputImpl(VKEngine engine) {
         this.keyStates = new SingleKeyState[KEY_AMOUNT];
@@ -28,25 +33,22 @@ public class KeyboardInputImpl implements Framable, KeyboardInput {
 
         this.keyStrokes = new HashSet<>();
 
-        long window = engine.getWindow().getHandle();
-        GLFW.glfwSetKeyCallback(window, new GLFWKeyCallback() {
-            @Override
-            public void invoke(long window, int glfwKey, int scan, int action, int mods) {
-                Key key = Key.fromGlfw(glfwKey);
-                if (action == GLFW.GLFW_PRESS) {
-                    onPress(key);
-                } else if (action == GLFW.GLFW_RELEASE) {
-                    onRelease(key);
-                }
-            }
-        });
+        EventBus bus = engine.service(Services.EVENT_BUS);
+        bus.register(this);
+    }
 
-        GLFW.glfwSetCharCallback(window, new GLFWCharCallback() {
-            @Override
-            public void invoke(long window, int codepointUTF32) {
-                onType(codepointUTF32);
-            }
-        });
+    @SubscribeEvent
+    public void onKeyPressed(WindowEvents.WindowKeyEvent e) {
+        if (e.action == Action.Press) {
+            onPress(e.key);
+        } else if (e.action == Action.Release) {
+            onRelease(e.key);
+        }
+    }
+
+    @SubscribeEvent
+    public void onCharInput(WindowEvents.WindowCharEvent e) {
+        onType(e.codepointUTF32);
     }
 
     @Override
