@@ -25,16 +25,6 @@ public class IMDCT {
         }
     }
 
-    public static float[] referenceIMDCT(float[] spectrum, int n) {
-        float[] output = new float[n];
-        for (int p = 0; p < n; p++) {
-            double sum = 0;
-            for (int m = 0; m < n / 2; m++) sum += spectrum[m] * Math.cos(Math.PI / (2.0 * n) * (2 * p + 1 + n / 2.0) * (2 * m + 1));
-            output[p] = (float) (sum * n / 4.0);
-        }
-        return output;
-    }
-
     //based on here: https://media.taricorp.net/eusipco_corrected.pdf
     public static float[] compute(float[] spectrum, int n, TwiddleFactors tf) {
         int n2 = n / 2;
@@ -172,15 +162,15 @@ public class IMDCT {
         float[] result = new float[n];
 
         for (int k = 0; k < n4; k++) {
-            result[k] = n4 * x[k + n4];
+            result[k] = 0.5f * x[k + n4];
         }
 
         for (int k = n4; k < n34; k++) {
-            result[k] = -n4 * x[n34 - k - 1];
+            result[k] = -0.5f * x[n34 - k - 1];
         }
 
         for (int k = n34; k < n; k++) {
-            result[k] = -n4 * x[k - n34];
+            result[k] = -0.5f * x[k - n34];
         }
 
         return result;

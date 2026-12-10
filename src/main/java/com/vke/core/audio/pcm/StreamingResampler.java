@@ -1,42 +1,64 @@
 package com.vke.core.audio.pcm;
 
-public final class StreamingResampler {
-    private final int targetRate;
+import java.util.Arrays;
 
-    public StreamingResampler(int targetRate) {
-        this.targetRate = targetRate;
+/**
+ * Linear resampler for streamed pcm in [frame][channel] layout.
+ * <p>
+ * The state (read position and the last frame of the previous chunk) is carried over between calls, so the
+ * output is identical no matter how the input is split into chunks. A stateless version restarts the interpolation
+ * at every chunk border, which is audible as a buzz when chunks are small (vorbis short blocks are only 64 frames).
+ */
+public final class StreamingResampler {
+    //source frames consumed per output frame
+    private final double step;
+
+    //last frame of the previous chunk, sits at source index -1 relative to the next chunk
+    private float[] previousFrame;
+
+    //position of the next output frame in source coordinates, relative to the start of the next chunk
+    private double position;
+
+    public StreamingResampler(int sourceRate, int targetRate) {
+        this.step = (double) sourceRate / targetRate;
     }
 
-    public int resample(float[][] out, float[][] pcm, int offset, int length, int sourceRate, int channels) {
-        if (sourceRate == targetRate) {
-            System.arraycopy(pcm, offset, out, 0, length);
-            return length;
+    /**
+     * Resamples one chunk. Frames that need data from the next chunk are held back until it arrives.
+     *
+     * @return the resampled frames of this chunk, may be empty
+     */
+    public float[][] resample(float[][] chunk) {
+        int length = chunk.length;
+        if (length == 0) {
+            return new float[0][];
         }
 
-        double ratio = (double) targetRate / sourceRate;
-        double invRatio = (double) sourceRate / targetRate;
-        int outFrames = (int) Math.round(length * ratio);
-        int maxFrame = offset + length - 1;
+        int channels = chunk[0].length;
+        int maxOut = (int) Math.ceil((length - position) / step) + 1;
+        float[][] out = new float[Math.max(maxOut, 0)][];
+        int produced = 0;
 
-        for (int e = 0; e < outFrames; e++) {
-            double srcPos = offset + e * invRatio;
-            int lowFrame = (int) srcPos;
-            int highFrame = lowFrame + 1;
-            if (highFrame > maxFrame) {
-                highFrame = maxFrame;
-            }
-            float t = (float) (srcPos - lowFrame);
+        //an output frame can be produced while both neighbours (low, low + 1) are available in this chunk
+        while (Math.floor(position) + 1 <= length - 1) {
+            int low = (int) Math.floor(position);
+            float t = (float) (position - low);
 
-            float[] lowRow = pcm[lowFrame];
-            float[] highRow = pcm[highFrame];
-            float[] outRow = out[e];
+            float[] lowFrame = low >= 0 ? chunk[low] : previousFrame;
+            float[] highFrame = chunk[low + 1];
 
+            float[] frame = new float[channels];
             for (int c = 0; c < channels; c++) {
-                float a = lowRow[c];
-                outRow[c] = a + t * (highRow[c] - a);
+                float a = lowFrame[c];
+                frame[c] = a + t * (highFrame[c] - a);
             }
+            out[produced++] = frame;
+            position += step;
         }
 
-        return outFrames;
+        position -= length;
+        previousFrame = chunk[length - 1];
+
+        return produced == out.length ? out : Arrays.copyOf(out, produced);
     }
 }

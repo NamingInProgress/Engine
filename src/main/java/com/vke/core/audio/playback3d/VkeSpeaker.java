@@ -7,7 +7,7 @@ import com.vke.core.Context;
 import com.vke.core.Identifier;
 import com.vke.core.audio.pcm.reader.PCMReader;
 import com.vke.core.audio.playback.PlaybackState;
-import com.vke.core.audio.source.AudioClip;
+import com.vke.core.audio.clip.AudioClip;
 import com.vke.core.game.object.GameObjectTransform;
 import com.vke.utils.Stopwatch;
 

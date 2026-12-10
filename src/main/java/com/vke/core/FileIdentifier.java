@@ -7,6 +7,8 @@ import com.vke.core.serializer.LoadException;
 import com.vke.core.serializer.SaveException;
 import com.vke.utils.Utils;
 import com.vke.utils.io.FileUtils;
+import com.vke.utils.io.RandomAccessFilePoweredSeekableInputStream;
+import com.vke.utils.io.SeekableInputStream;
 import com.vke.utils.iter.Iter;
 import com.vke.utils.iter.helpers.option.Option;
 
@@ -128,6 +130,14 @@ public class FileIdentifier {
             return getClass().getClassLoader().getResourceAsStream(path.getCombinedPath());
         } else {
             return new FileInputStream(toPath().toFile());
+        }
+    }
+
+    public SeekableInputStream openSeekableInputStream() throws IOException {
+        if (isJavaEmbed) {
+            throw new UnsupportedOperationException("cba");
+        } else {
+            return new RandomAccessFilePoweredSeekableInputStream(new RandomAccessFile(toPath().toFile(), "r"));
         }
     }
 

@@ -2,6 +2,7 @@ package com.vke.demo.test2d;
 
 import com.vke.Main;
 import com.vke.api.assets.r.R;
+import com.vke.api.audio.playback.PlayingAudio;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageTiling;
@@ -41,7 +42,9 @@ public class Test2DScene extends Scene {
         System.out.println("Loaded all the assets in " + Main.STOPWATCH.getMillis() + "ms");
 
         AudioManager2D audio2d = context.service(Services.AUDIO_MANAGER_2D);
-        audio2d.play("vke:audio/Audio_test_german.ogg");
+        PlayingAudio audio = audio2d.play("vke:audio/Audio_test_german.ogg");
+        audio.seek(17000);
+        audio.setLooping(true);
 
         try {
             if (Utils.FALSE) {

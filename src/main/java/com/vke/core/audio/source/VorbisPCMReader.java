@@ -6,64 +6,87 @@ import com.vke.core.audio.pcm.reader.PCMReader;
 import com.vke.core.audio.playback.PlaybackState;
 import com.vke.core.file.ogg.vorbis.VorbisDecoder;
 
+import java.io.EOFException;
 import java.io.IOException;
 
 public class VorbisPCMReader implements PCMReader {
-    private long position;
-    private final VorbisDecoder decoder;
-    private final StreamingResampler resampler;
-    private final PCMInfo info;
+    private static final float[][] SILENCE = new float[0][];
 
-    private float[][] pending;
+    private final VorbisDecoder decoder;
+    private final PCMInfo info;
+    private final StreamingResampler resampler;
+
+    private long position;
+
+    private float[][] pending = SILENCE;
     private int pendingPos;
-    private boolean failed;
+    private boolean finished;
 
     public VorbisPCMReader(VorbisDecoder decoder) throws IOException {
         this.decoder = decoder;
         this.info = decoder.decodeMeta();
-        this.resampler = new StreamingResampler(PlaybackState.SAMPLE_RATE);
+
+        if (info.sampleRate == PlaybackState.SAMPLE_RATE) {
+            this.resampler = null;
+        } else {
+            this.resampler = new StreamingResampler(info.sampleRate, PlaybackState.SAMPLE_RATE);
+        }
     }
 
     @Override
     public int fetchFrames(float[][] dst, int dstPos, int frames) {
-        int written = 0;
         int maxFrames = Math.min(frames, dst.length - dstPos);
-        while (written < maxFrames) {
-            if (pending == null || pendingPos >= pending.length) {
-                if (failed) break;
-                try {
-                    float[][] decoded = decoder.decodeAudioPacket();
-                    if (decoded == null || decoded.length == 0 || decoded[0] == null || decoded[0].length == 0) break;
-                    int channels = decoded.length;
-                    int srcFrames = decoded[0].length;
-                    float[][] frameMajor = new float[srcFrames][channels];
-                    for (int f = 0; f < srcFrames; f++) for (int c = 0; c < channels; c++) frameMajor[f][c] = decoded[c][f];
-                    int outFrames = info.sampleRate == PlaybackState.SAMPLE_RATE ? srcFrames : (int) Math.round(srcFrames * ((double) PlaybackState.SAMPLE_RATE / info.sampleRate));
-                    pending = new float[outFrames][channels];
-                    pendingPos = 0;
-                    if (info.sampleRate == PlaybackState.SAMPLE_RATE) System.arraycopy(frameMajor, 0, pending, 0, srcFrames);
-                    else {
-                        int produced = resampler.resample(pending, frameMajor, 0, srcFrames, info.sampleRate, channels);
-                        if (produced < pending.length) pending = java.util.Arrays.copyOf(pending, produced);
-                    }
-                } catch (IOException e) {
-                    failed = true;
-                    break;
-                }
-            }
-            if (pendingPos >= pending.length) break;
+        int written = 0;
+
+        while (written < maxFrames && fillPending()) {
             int count = Math.min(maxFrames - written, pending.length - pendingPos);
             System.arraycopy(pending, pendingPos, dst, dstPos + written, count);
             pendingPos += count;
             written += count;
         }
+
         position += written;
         return written;
     }
 
+    private boolean fillPending() {
+        while (pendingPos >= pending.length) {
+            if (finished) {
+                return false;
+            }
+
+            float[][] decoded;
+            try {
+                decoded = decoder.decodeAudioPacket();
+            } catch (IOException e) {
+                finished = true;
+                return false;
+            }
+
+            if (decoded == null) {
+                finished = true;
+                return false;
+            }
+
+            pending = resampler == null ? decoded : resampler.resample(decoded);
+            pendingPos = 0;
+        }
+        return true;
+    }
+
     @Override
     public void seek(long frame) {
-        this.position = frame;
+        try {
+            decoder.seek(frame);
+            //todo maybe fix the resampler
+            this.position = frame;
+            pending = SILENCE;
+            pendingPos = 0;
+            finished = false;
+        } catch (IOException e) {
+            System.err.println("illegal seek to frame " + frame);
+            e.printStackTrace();
+        }
     }
 
     @Override

@@ -1,4 +1,4 @@
-package com.vke.core.audio.source;
+package com.vke.core.audio.clip;
 
 import com.vke.core.audio.pcm.reader.PCMReader;
 

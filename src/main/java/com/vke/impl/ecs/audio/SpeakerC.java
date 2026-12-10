@@ -5,7 +5,7 @@ import com.vke.api.audio.playback.PlayingAudio;
 import com.vke.core.Identifier;
 import com.vke.core.audio.playback3d.Speaker;
 import com.vke.core.audio.playback3d.service.AudioManager3D;
-import com.vke.core.audio.source.AudioClip;
+import com.vke.core.audio.clip.AudioClip;
 import com.vke.core.ecs.component.Component;
 import pl.epsi.EcsComponent;
 

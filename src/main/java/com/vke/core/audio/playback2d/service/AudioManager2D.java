@@ -4,7 +4,7 @@ import com.vke.api.assets.AssetHandle;
 import com.vke.api.audio.playback.PlayingAudio;
 import com.vke.api.services2.Service;
 import com.vke.core.Identifier;
-import com.vke.core.audio.source.AudioClip;
+import com.vke.core.audio.clip.AudioClip;
 
 public interface AudioManager2D extends Service {
     PlayingAudio play(AudioClip audio);

@@ -1,0 +1,346 @@
+diff --git a/src/main/java/com/vke/core/audio/pcm/StreamingResampler.java b/src/main/java/com/vke/core/audio/pcm/StreamingResampler.java
+index 51af71f..be0f485 100644
+--- a/src/main/java/com/vke/core/audio/pcm/StreamingResampler.java
++++ b/src/main/java/com/vke/core/audio/pcm/StreamingResampler.java
+@@ -1,42 +1,64 @@
+ package com.vke.core.audio.pcm;
+ 
++import java.util.Arrays;
++
++/**
++ * Linear resampler for streamed pcm in [frame][channel] layout.
++ * <p>
++ * The state (read position and the last frame of the previous chunk) is carried over between calls, so the
++ * output is identical no matter how the input is split into chunks. A stateless version restarts the interpolation
++ * at every chunk border, which is audible as a buzz when chunks are small (vorbis short blocks are only 64 frames).
++ */
+ public final class StreamingResampler {
+-    private final int targetRate;
++    //source frames consumed per output frame
++    private final double step;
++
++    //last frame of the previous chunk, sits at source index -1 relative to the next chunk
++    private float[] previousFrame;
++
++    //position of the next output frame in source coordinates, relative to the start of the next chunk
++    private double position;
+ 
+-    public StreamingResampler(int targetRate) {
+-        this.targetRate = targetRate;
++    public StreamingResampler(int sourceRate, int targetRate) {
++        this.step = (double) sourceRate / targetRate;
+     }
+ 
+-    public int resample(float[][] out, float[][] pcm, int offset, int length, int sourceRate, int channels) {
+-        if (sourceRate == targetRate) {
+-            System.arraycopy(pcm, offset, out, 0, length);
+-            return length;
++    /**
++     * Resamples one chunk. Frames that need data from the next chunk are held back until it arrives.
++     *
++     * @return the resampled frames of this chunk, may be empty
++     */
++    public float[][] resample(float[][] chunk) {
++        int length = chunk.length;
++        if (length == 0) {
++            return new float[0][];
+         }
+ 
+-        double ratio = (double) targetRate / sourceRate;
+-        double invRatio = (double) sourceRate / targetRate;
+-        int outFrames = (int) Math.round(length * ratio);
+-        int maxFrame = offset + length - 1;
+-
+-        for (int e = 0; e < outFrames; e++) {
+-            double srcPos = offset + e * invRatio;
+-            int lowFrame = (int) srcPos;
+-            int highFrame = lowFrame + 1;
+-            if (highFrame > maxFrame) {
+-                highFrame = maxFrame;
+-            }
+-            float t = (float) (srcPos - lowFrame);
++        int channels = chunk[0].length;
++        int maxOut = (int) Math.ceil((length - position) / step) + 1;
++        float[][] out = new float[Math.max(maxOut, 0)][];
++        int produced = 0;
++
++        //an output frame can be produced while both neighbours (low, low + 1) are available in this chunk
++        while (Math.floor(position) + 1 <= length - 1) {
++            int low = (int) Math.floor(position);
++            float t = (float) (position - low);
+ 
+-            float[] lowRow = pcm[lowFrame];
+-            float[] highRow = pcm[highFrame];
+-            float[] outRow = out[e];
++            float[] lowFrame = low >= 0 ? chunk[low] : previousFrame;
++            float[] highFrame = chunk[low + 1];
+ 
++            float[] frame = new float[channels];
+             for (int c = 0; c < channels; c++) {
+-                float a = lowRow[c];
+-                outRow[c] = a + t * (highRow[c] - a);
++                float a = lowFrame[c];
++                frame[c] = a + t * (highFrame[c] - a);
+             }
++            out[produced++] = frame;
++            position += step;
+         }
+ 
+-        return outFrames;
++        position -= length;
++        previousFrame = chunk[length - 1];
++
++        return produced == out.length ? out : Arrays.copyOf(out, produced);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/src/main/java/com/vke/core/audio/source/VorbisPCMReader.java b/src/main/java/com/vke/core/audio/source/VorbisPCMReader.java
+index f502876..c9527f4 100644
+--- a/src/main/java/com/vke/core/audio/source/VorbisPCMReader.java
++++ b/src/main/java/com/vke/core/audio/source/VorbisPCMReader.java
+@@ -9,58 +9,79 @@ import com.vke.core.file.ogg.vorbis.VorbisDecoder;
+ import java.io.IOException;
+ 
+ public class VorbisPCMReader implements PCMReader {
+-    private long position;
++    private static final float[][] NO_FRAMES = new float[0][];
++
+     private final VorbisDecoder decoder;
+-    private final StreamingResampler resampler;
+     private final PCMInfo info;
++    //null if the file already has the playback sample rate
++    private final StreamingResampler resampler;
++
++    private long position;
+ 
+-    private float[][] pending;
++    //frames that are already decoded (and resampled) but not handed out yet
++    private float[][] pending = NO_FRAMES;
+     private int pendingPos;
+-    private boolean failed;
++    private boolean finished;
+ 
+     public VorbisPCMReader(VorbisDecoder decoder) throws IOException {
+         this.decoder = decoder;
+         this.info = decoder.decodeMeta();
+-        this.resampler = new StreamingResampler(PlaybackState.SAMPLE_RATE);
++
++        if (info.sampleRate == PlaybackState.SAMPLE_RATE) {
++            this.resampler = null;
++        } else {
++            this.resampler = new StreamingResampler(info.sampleRate, PlaybackState.SAMPLE_RATE);
++        }
+     }
+ 
+     @Override
+     public int fetchFrames(float[][] dst, int dstPos, int frames) {
+-        int written = 0;
+         int maxFrames = Math.min(frames, dst.length - dstPos);
+-        while (written < maxFrames) {
+-            if (pending == null || pendingPos >= pending.length) {
+-                if (failed) break;
+-                try {
+-                    float[][] decoded = decoder.decodeAudioPacket();
+-                    if (decoded == null || decoded.length == 0 || decoded[0] == null || decoded[0].length == 0) break;
+-                    int channels = decoded.length;
+-                    int srcFrames = decoded[0].length;
+-                    float[][] frameMajor = new float[srcFrames][channels];
+-                    for (int f = 0; f < srcFrames; f++) for (int c = 0; c < channels; c++) frameMajor[f][c] = decoded[c][f];
+-                    int outFrames = info.sampleRate == PlaybackState.SAMPLE_RATE ? srcFrames : (int) Math.round(srcFrames * ((double) PlaybackState.SAMPLE_RATE / info.sampleRate));
+-                    pending = new float[outFrames][channels];
+-                    pendingPos = 0;
+-                    if (info.sampleRate == PlaybackState.SAMPLE_RATE) System.arraycopy(frameMajor, 0, pending, 0, srcFrames);
+-                    else {
+-                        int produced = resampler.resample(pending, frameMajor, 0, srcFrames, info.sampleRate, channels);
+-                        if (produced < pending.length) pending = java.util.Arrays.copyOf(pending, produced);
+-                    }
+-                } catch (IOException e) {
+-                    failed = true;
+-                    break;
+-                }
+-            }
+-            if (pendingPos >= pending.length) break;
++        int written = 0;
++
++        while (written < maxFrames && fillPending()) {
+             int count = Math.min(maxFrames - written, pending.length - pendingPos);
+             System.arraycopy(pending, pendingPos, dst, dstPos + written, count);
+             pendingPos += count;
+             written += count;
+         }
++
+         position += written;
+         return written;
+     }
+ 
++    /**
++     * Makes sure there is at least one frame in {@link #pending}, decoding as many packets as needed.
++     * A packet can legitimately produce zero frames (the first one always does), so that must not be mistaken
++     * for the end of the stream.
++     *
++     * @return false if the stream is over and there is nothing left to hand out
++     */
++    private boolean fillPending() {
++        while (pendingPos >= pending.length) {
++            if (finished) {
++                return false;
++            }
++
++            float[][] decoded;
++            try {
++                decoded = decoder.decodeAudioPacket();
++            } catch (IOException e) {
++                finished = true;
++                return false;
++            }
++
++            if (decoded == null) {
++                finished = true;
++                return false;
++            }
++
++            pending = resampler == null ? decoded : resampler.resample(decoded);
++            pendingPos = 0;
++        }
++        return true;
++    }
++
+     @Override
+     public void seek(long frame) {
+         this.position = frame;
+@@ -75,4 +96,4 @@ public class VorbisPCMReader implements PCMReader {
+     public PCMInfo getInfo() {
+         return info;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/src/main/java/com/vke/core/file/ogg/vorbis/VorbisDecoder.java b/src/main/java/com/vke/core/file/ogg/vorbis/VorbisDecoder.java
+index 8c3f525..24c2855 100644
+--- a/src/main/java/com/vke/core/file/ogg/vorbis/VorbisDecoder.java
++++ b/src/main/java/com/vke/core/file/ogg/vorbis/VorbisDecoder.java
+@@ -80,15 +80,24 @@ public class VorbisDecoder implements AudioDecoder {
+ 
+     }
+ 
+-    private void setupPacket() throws IOException {
++    /**
++     * @return false if the end of the ogg stream was reached and there is no packet to decode
++     */
++    private boolean setupPacket() throws IOException {
+         byte[] packet = oggDecoder.readNextPacket();
++        if (packet == null) {
++            return false;
++        }
+         this.stream = new ByteArrayInputStream(packet);
+         this.bitStream = new FastBitInputStream(stream);
+         this.bitStream.setOrdering(BitOrdering.LSB_FIRST);
++        return true;
+     }
+ 
+     private VorbisHeaderPacketHeader startHeaderPacket() throws IOException {
+-        setupPacket();
++        if (!setupPacket()) {
++            throw new VorbisStreamUndecodableException("Stream ended while reading the headers.");
++        }
+ 
+         int type = DataUtils.readU8(stream);
+         int[] V_O_R_B_I_S = DataUtils.readU8N(6, stream);
+@@ -98,10 +107,19 @@ public class VorbisDecoder implements AudioDecoder {
+         return new VorbisHeaderPacketHeader(type);
+     }
+ 
++    /**
++     * Decodes the next audio packet.
++     *
++     * @return the pcm as [frame][channel]. May contain zero frames (e.g. the very first packet only primes the
++     * overlap), so an empty result is NOT the end of the stream. Returns null once the stream is finished.
++     */
+     public float[][] decodeAudioPacket() throws IOException {
+-        setupPacket();
+-        boolean isHeaderPacket = BitStreamUtils.readFlag(bitStream);
+-        if (isHeaderPacket) return decodeAudioPacket();
+-        return audioPacketDecoder.decodeAudioPacket(bitStream);
++        while (setupPacket()) {
++            boolean isHeaderPacket = BitStreamUtils.readFlag(bitStream);
++            if (!isHeaderPacket) {
++                return audioPacketDecoder.decodeAudioPacket(bitStream);
++            }
++        }
++        return null;
+     }
+ }
+diff --git a/src/main/java/com/vke/core/file/ogg/vorbis/data/IMDCT.java b/src/main/java/com/vke/core/file/ogg/vorbis/data/IMDCT.java
+index c592bea..fe5ae50 100644
+--- a/src/main/java/com/vke/core/file/ogg/vorbis/data/IMDCT.java
++++ b/src/main/java/com/vke/core/file/ogg/vorbis/data/IMDCT.java
+@@ -30,7 +30,7 @@ public class IMDCT {
+         for (int p = 0; p < n; p++) {
+             double sum = 0;
+             for (int m = 0; m < n / 2; m++) sum += spectrum[m] * Math.cos(Math.PI / (2.0 * n) * (2 * p + 1 + n / 2.0) * (2 * m + 1));
+-            output[p] = (float) (sum * n / 4.0);
++            output[p] = (float) (sum * 0.5);
+         }
+         return output;
+     }
+@@ -172,15 +172,15 @@ public class IMDCT {
+         float[] result = new float[n];
+ 
+         for (int k = 0; k < n4; k++) {
+-            result[k] = n4 * x[k + n4];
++            result[k] = 0.5f * x[k + n4];
+         }
+ 
+         for (int k = n4; k < n34; k++) {
+-            result[k] = -n4 * x[n34 - k - 1];
++            result[k] = -0.5f * x[n34 - k - 1];
+         }
+ 
+         for (int k = n34; k < n; k++) {
+-            result[k] = -n4 * x[k - n34];
++            result[k] = -0.5f * x[k - n34];
+         }
+ 
+         return result;
+diff --git a/src/main/java/com/vke/core/file/ogg/vorbis/data/VorbisAudioPacketDecoder.java b/src/main/java/com/vke/core/file/ogg/vorbis/data/VorbisAudioPacketDecoder.java
+index e09485e..ea24d96 100644
+--- a/src/main/java/com/vke/core/file/ogg/vorbis/data/VorbisAudioPacketDecoder.java
++++ b/src/main/java/com/vke/core/file/ogg/vorbis/data/VorbisAudioPacketDecoder.java
+@@ -137,24 +137,27 @@ public class VorbisAudioPacketDecoder {
+         if (prevBlock == null) {
+             prevBlock = currentBlock;
+             prevN = n;
+-            return new float[ident.channels][0];
++            return new float[0][ident.channels];
+         }
+ 
+         int outputFrames = (prevN + n) / 4;
+         int prevStart = prevN / 2;
+         int currStart = n / 2 - outputFrames;
+ 
+-        float[][] pcm = new float[ident.channels][outputFrames];
++        //frame major: pcm[frame][channel]
++        float[][] pcm = new float[outputFrames][ident.channels];
+ 
+-        for (int ch = 0; ch < ident.channels; ch++) {
+-            for (int i = 0; i < outputFrames; i++) {
+-                int prevIndex = prevStart + i;
+-                int currIndex = currStart + i;
++        for (int i = 0; i < outputFrames; i++) {
++            int prevIndex = prevStart + i;
++            int currIndex = currStart + i;
++            boolean prevInRange = prevIndex >= 0 && prevIndex < prevN;
++            boolean currInRange = currIndex >= 0 && currIndex < n;
+ 
+-                float previous = (prevIndex >= 0 && prevIndex < prevN) ? prevBlock[ch][prevIndex] : 0f;
+-                float current = (currIndex >= 0 && currIndex < n) ? currentBlock[ch][currIndex] : 0f;
++            for (int ch = 0; ch < ident.channels; ch++) {
++                float previous = prevInRange ? prevBlock[ch][prevIndex] : 0f;
++                float current = currInRange ? currentBlock[ch][currIndex] : 0f;
+ 
+-                pcm[ch][i] = previous + current;
++                pcm[i][ch] = previous + current;
+             }
+         }
+ 

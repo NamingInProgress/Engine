@@ -71,6 +71,10 @@ public class Ascii4 {
             return sBytes[0] == a && sBytes[1] == b && sBytes[2] == c && sBytes[3] == d;
         }
 
+        if (o instanceof byte[] arr && arr.length == 4) {
+            return a == arr[0] && b == arr[1] && c == arr[2] && d == arr[3];
+        }
+
         if (!(o instanceof Ascii4 ascii4)) return false;
         return a == ascii4.a && b == ascii4.b && c == ascii4.c && d == ascii4.d;
     }

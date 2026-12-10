@@ -137,24 +137,26 @@ public class VorbisAudioPacketDecoder {
         if (prevBlock == null) {
             prevBlock = currentBlock;
             prevN = n;
-            return new float[ident.channels][0];
+            return new float[0][ident.channels];
         }
 
         int outputFrames = (prevN + n) / 4;
         int prevStart = prevN / 2;
         int currStart = n / 2 - outputFrames;
 
-        float[][] pcm = new float[ident.channels][outputFrames];
+        float[][] pcm = new float[outputFrames][ident.channels];
 
-        for (int ch = 0; ch < ident.channels; ch++) {
-            for (int i = 0; i < outputFrames; i++) {
-                int prevIndex = prevStart + i;
-                int currIndex = currStart + i;
+        for (int i = 0; i < outputFrames; i++) {
+            int prevIndex = prevStart + i;
+            int currIndex = currStart + i;
+            boolean prevInRange = prevIndex >= 0 && prevIndex < prevN;
+            boolean currInRange = currIndex >= 0 && currIndex < n;
 
-                float previous = (prevIndex >= 0 && prevIndex < prevN) ? prevBlock[ch][prevIndex] : 0f;
-                float current = (currIndex >= 0 && currIndex < n) ? currentBlock[ch][currIndex] : 0f;
+            for (int ch = 0; ch < ident.channels; ch++) {
+                float previous = prevInRange ? prevBlock[ch][prevIndex] : 0f;
+                float current = currInRange ? currentBlock[ch][currIndex] : 0f;
 
-                pcm[ch][i] = previous + current;
+                pcm[i][ch] = previous + current;
             }
         }
 
@@ -162,6 +164,9 @@ public class VorbisAudioPacketDecoder {
         prevN = n;
 
         return pcm;
+    }
 
+    public void reset() {
+        prevBlock = null;
     }
 }
