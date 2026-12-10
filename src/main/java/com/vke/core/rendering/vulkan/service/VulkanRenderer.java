@@ -1,6 +1,6 @@
 package com.vke.core.rendering.vulkan.service;
 
-import com.vke.api.event.EventBus;
+import com.vke.api.event2.EventBus;
 import com.vke.api.framable.Framable;
 import com.vke.api.assets.r.R;
 import com.vke.api.logger.Logger;

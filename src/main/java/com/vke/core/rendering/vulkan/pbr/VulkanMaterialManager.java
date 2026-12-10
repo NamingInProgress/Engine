@@ -2,9 +2,9 @@ package com.vke.core.rendering.vulkan.pbr;
 
 import com.carrotsearch.hppc.ObjectIntHashMap;
 import com.carrotsearch.hppc.cursors.ObjectIntCursor;
-import com.vke.api.event.EventBus;
-import com.vke.api.event.EventListener;
-import com.vke.api.event.SubscribeEvent;
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
+import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.data.MaterialManager;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.FieldArrayResource;

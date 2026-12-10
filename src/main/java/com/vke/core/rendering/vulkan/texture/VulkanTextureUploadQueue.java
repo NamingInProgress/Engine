@@ -1,10 +1,8 @@
 package com.vke.core.rendering.vulkan.texture;
 
-import com.vke.api.event.Event;
-import com.vke.api.event.EventBus;
-import com.vke.api.event.EventListener;
-import com.vke.api.event.SubscribeEvent;
-import com.vke.api.rendering.abstraction.renderer.RenderDevice;
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
+import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.rendering.abstraction.renderer.commands.ImmediateSubmit;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
 import com.vke.api.rendering.abstraction.renderer.enums.buffer.BufferUsage;
@@ -15,7 +13,6 @@ import com.vke.api.rendering.vulkan.ImageState;
 import com.vke.api.rendering.vulkan.memory.VulkanBufferBarrier;
 import com.vke.api.rendering.vulkan.memory.VulkanImageBarrier;
 import com.vke.api.rendering.vulkan.memory.VulkanMemoryBarrier;
-import com.vke.core.framable.service.FramableManager;
 import com.vke.core.image.Bitmap;
 import com.vke.core.rendering.vulkan.VKEvents;
 import com.vke.core.rendering.vulkan.buffers.StagedBuffer;
@@ -24,11 +21,7 @@ import com.vke.core.rendering.vulkan.command.VulkanCmdBuffers;
 import com.vke.core.rendering.vulkan.device.VulkanRenderDevice;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import com.vke.core.services2.Services;
-import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK14;
-import org.lwjgl.vulkan.VkBufferMemoryBarrier2;
-import org.lwjgl.vulkan.VkDependencyInfo;
-import pl.epsi.jenderdoc.RenderDoc;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;

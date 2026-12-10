@@ -1,9 +1,11 @@
 package com.vke.api.event2;
 
+import com.vke.api.services2.Service;
+
 import java.lang.invoke.MethodHandle;
 import java.util.Objects;
 
-public interface EventBus {
+public interface EventBus extends Service {
     void register(EventListener listener);
     void remove(EventListener listener);
 

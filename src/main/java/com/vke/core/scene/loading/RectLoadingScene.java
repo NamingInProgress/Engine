@@ -1,7 +1,8 @@
 package com.vke.core.scene.loading;
 
-import com.vke.api.event.EventListener;
-import com.vke.api.event.SubscribeEvent;
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
+import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.scene.LoadingScene;
 import com.vke.core.Context;
@@ -12,20 +13,23 @@ import com.vke.core.services2.Services;
 
 public class RectLoadingScene extends LoadingScene implements EventListener {
 
+    private final EventBus bus;
+
     private float loadingProgress = 0;
 
     public RectLoadingScene(Identifier name, Context context) {
         super(name, context);
+        bus = context.service(Services.EVENT_BUS);
     }
 
     @Override
     public void onLoad() throws Exception {
-        context.getEngine().EVENT_BUS.register(this);
+        bus.register(this);
     }
 
     @Override
     public void onUnload() throws Exception {
-        context.getEngine().EVENT_BUS.remove(this);
+        bus.remove(this);
     }
 
     @SubscribeEvent

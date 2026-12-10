@@ -1,6 +1,6 @@
 package com.vke.api.rendering.abstraction.debug;
 
-import com.vke.api.event.EventListener;
+import com.vke.api.event2.EventListener;
 import com.vke.api.framable.Framable;
 import com.vke.api.logger.Logger;
 import com.vke.core.logger.LoggerFactory;
