@@ -138,6 +138,19 @@ public class PbrTestScene extends Scene {
         keyToggleCursor = keyboard.key(Key.T);
         keyEsc = keyboard.key(Key.ESCAPE);
         keyLogCamera = keyboard.key(Key.J);
+
+        Window window = context.getEngine().getWindow();
+        keyboard.key(Key.F11).listen(newState -> {
+            if (newState == PressableState.State.JustPressed) {
+                Window.OpenWindowState winState = window.getOpenState();
+                if (winState != Window.OpenWindowState.Fullscreen) {
+                    winState = Window.OpenWindowState.Fullscreen;
+                } else {
+                    winState = Window.OpenWindowState.Normal;
+                }
+                window.setOpenState(winState);
+            }
+        });
     }
 
     @Override
