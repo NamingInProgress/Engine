@@ -139,10 +139,7 @@ public class VorbisAudioPacketDecoder {
             }
         }
 
-
         float[] win = windowData.window;
-
-        float[][] currentBlock = new float[ident.channels][n];
 
         IMDCT.TwiddleFactors factors;
         if (n == ident.blockSize0) {
@@ -151,38 +148,47 @@ public class VorbisAudioPacketDecoder {
             factors = twiddleFactors[1];
         }
 
-        for (int ch = 0; ch < nch; ch++) {
-            IMDCT.compute(scratchBuffer[ch], imdctBuffer, win, n, factors);
-            System.arraycopy(imdctBuffer, 0, currentBlock[ch], 0, n);
-        }
-
-        if (prevBlock == null) {
-            prevBlock = currentBlock;
-            prevN = n;
-            return new float[0][ident.channels];
-        }
-
         int outputFrames = (prevN + n) / 4;
         int prevStart = prevN / 2;
         int currStart = n / 2 - outputFrames;
 
-        float[][] pcm = new float[outputFrames][ident.channels];
+        float[][] pcm = null;
 
-        for (int i = 0; i < outputFrames; i++) {
-            int prevIndex = prevStart + i;
-            int currIndex = currStart + i;
-            boolean prevInRange = prevIndex >= 0 && prevIndex < prevN;
-            boolean currInRange = currIndex >= 0 && currIndex < n;
+        boolean wasFirstBlock = false;
+        for (int ch = 0; ch < nch; ch++) {
+            if (prevBlock == null) {
+                wasFirstBlock = true;
+                prevBlock = new float[nch][(int) ident.blockSize1];
+                prevN = n;
+            }
+            if (wasFirstBlock) {
+                IMDCT.compute(scratchBuffer[ch], prevBlock[ch], win, n, factors);
+            } else {
+                IMDCT.compute(scratchBuffer[ch], imdctBuffer, win, n, factors);
 
-            for (int ch = 0; ch < ident.channels; ch++) {
-                float previous = prevInRange ? prevBlock[ch][prevIndex] : 0f;
-                float current = currInRange ? currentBlock[ch][currIndex] : 0f;
+                if (pcm == null) {
+                    pcm = new float[outputFrames][nch];
+                }
 
-                pcm[i][ch] = previous + current;
+                for (int i = 0; i < outputFrames; i++) {
+                    int prevIndex = prevStart + i;
+                    int currIndex = currStart + i;
+                    boolean prevInRange = prevIndex >= 0 && prevIndex < prevN;
+                    boolean currInRange = currIndex >= 0 && currIndex < n;
+                    float previous = prevInRange ? prevBlock[ch][prevIndex] : 0f;
+                    float current = currInRange ? imdctBuffer[currIndex] : 0f;
+
+                    pcm[i][ch] = previous + current;
+                }
+
+                System.arraycopy(imdctBuffer, 0, prevBlock[ch], 0, n);
             }
         }
 
-        prevBlock = currentBlock;
+        if (wasFirstBlock) {
+            return new float[0][nch];
+        }
+
         prevN = n;
 
         return pcm;
