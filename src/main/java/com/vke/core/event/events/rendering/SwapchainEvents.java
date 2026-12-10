@@ -1,16 +1,16 @@
 package com.vke.core.event.events.rendering;
 
-import com.vke.api.event.Event;
+import com.vke.api.event2.Event;
 
 public class SwapchainEvents {
 
-    public static class PreDestroy extends Event {}
-    public static class Destroyed extends Event {}
+    public static class PreDestroy implements Event {}
+    public static class Destroyed implements Event {}
 
-    public static class PreCreate extends Event {}
-    public static class Created extends Event {}
+    public static class PreCreate implements Event {}
+    public static class Created implements Event {}
 
-    public static class PreRecreate extends Event {}
-    public static class Recreated extends Event {}
+    public static class PreRecreate implements Event {}
+    public static class Recreated implements Event {}
 
 }

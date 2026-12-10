@@ -1,19 +1,24 @@
 package com.vke.core.scene.loading;
 
-import com.vke.api.event.EventListener;
-import com.vke.api.event.SubscribeEvent;
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
+import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.scene.LoadingScene;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
 import com.vke.core.assets2.AssetEvents;
+import com.vke.core.services2.Services;
 import com.vke.utils.types.StaticFinal;
 
 public class ConsoleLoadingScene extends LoadingScene implements EventListener {
     private static final StaticFinal<ConsoleLoadingScene> INSTANCE = new StaticFinal<>();
 
+    private EventBus bus;
+
     public ConsoleLoadingScene(Identifier name, Context context) {
         super(name, context);
         INSTANCE.trySet(this);
+        bus = context.service(Services.EVENT_BUS);
     }
 
     @SubscribeEvent
@@ -32,12 +37,12 @@ public class ConsoleLoadingScene extends LoadingScene implements EventListener {
 
     @Override
     public void onLoad() {
-        context.getEngine().EVENT_BUS.register(this);
+        bus.register(this);
     }
 
     @Override
     public void onUnload() {
-        context.getEngine().EVENT_BUS.remove(this);
+        bus.remove(this);
     }
 
     @Override

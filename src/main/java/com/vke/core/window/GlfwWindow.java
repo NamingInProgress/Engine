@@ -1,6 +1,6 @@
 package com.vke.core.window;
 
-import com.vke.api.event.EventBus;
+import com.vke.api.event2.EventBus;
 import com.vke.api.utils.OSType;
 import com.vke.api.window.Window;
 import com.vke.api.window.WindowCreateInfo;

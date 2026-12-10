@@ -1,5 +1,6 @@
 package com.vke.core.services2;
 
+import com.vke.api.event2.EventBus;
 import com.vke.api.logger.Logger;
 import com.vke.api.services2.Service;
 import com.vke.api.services2.ServiceAPI;
@@ -15,6 +16,8 @@ public class ServiceManager implements Disposable {
     private VKEngine engine;
     private HashMap<String, ServiceAPI> registry;
     private final Set<ServiceImpl> loadedServices = new HashSet<>();
+
+    private EventBus bus;
 
     public ServiceManager(VKEngine engine) {
         this.engine = engine;
@@ -39,7 +42,10 @@ public class ServiceManager implements Disposable {
 
         api.dependencies().forEach(this::service);
 
-        engine.EVENT_BUS.fire(new ServiceLoadEvent(key, api));
+        if (bus == null) {
+            bus = service(Services.EVENT_BUS);
+            bus.fire(new ServiceLoadEvent(key, api));
+        }
 
         return (T) api;
     }

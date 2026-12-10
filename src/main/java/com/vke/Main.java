@@ -1,6 +1,6 @@
 package com.vke;
 
-import com.vke.api.event.EventBus;
+import com.vke.api.event2.EventBus;
 import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.window.WindowCreateInfo;
 import com.vke.core.EngineCreateInfo;

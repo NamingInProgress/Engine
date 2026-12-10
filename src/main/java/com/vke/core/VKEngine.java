@@ -2,11 +2,11 @@ package com.vke.core;
 
 import com.vke.api.app.App;
 import com.vke.api.app.Version;
+import com.vke.api.event2.EventBus;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.window.Window;
 import com.vke.core.framable.service.FramableManager;
 import com.vke.core.mesh.MeshPrefab;
-import com.vke.api.event.EventBus;
 import com.vke.api.logger.Logger;
 import com.vke.api.registry.VKERegistrate;
 import com.vke.api.registry.VKERegistries;
@@ -36,16 +36,16 @@ public class VKEngine extends Context {
     private final ServiceManager serviceManager;
 
     private App app;
-    public EventBus EVENT_BUS;
 
     private final FramableManager framableManager;
     private final WindowManager windowManager;
     private Renderer renderer;
     private Window window;
+    private EventBus bus;
 
     private final List<String> namespaces;
 
-    private final Map<String, String> properties;
+    private final Map<String, String> properties = new HashMap<>();
 
     public VKEngine(EngineCreateInfo createInfo) {
         super(Namespace.of(VKE_NAMESPACE));
@@ -60,18 +60,16 @@ public class VKEngine extends Context {
 
         this.serviceManager = new ServiceManager(this);
         Services.init(serviceManager, this);
+        bus = service(Services.EVENT_BUS);
 
         SOUT.redirect(soutLogger);
 
         PROFILER = new DummyProfilerImpl();
-        EVENT_BUS = service(Services.EVENT_BUS);
 
         framableManager = service(Services.FRAMABLE_MANAGER);
         windowManager = service(Services.WINDOW_MANAGER);
 
-        this.properties = new HashMap<>();
-
-        EVENT_BUS.fire(new EngineLifecycleEvents.EngineReadyEvent());
+        bus.fire(new EngineLifecycleEvents.EngineReadyEvent());
 
         registerSerializers();
     }
@@ -83,11 +81,11 @@ public class VKEngine extends Context {
 
         this.app = app;
         AppLifecycleEvents.PreLoad event = new AppLifecycleEvents.PreLoad(app);
-        EVENT_BUS.fire(event);
+        bus.fire(event);
         this.namespaces.addAll(event.getPlugins());
 
         app.onInit(this);
-        EVENT_BUS.fire(new AppLifecycleEvents.PostLoad(app));
+        bus.fire(new AppLifecycleEvents.PostLoad(app));
 
         //needs some basic intitialization done like window and assets
         renderer = service(Services.RENDERER);
@@ -99,11 +97,11 @@ public class VKEngine extends Context {
     }
 
     private void free() {
-        EVENT_BUS.fire(new AppLifecycleEvents.PreFree(app));
+        bus.fire(new AppLifecycleEvents.PreFree(app));
         app.free();
-        EVENT_BUS.fire(new AppLifecycleEvents.PostFree(app));
+        bus.fire(new AppLifecycleEvents.PostFree(app));
 
-        EVENT_BUS.fire(new EngineLifecycleEvents.EngineCloseEvent());
+        bus.fire(new EngineLifecycleEvents.EngineCloseEvent());
 
         serviceManager.free();
         window.requestClose();

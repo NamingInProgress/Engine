@@ -1,7 +1,7 @@
 package com.vke.core.rendering.vulkan.device;
 
 import com.carrotsearch.hppc.ObjectArrayList;
-import com.vke.api.event.EventBus;
+import com.vke.api.event2.EventBus;
 import com.vke.api.logger.Logger;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
 import com.vke.core.EngineCreateInfo;

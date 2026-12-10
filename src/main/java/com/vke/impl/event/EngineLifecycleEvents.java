@@ -1,17 +1,17 @@
 package com.vke.impl.event;
 
-import com.vke.api.event.Event;
+import com.vke.api.event2.Event;
 
 public class EngineLifecycleEvents {
 
     /**
      *  This event is VERY early in the engine lifecycle, which means basically nothing is initialized.
      */
-    public static class EngineReadyEvent extends Event { }
+    public static class EngineReadyEvent implements Event { }
 
     /**
      *  This event is VERY late in the engine
      */
-    public static class EngineCloseEvent extends Event { }
+    public static class EngineCloseEvent implements Event { }
 
 }

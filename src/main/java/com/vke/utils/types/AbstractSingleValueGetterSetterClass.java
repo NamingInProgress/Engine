@@ -1,9 +1,7 @@
 package com.vke.utils.types;
 
-import com.vke.api.event.Event;
-
-/// DRY code principles compliant code (but only for an event)
-public class AbstractSingleValueGetterSetterClass<T> extends Event {
+/// DRY code principles compliant code (but only for an event) (not anymore, fixed on 9.12.2026 at 17:36:10)
+public class AbstractSingleValueGetterSetterClass<T> {
     private T value;
 
     public void setSingleValue(T newValue) {

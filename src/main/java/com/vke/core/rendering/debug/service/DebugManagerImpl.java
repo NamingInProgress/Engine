@@ -1,7 +1,7 @@
 package com.vke.core.rendering.debug.service;
 
-import com.vke.api.event.EventBus;
-import com.vke.api.event.EventListener;
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
 import com.vke.api.framable.CompoundFramable;
 import com.vke.api.framable.Framable;
 import com.vke.api.logger.Logger;

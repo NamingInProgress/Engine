@@ -1,9 +1,9 @@
 package com.vke.core.event.events;
 
-import com.vke.api.event.Event;
+import com.vke.api.event2.Event;
 import com.vke.api.services2.Service;
 
-public class ServiceLoadEvent extends Event {
+public class ServiceLoadEvent implements Event {
 
     private final String name;
     private final Service service;
