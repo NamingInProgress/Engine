@@ -31,8 +31,6 @@ public class ExrScanlineBitmapExtractor extends ExrScanlineExtractor implements 
 
         this.w = dataWindow.width();
         this.h = dataWindow.height();
-
-        System.out.println("w: " + w + ",h: " + h);
     }
 
     @Override
