@@ -4,6 +4,8 @@ import com.vke.api.audio.playback.PlayingAudio;
 import com.vke.core.audio.pcm.PCMInfo;
 import com.vke.core.audio.pcm.reader.PCMReader;
 
+import java.util.concurrent.ConcurrentLinkedQueue;
+
 public class PlaybackState implements PlayingAudio {
     public static final int SAMPLE_RATE = 48000;
     public static final int BLOCK_SIZE = 1024;
@@ -17,8 +19,10 @@ public class PlaybackState implements PlayingAudio {
     private boolean stopped;
     private boolean eof;
 
-    private volatile float volume, pan;
-    private volatile boolean looping;
+    private float volume, pan;
+    private boolean looping;
+
+    private final ConcurrentLinkedQueue<Runnable> commands = new ConcurrentLinkedQueue<>();
 
     private PlaybackState() {}
 
@@ -26,9 +30,6 @@ public class PlaybackState implements PlayingAudio {
         PCMInfo info = reader.getInfo();
         PlaybackState state = new PlaybackState();
         state.block = new float[BLOCK_SIZE][info.channels];
-        for (int i = 0; i < BLOCK_SIZE; i++) {
-            state.block[i] = new float[info.channels];
-        }
         state.blockPos = 0;
         state.reader = reader;
         state.info = info;
@@ -38,6 +39,11 @@ public class PlaybackState implements PlayingAudio {
 
         state.refillBlock();
         return state;
+    }
+
+    public void processCommands() {
+        Runnable command;
+        while ((command = commands.poll()) != null) command.run();
     }
 
     private void refillBlock() {
@@ -74,7 +80,7 @@ public class PlaybackState implements PlayingAudio {
 
         if (blockPos >= blockSize) {
             if (looping) {
-                seekFrame(0);
+                seekFrame0(0);
                 if (blockPos < blockSize) {
                     return block[blockPos++];
                 }
@@ -84,7 +90,7 @@ public class PlaybackState implements PlayingAudio {
 
         float[] frame = block[blockPos++];
         if (blockPos >= blockSize && eof && looping) {
-            seekFrame(0);
+            seekFrame0(0);
         }
         return frame;
     }
@@ -101,12 +107,16 @@ public class PlaybackState implements PlayingAudio {
 
     @Override
     public void setLooping(boolean looping) {
-        this.looping = looping;
+        commands.add(() -> {
+            this.looping = looping;
+        });
     }
 
     @Override
     public void stop() {
-        stopped = true;
+        commands.add(() -> {
+            stopped = true;
+        });
     }
 
     public float getVolume() { return volume; }
@@ -114,12 +124,16 @@ public class PlaybackState implements PlayingAudio {
 
     @Override
     public void setVolume(float volume) {
-        this.volume = volume;
+        commands.add(() -> {
+            this.volume = volume;
+        });
     }
 
     @Override
     public void setPan(float pan) {
-        this.pan = pan;
+        commands.add(() -> {
+            this.pan = pan;
+        });
     }
 
     @Override
@@ -130,6 +144,12 @@ public class PlaybackState implements PlayingAudio {
 
     @Override
     public void seekFrame(long frame) {
+        commands.add(() -> {
+            seekFrame0(frame);
+        });
+    }
+
+    private void seekFrame0(long frame) {
         stopped = false;
         eof = false;
         reader.seek(Math.max(0L, frame));

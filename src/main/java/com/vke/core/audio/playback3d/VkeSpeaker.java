@@ -28,7 +28,7 @@ public class VkeSpeaker implements Speaker {
     }
 
     @Override
-    public PlayingAudio play(AudioClip audio) {
+    public PlayingAudio play(AudioClip audio) throws IOException {
         PCMReader pcm = audio.createReader();
         PlaybackState state = PlaybackState.fromReader(pcm);
         PlaybackState3D state3D = new PlaybackState3D(state, this);
@@ -37,26 +37,18 @@ public class VkeSpeaker implements Speaker {
     }
 
     @Override
-    public PlayingAudio play(AssetHandle<AudioClip> audio) {
-        try {
-            Stopwatch watch = new Stopwatch();
-            watch.start();
-            AudioClip clip = audio.acquire(context);
-            watch.stop();
-            return play(clip);
-        } catch (IOException e) {
-            context.getLogger().error("When playing audio " + audio.getMeta().getAssetName(), e);
-            return null;
-        }
+    public PlayingAudio play(AssetHandle<AudioClip> audio) throws IOException {
+        AudioClip clip = audio.acquire(context);
+        return play(clip);
     }
 
     @Override
-    public PlayingAudio play(Identifier audio) {
+    public PlayingAudio play(Identifier audio) throws IOException {
         return play(R.audios.get(audio));
     }
 
     @Override
-    public PlayingAudio play(String audio) {
+    public PlayingAudio play(String audio) throws IOException {
         return play(context.id(audio));
     }
 

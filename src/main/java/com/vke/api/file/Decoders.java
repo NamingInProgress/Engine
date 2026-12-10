@@ -23,7 +23,6 @@ public class Decoders {
         decoders.put(XmlDecoder.KEY, XmlDecoder::new);
         decoders.put(VkzImmDecoder.KEY, VkzImmDecoder::new);
         decoders.put(HdrBmpDecoder.KEY, HdrBmpDecoder::new);
-        decoders.put(OggDecoderDecoder.KEY, OggDecoderDecoder::new);
     }
 
     public void register(String key, Supplier<AnyDecoder> newDecoder) {

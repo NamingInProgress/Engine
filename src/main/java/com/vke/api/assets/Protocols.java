@@ -7,10 +7,8 @@ public class Protocols {
     public static final String PRIMITIVE_COLOR = "color";
 
     public static final String ANY = "?";
-    public static final String PATH = "path";
-    public static final String FILE = "file";
-    public static final String META = "meta";
     public static final String PLAIN = "plain";
+    public static final String FID = "fid";
     public static final String XML = "xml";
     public static final String LANG = "lang";
 
@@ -29,9 +27,9 @@ public class Protocols {
     public static final String MATERIAL = "material";
 
     public static final String AUDIO_PRELOADED = "audio_pre";
-    public static final String AUDIO_STREAMING = "audio_stream";
+    public static final String AUDIO_STREAM = "audio_stream";
     public static final String WAV = "wav";
-    public static final String OGG = "ogg";
+    public static final String OGG_STREAM = "ogg_stream";
     public static final String SCHEMA = "schema";
 
     public static final String VKZ = "vkz";

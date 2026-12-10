@@ -45,6 +45,7 @@ public class Mixer2D implements Mixer {
     public void newBlock() {
         PlaybackState v;
         while ((v = queued.poll()) != null) {
+            v.processCommands();
             active.add(v);
         }
     }
@@ -58,7 +59,7 @@ public class Mixer2D implements Mixer {
 
             if (!state.hasMoreFrames()) {
                 it.remove();
-                break;
+                continue;
             }
 
             float[] s = state.nextFrame();

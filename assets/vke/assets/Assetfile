@@ -44,8 +44,9 @@
 }
 
 //audio/**/*.ogg {
-    decode: decode(ogg, ogg),
-    convert: audio_stream,
+    mkfid {},
+    convert: ogg_stream,
+    reinterpret: audio_stream,
     commit: asset
 }
 

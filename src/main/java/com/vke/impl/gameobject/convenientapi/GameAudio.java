@@ -11,6 +11,7 @@ import com.vke.core.game.object.GameObject;
 import com.vke.core.game.object.GameObjectTransform;
 import com.vke.core.services2.Services;
 
+import java.io.IOException;
 import java.util.IdentityHashMap;
 
 public class GameAudio {
@@ -49,22 +50,22 @@ public class GameAudio {
         return speaker;
     }
 
-    public static synchronized PlayingAudio playAudio(GameObject target, AudioClip audio) {
+    public static synchronized PlayingAudio playAudio(GameObject target, AudioClip audio) throws IOException {
         Speaker speaker = setupSpeaker(target);
         return speaker.play(audio);
     }
 
-    public static synchronized PlayingAudio playAudio(GameObject target, AssetHandle<AudioClip> audio) {
+    public static synchronized PlayingAudio playAudio(GameObject target, AssetHandle<AudioClip> audio) throws IOException {
         Speaker speaker = setupSpeaker(target);
         return speaker.play(audio);
     }
 
-    public static synchronized PlayingAudio playAudio(GameObject target, Identifier audio) {
+    public static synchronized PlayingAudio playAudio(GameObject target, Identifier audio) throws IOException {
         Speaker speaker = setupSpeaker(target);
         return speaker.play(audio);
     }
 
-    public static synchronized PlayingAudio playAudio(GameObject target, String audio) {
+    public static synchronized PlayingAudio playAudio(GameObject target, String audio) throws IOException {
         Speaker speaker = setupSpeaker(target);
         return speaker.play(audio);
     }

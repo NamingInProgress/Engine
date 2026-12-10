@@ -13,6 +13,6 @@ public class __BuiltinConverters {
         converters.register(new Bitmap2Texture());
         converters.register(new Xml2Pipeline());
         converters.register(new Wav2AudioPre());
-        converters.register(new Ogg2Audio());
+        converters.register(new Fid2OggStream());
     }
 }
