@@ -35,6 +35,7 @@ public class VorbisAudioPacketDecoder {
 
     private final float[][] scratchBuffer;
     private final float[] floorBuffer;
+    private final float[] imdctBuffer;
 
     public VorbisAudioPacketDecoder(VorbisPCMInfoExtension info) {
         this.info = info;
@@ -47,6 +48,7 @@ public class VorbisAudioPacketDecoder {
 
         this.scratchBuffer = new float[ident.channels][(int) ident.blockSize1];
         this.floorBuffer = new float[(int) (ident.blockSize1 / 2)];
+        this.imdctBuffer = new float[(int) (ident.blockSize1)];
 
         this.twiddleFactors = new IMDCT.TwiddleFactors[] {
                 new IMDCT.TwiddleFactors((int) ident.blockSize0),
@@ -150,10 +152,8 @@ public class VorbisAudioPacketDecoder {
         }
 
         for (int ch = 0; ch < nch; ch++) {
-            float[] y = IMDCT.compute(scratchBuffer[ch], n, factors);
-            for (int i = 0; i < n; i++) {
-                currentBlock[ch][i] = y[i] * win[i];
-            }
+            IMDCT.compute(scratchBuffer[ch], imdctBuffer, win, n, factors);
+            System.arraycopy(imdctBuffer, 0, currentBlock[ch], 0, n);
         }
 
         if (prevBlock == null) {
