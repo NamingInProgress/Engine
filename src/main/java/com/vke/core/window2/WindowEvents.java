@@ -21,7 +21,7 @@ public class WindowEvents {
     }
     // endregion
 
-    // region Window Events
+    // region Window Set Events
     public record WindowFocusEvent(Window window, boolean focused) implements Event { }
 
     public static final class WindowShowEvent extends WindowEvent {
@@ -93,6 +93,14 @@ public class WindowEvents {
             this.id = window.id();
         }
     }
+    // endregion
+
+    // region Window Events
+    public record WindowShownEvent(Window window) implements Event {}
+    public record WindowResizedEvent(Window window, int oldWidth, int oldHeight, int width, int height) implements Event {}
+    public record FramebufferResizedEvent(Window window, int oldWidth, int oldHeight, int width, int height) implements Event {}
+    public record WindowMovedEvent(Window window, int oldX, int oldY, int x, int y) implements Event {}
+    public record WindowStateChangedEvent(Window window, Window.OpenWindowState oldState, Window.OpenWindowState newState) implements Event {}
     // endregion
 
     // region Input

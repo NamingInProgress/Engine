@@ -197,7 +197,7 @@ public class DemoScene extends Scene {
             if (lockedCursor) {
                 window.setCursorState(CursorState.Normal);
             } else {
-                window.setCursorState(CursorState.Hidden);
+                window.setCursorState(CursorState.Disabled);
             }
             lockedCursor = !lockedCursor;
         }

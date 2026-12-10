@@ -21,9 +21,7 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.system.MemoryUtil;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
 public class GlfwWindowManager extends ServiceImpl implements WindowManager, EventListener {
 
@@ -68,16 +66,16 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
     }
 
     @SubscribeEvent
-    public void onWindowShow(WindowEvents.WindowShowEvent event) {
-        visibleWindows.add(event.id);
+    public void onWindowShown(WindowEvents.WindowShownEvent event) {
+        visibleWindows.add(event.window().id());
     }
 
     @SubscribeEvent
-    public void onWindowStateChange(WindowEvents.WindowStateChangeEvent event) {
-        if (event.newState == Window.OpenWindowState.Minimized) {
-            visibleWindows.remove(event.id);
+    public void onWindowStateChanged(WindowEvents.WindowStateChangedEvent event) {
+        if (event.newState() == Window.OpenWindowState.Minimized) {
+            visibleWindows.remove(event.window().id());
         } else {
-            visibleWindows.add(event.id);
+            visibleWindows.add(event.window().id());
         }
     }
 
@@ -103,10 +101,15 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
 
         GlfwWindow window = new GlfwWindow(engine, handle, id, config);
         windows.put(id, window);
+        if (config.visible()) visibleWindows.add(id);
 
         LOGGER.trace("Created new GLFW Window with id %d", id.value());
 
         bus.fire(new WindowEvents.WindowCreateEvent(window, config));
+
+        if (config.fullscreen()) {
+            window.setOpenState(Window.OpenWindowState.Fullscreen);
+        }
 
         return window;
     }
@@ -116,15 +119,15 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
         Window w = windows.get(id);
 
         if (w != null) {
-            boolean alive = bus.fire(new WindowEvents.WindowCloseEvent(w));
-
-            if (!alive) {
+            if (bus.fire(new WindowEvents.WindowCloseEvent(w))) {
                 LOGGER.trace("Cancelled the window close event for id: " + id);
                 return;
             }
 
             windows.remove(id);
+            visibleWindows.remove(id);
             w.requestClose();
+            w.cleanUp();
 
             LOGGER.trace("Closed window with id %d", id.value());
         } else {
@@ -132,8 +135,8 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
         }
     }
 
-    public HashSet<Window.WindowId> getVisibleWindows() {
-        return visibleWindows;
+    public Set<Window.WindowId> getVisibleWindows() {
+        return Collections.unmodifiableSet(visibleWindows);
     }
 
     @Override
@@ -155,8 +158,12 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
     public void free() {
         for (Window w : windows.values()) {
             w.requestClose();
+            w.cleanUp();
         }
 
         GLFW.glfwTerminate();
+
+        GLFWErrorCallback prev = GLFW.glfwSetErrorCallback(null);
+        if (prev != null) prev.free();
     }
 }

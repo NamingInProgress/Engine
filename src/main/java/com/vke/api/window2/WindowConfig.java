@@ -6,6 +6,10 @@ public record WindowConfig(int width, int height, String title,
                            boolean resizable, boolean visible, boolean decorated,
                            boolean floating, boolean maximized, boolean fullscreen) {
 
+    public WindowConfig(String title) {
+        this(800, 600, title);
+    }
+
     public WindowConfig(int width, int height, String title) {
         this(width, height, title, true);
     }
@@ -44,7 +48,7 @@ public record WindowConfig(int width, int height, String title,
 
     @Override
     public @NotNull String toString() {
-        return String.format("W: %d, H: %d, Title: %s, Resizable: %b, Visible: %b, Decorated: %b, Floating: %b, Fullscreen: %b",
-                width, height, title, resizable, visible, decorated, floating, fullscreen);
+        return String.format("W: %d, H: %d, Title: %s, Resizable: %b, Visible: %b, Decorated: %b, Floating: %b, Maximized: %b, Fullscreen: %b",
+                width, height, title, resizable, visible, decorated, floating, maximized, fullscreen);
     }
 }

@@ -57,7 +57,7 @@ public class RenderGraph {
         }
 
         Window window = sys.getEngine().getWindow();
-        rebuild(window.getWidth(), window.getHeight());
+        rebuild(window.getFbWidth(), window.getFbHeight());
     }
 
     private RenderPass createInstance(RenderPass.Def def) {

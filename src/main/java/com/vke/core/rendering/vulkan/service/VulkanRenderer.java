@@ -56,7 +56,6 @@ import com.vke.core.rendering.vulkan.pipeline.VulkanPipelineLayout;
 import com.vke.core.rendering.vulkan.swapchain.VulkanSwapchain;
 import com.vke.core.rendering.vulkan.sync.VulkanFence;
 import com.vke.core.rendering.vulkan.sync.VulkanSemaphore;
-import com.vke.utils.Utils;
 import com.vke.utils.console.AnsiColors;
 import com.vke.utils.exception.Unreachable;
 import org.lwjgl.system.Configuration;
@@ -66,8 +65,6 @@ import org.lwjgl.vulkan.VK14;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 
 import static com.vke.core.VKEngine.PROFILER;
 
@@ -228,8 +225,8 @@ public class VulkanRenderer extends ServiceImpl implements Renderer, Framable {
         PROFILER.end();
 
         Window window = baseContext.getEngine().getWindow();
-        int width = window.getWidth();
-        int height = window.getHeight();
+        int width = window.getFbWidth();
+        int height = window.getFbHeight();
 
         Scissor sc = new Scissor(0, 0, width, height);
         Viewport wp = new Viewport(0, 0, width, height);

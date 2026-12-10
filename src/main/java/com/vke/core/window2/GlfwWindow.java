@@ -9,11 +9,8 @@ import com.vke.core.input.keyboard.Key;
 import com.vke.core.input.mouse.Button;
 import com.vke.core.services2.Services;
 import com.vke.utils.exception.Unreachable;
-import org.joml.Vector2i;
 import org.lwjgl.glfw.*;
 import org.lwjgl.system.MemoryUtil;
-
-import static org.lwjgl.glfw.GLFW.*;
 
 public class GlfwWindow implements Window {
     private static final String HERE = "GlfwWindow";
@@ -25,23 +22,10 @@ public class GlfwWindow implements Window {
     private OpenWindowState state = OpenWindowState.Normal;
     private CursorState cursor = CursorState.Normal;
     private int x, y, w, h;
+    private int fw, fh;
     private int px, py, pw, ph;
     private CharSequence title;
     private boolean resizable, decorated;
-
-    // Callbacks
-    private GLFWWindowFocusCallback focusCallback;
-    private GLFWWindowPosCallback windowPosCallback;
-    private GLFWFramebufferSizeCallback framebufferSizeCallback;
-    private GLFWWindowIconifyCallback iconifyCallback;
-    private GLFWWindowMaximizeCallback windowMaximizeCallback;
-
-    private GLFWKeyCallback keyCallback;
-    private GLFWCharCallback charCallback;
-
-    private GLFWCursorPosCallback cursorPosCallback;
-    private GLFWMouseButtonCallback mouseButtonCallback;
-    private GLFWScrollCallback scrollCallback;
 
     private final EventBus bus;
 
@@ -51,6 +35,11 @@ public class GlfwWindow implements Window {
         this.title = conf.title();
         this.bus = ctx.service(Services.EVENT_BUS);
 
+        this.resizable = conf.resizable();
+        this.decorated = conf.decorated();
+
+        setupCallbacks();
+
         long primaryMonitor = GLFW.glfwGetPrimaryMonitor();
         GLFWVidMode vidMode = GLFW.glfwGetVideoMode(primaryMonitor);
 
@@ -59,58 +48,58 @@ public class GlfwWindow implements Window {
             throw new Unreachable();
         }
 
-        setupCallbacks();
-
-        int[] x = new int[1]; int[] y = new int[1];
-        GLFW.glfwGetWindowPos(handle, x, y);
-
         int[] pWidth = new int[1];
         int[] pHeight = new int[1];
         GLFW.glfwGetWindowSize(handle, pWidth, pHeight);
 
+        int[] monitorX = new int[1];
+        int[] monitorY = new int[1];
+        GLFW.glfwGetMonitorPos(primaryMonitor, monitorX, monitorY);
+
+        int[] wx = new int[1], wy = new int[1];
+        GLFW.glfwGetWindowPos(handle, wx, wy);
+        x = wx[0]; y = wy[0];
+
+        int cx = monitorX[0] + (vidMode.width()  - pWidth[0]) / 2;
+        int cy = monitorY[0] + (vidMode.height() - pHeight[0]) / 2;
+        if (requestPosition(cx, cy)) {
+            x = cx; y = cy;
+        }
+
         w = pWidth[0];
         h = pHeight[0];
 
-        Vector2i position = new Vector2i(
-                (vidMode.width() - pWidth[0]) / 2,
-                (vidMode.height() - pHeight[0]) / 2
-        ).add(x[0], y[0]);
+        GLFW.glfwGetFramebufferSize(handle, pWidth, pHeight);
+        fw = pWidth[0];
+        fh = pHeight[0];
 
-        setPosition(position);
-
-        if (conf.fullscreen()) {
-            setOpenState(OpenWindowState.Fullscreen);
-        }
+        state = currentGlfwState();
     }
 
     private void setupCallbacks() {
-        this.focusCallback = GLFW.glfwSetWindowFocusCallback(handle, (_, focused) ->
+        GLFW.glfwSetWindowFocusCallback(handle, (_, focused) ->
             bus.fire(new WindowEvents.WindowFocusEvent(GlfwWindow.this, focused))
         );
-        this.windowPosCallback = GLFW.glfwSetWindowPosCallback(handle, (_, xpos, ypos) ->
-            setPosition(xpos, ypos)
-        );
-        this.framebufferSizeCallback = GLFW.glfwSetFramebufferSizeCallback(handle, (_, xsize, ysize) ->
-            setSize(xsize, ysize)
-        );
-        this.iconifyCallback = GLFW.glfwSetWindowIconifyCallback(handle, (_, iconified) -> {
-            if (iconified) {
-                setOpenState(OpenWindowState.Minimized);
-            } else {
-                setOpenState(glfwGetWindowAttrib(handle, GLFW.GLFW_MAXIMIZED) == GLFW.GLFW_TRUE
-                        ? OpenWindowState.Maximized
-                        : OpenWindowState.Normal);
-            }
+        GLFW.glfwSetWindowPosCallback(handle, (_, nx, ny) -> {
+            int ox = x, oy = y; x = nx; y = ny;
+            bus.fire(new WindowEvents.WindowMovedEvent(this, ox, oy, nx, ny));
         });
-        this.windowMaximizeCallback = glfwSetWindowMaximizeCallback(handle, (_, maximized) -> {
-            if (maximized) {
-                setOpenState(OpenWindowState.Maximized);
-            } else if (getOpenState() != OpenWindowState.Minimized) {
-                setOpenState(OpenWindowState.Normal);
-            }
+        GLFW.glfwSetWindowSizeCallback(handle, (_, nw, nh) -> {
+            int ow = w, oh = h; w = nw; h = nh;
+            bus.fire(new WindowEvents.WindowResizedEvent(this, ow, oh, nw, nh));
+        });
+        GLFW.glfwSetFramebufferSizeCallback(handle, (_, nw, nh) -> {
+            int ow = fw, oh = fh; fw = nw; fh = nh;
+            bus.fire(new WindowEvents.FramebufferResizedEvent(this, ow, oh, nw, nh));
+        });
+        GLFW.glfwSetWindowIconifyCallback(handle, (_, iconified) -> {
+            updateState(iconified ? OpenWindowState.Minimized : currentGlfwState());
+        });
+        GLFW.glfwSetWindowMaximizeCallback(handle, (_, _) -> {
+            updateState(currentGlfwState());
         });
 
-        this.keyCallback = GLFW.glfwSetKeyCallback(handle, (_, keyCode, scanCode, action, mods) -> {
+        GLFW.glfwSetKeyCallback(handle, (_, keyCode, scanCode, action, mods) -> {
             bus.fire(WindowEvents.WindowKeyEvent.class,
                     GlfwWindow.this,
                     Key.fromGlfw(keyCode),
@@ -118,26 +107,26 @@ public class GlfwWindow implements Window {
                     scanCode,
                     mods);
         });
-        this.charCallback = GLFW.glfwSetCharCallback(handle, (_, codepoint) -> {
+        GLFW.glfwSetCharCallback(handle, (_, codepoint) -> {
             bus.fire(WindowEvents.WindowCharEvent.class,
                     GlfwWindow.this,
                     codepoint);
         });
 
-        this.cursorPosCallback = GLFW.glfwSetCursorPosCallback(handle, (_, x, y) -> {
+        GLFW.glfwSetCursorPosCallback(handle, (_, x, y) -> {
             bus.fire(WindowEvents.WindowMouseMoveEvent.class,
                     GlfwWindow.this,
                     x,
                     y);
         });
-        this.mouseButtonCallback = GLFW.glfwSetMouseButtonCallback(handle, (_, button, action, mods) -> {
+        GLFW.glfwSetMouseButtonCallback(handle, (_, button, action, mods) -> {
             bus.fire(WindowEvents.WindowMouseClickedEvent.class,
                     GlfwWindow.this,
                     Button.fromGlfw(button),
                     GlfwUtils.actionFromInt(action),
                     mods);
         });
-        this.scrollCallback = GLFW.glfwSetScrollCallback(handle, (_, dx, dy) -> {
+        GLFW.glfwSetScrollCallback(handle, (_, dx, dy) -> {
             bus.fire(WindowEvents.WindowMouseScrollEvent.class,
                     GlfwWindow.this,
                     dx,
@@ -145,10 +134,26 @@ public class GlfwWindow implements Window {
         });
     }
 
+    private OpenWindowState currentGlfwState() {
+        if (GLFW.glfwGetWindowMonitor(handle) != MemoryUtil.NULL)                    return OpenWindowState.Fullscreen;
+        if (GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE) return OpenWindowState.Minimized;
+        if (GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_MAXIMIZED) == GLFW.GLFW_TRUE) return OpenWindowState.Maximized;
+        return OpenWindowState.Normal;
+    }
+
+    /** The only place `state` changes. */
+    private void updateState(OpenWindowState newState) {
+        if (newState == state) return;
+        OpenWindowState old = state;
+        state = newState;
+        bus.fire(new WindowEvents.WindowStateChangedEvent(this, old, newState));
+    }
+
     @Override
     public void show() {
         if (bus.fire(new WindowEvents.WindowShowEvent(this))) return;
         GLFW.glfwShowWindow(handle);
+        bus.fire(new WindowEvents.WindowShownEvent(this));
     }
 
     @Override
@@ -158,18 +163,7 @@ public class GlfwWindow implements Window {
 
     @Override
     public void cleanUp() {
-        focusCallback.free();
-        windowPosCallback.free();
-        framebufferSizeCallback.free();
-        iconifyCallback.free();
-        windowMaximizeCallback.free();
-
-        keyCallback.free();
-        charCallback.free();
-
-        cursorPosCallback.free();
-        mouseButtonCallback.free();
-        scrollCallback.free();
+        Callbacks.glfwFreeCallbacks(handle);
 
         GLFW.glfwDestroyWindow(handle);
     }
@@ -220,7 +214,17 @@ public class GlfwWindow implements Window {
                 }
             }
         }
-        this.state = state;
+        updateState(state);
+    }
+
+    @Override
+    public int getFbWidth() {
+        return fw;
+    }
+
+    @Override
+    public int getFbHeight() {
+        return fh;
     }
 
     @Override
@@ -262,10 +266,15 @@ public class GlfwWindow implements Window {
         return y;
     }
 
+    private boolean requestPosition(int nx, int ny) {
+        if (bus.fire(new WindowEvents.WindowSetPositionEvent(this, x, y, nx, ny))) return false;
+        GLFW.glfwSetWindowPos(handle, nx, ny);
+        return true;
+    }
+
     @Override
     public void setPosition(int x, int y) {
-        if (bus.fire(new WindowEvents.WindowSetPositionEvent(this, this.x, this.y, x, y))) return;
-        GLFW.glfwSetWindowPos(handle, x, y);
+        requestPosition(x, y);
     }
 
     @Override
@@ -291,7 +300,7 @@ public class GlfwWindow implements Window {
     }
 
     @Override
-    public void setRezizable(boolean resizable) {
+    public void setResizable(boolean resizable) {
         this.resizable = resizable;
         GLFW.glfwSetWindowAttrib(handle, GLFW.GLFW_RESIZABLE, resizable ? 1 : 0);
     }

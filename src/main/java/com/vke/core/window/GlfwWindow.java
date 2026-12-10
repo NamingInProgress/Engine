@@ -127,7 +127,7 @@ public class GlfwWindow implements Window {
         });
 
         FramebufferCallbacks.resize((w, h) -> size = new Size(w, h));
-        FramebufferCallbacks.resize((w, h) -> bus.fire(new WindowResizeEvent(this, w, h)));
+//        FramebufferCallbacks.resize((w, h) -> bus.fire(new WindowResizeEvent(this, w, h)));
     }
 
     private void fetchSize() {

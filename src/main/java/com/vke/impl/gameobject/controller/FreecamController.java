@@ -114,7 +114,7 @@ public class FreecamController extends AbstractGameObjectController {
     public void setAttachedObject(GameObject object) {
         super.setAttachedObject(object);
         if (object != null) {
-            window.setCursorState(CursorState.Hidden);
+            window.setCursorState(CursorState.Disabled);
         }
     }
 

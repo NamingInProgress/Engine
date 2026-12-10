@@ -15,6 +15,16 @@ public interface Window {
     void setOpenState(OpenWindowState state);
 
 
+    int getFbWidth();
+    int getFbHeight();
+
+    /**
+     * @return long - the combined width and height in the format of 4 MSB are the width, 4 LSB are the height
+     */
+    default long getFbSize() {
+        return ((long) getFbWidth() << 32) | (getFbHeight() & 0xFFFFFFFFL);
+    }
+
     int getWidth();
     int getHeight();
 
@@ -35,7 +45,7 @@ public interface Window {
     int getY();
 
     /**
-     * @return long - the combined x and y position in the format of 4 MSB are x, 4 LSB are height
+     * @return long - the combined x and y position in the format of 4 MSB are x, 4 LSB are y
      */
     default long getPosition() {
         return ((long) getX() << 32) | (getY() & 0xFFFFFFFFL);
@@ -52,7 +62,7 @@ public interface Window {
     void setTitle(CharSequence title);
     CharSequence getTitle();
 
-    void setRezizable(boolean resizable);
+    void setResizable(boolean resizable);
     boolean getResizable();
 
     void setDecorated(boolean decorated);

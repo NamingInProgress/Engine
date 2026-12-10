@@ -84,7 +84,7 @@ public class VKEngine extends Context {
 
         framableManager.registerFramable(app);
 
-        this.window = windowManager.createWindow(WindowConfig.defaults());
+        this.window = windowManager.createWindow(new WindowConfig("BEAR test!"));
 
         this.app = app;
         AppLifecycleEvents.PreLoad event = new AppLifecycleEvents.PreLoad(app);

@@ -6,7 +6,6 @@ import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
 import com.vke.api.window2.Window;
-import com.vke.api.window.WindowResizeEvent;
 import com.vke.core.Context;
 import com.vke.core.ecs.CRef;
 import com.vke.core.ecs.component.mask.ComponentMask;
@@ -45,22 +44,23 @@ public class CameraGameObject extends AbstractGameObject implements RestrictedGa
         this.cameraComponentRef = ecs.obtainComponentReference(entityId, CameraC.ID);
         Window window = ctx.getEngine().getWindow();
         //onWindowResize(new WindowResizeEvent(window, window.getWidth(), window.getHeight()));
-        onWindowResize(new WindowEvents.WindowSetSizeEvent(window, window.getWidth(), window.getHeight(),
-                window.getWidth(), window.getHeight()));
+        onFramebufferResized(new WindowEvents.FramebufferResizedEvent(window, window.getFbWidth(), window.getFbHeight(),
+                window.getFbWidth(), window.getFbHeight()));
     }
 
     @SubscribeEvent
-    public void onWindowResize(WindowEvents.WindowSetSizeEvent event) {
+    public void onFramebufferResized(WindowEvents.FramebufferResizedEvent event) {
+        if (event.width() == 0 || event.height() == 0) return;
         //PLEASE BRO I hate these one-liners with the generic
         RenderSystem sys = ctx.<Renderer>service(Services.RENDERER).renderSystem();
         CameraC c = cameraComponentRef.getComponent();
         int idx = cameraComponentRef.getIndex();
         if (!c.isOrtho[idx]) {
             projMatrix = new Matrix4f()
-                    .perspective(c.fov[idx], (float) event.width / event.height, c.nearPlane[idx], c.farPlane[idx], sys.zZeroToOne());
+                    .perspective(c.fov[idx], (float) event.width() / event.height(), c.nearPlane[idx], c.farPlane[idx], sys.zZeroToOne());
         } else {
-            float halfWidth = event.width / 2.0f / c.zoom[idx];
-            float halfHeight = event.height / 2.0f / c.zoom[idx];
+            float halfWidth = event.width() / 2.0f / c.zoom[idx];
+            float halfHeight = event.height() / 2.0f / c.zoom[idx];
 
             projMatrix = new Matrix4f()
                     .ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, c.nearPlane[idx], c.farPlane[idx], sys.zZeroToOne());
@@ -95,8 +95,8 @@ public class CameraGameObject extends AbstractGameObject implements RestrictedGa
 
         Window window = ctx.getEngine().getWindow();
 //        onWindowResize(new WindowResizeEvent(window, window.getWidth(), window.getHeight()));
-        onWindowResize(new WindowEvents.WindowSetSizeEvent(window, window.getWidth(), window.getHeight(),
-                window.getWidth(), window.getHeight()));
+        onFramebufferResized(new WindowEvents.FramebufferResizedEvent(window, window.getFbWidth(), window.getFbHeight(),
+                window.getFbWidth(), window.getFbHeight()));
     }
 
     public boolean isOrtho() {
