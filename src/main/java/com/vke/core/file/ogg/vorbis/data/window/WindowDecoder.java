@@ -1,6 +1,5 @@
 package com.vke.core.file.ogg.vorbis.data.window;
 
-import com.vke.core.file.io.bit.BitStreamUtils;
 import com.vke.core.file.io.bit.input.BitInputStream;
 import com.vke.core.file.ogg.vorbis.data.Fn;
 import com.vke.core.file.ogg.vorbis.header.IdentHeader;
@@ -10,43 +9,35 @@ import com.vke.core.file.ogg.vorbis.header.setup.Mode;
 import java.io.IOException;
 
 public class WindowDecoder {
-    private final BitInputStream bitStream;
-    private final VorbisPCMInfoExtension info;
-    private final Mode mode;
+    //0 = !blockflag
+    //1 = blockflag && !nextFlag && !prevFlag
+    //2 = blockflag && !nextFlag && prevFlag
+    //3 = blockflag && nextFlag && !prevFlag
+    //4 = blockflag && nextFlag && prevFlag
+    private final WindowData[] datas = new WindowData[5];
 
-    private boolean prevFlag;
-    private boolean nextFlag;
-    private int n;
-    private int center;
-
-    private long leftStart;
-    private long leftEnd;
-    private long leftN;
-
-    private long rightStart;
-    private long rightEnd;
-    private long rightN;
-
-    public WindowDecoder(VorbisPCMInfoExtension info, Mode mode, BitInputStream bitStream) throws IOException {
-        this.info = info;
-        this.mode = mode;
-        this.bitStream = bitStream;
-
+    public WindowDecoder(VorbisPCMInfoExtension info) {
+        IdentHeader ident = info.identHeader();
+        this.datas[0] = precomputeData(ident, false, false, false);
+        this.datas[1] = precomputeData(ident, true, false, false);
+        this.datas[2] = precomputeData(ident, true, false, true);
+        this.datas[3] = precomputeData(ident, true, true, false);
+        this.datas[4] = precomputeData(ident, true, true, true);
     }
 
-    public WindowData decodeWindow() throws IOException {
-        IdentHeader ident = info.identHeader();
-        boolean blockFlag = mode.blockFlag();
+    private WindowData precomputeData(IdentHeader ident, boolean blockFlag, boolean nextFlag, boolean prevFlag) {
         //so spec says window size can be at most 8192 or smth so int is fine
-        if (mode.blockFlag()) {
+        int n;
+        if (blockFlag) {
             n = (int) ident.blockSize1;
-            handleLongWindowShape();
         } else {
             n = (int) ident.blockSize0;
         }
 
-        center = n / 2;
-
+        int center = n / 2;
+        long leftStart;
+        long leftEnd;
+        long leftN;
         if (blockFlag && !prevFlag) {
             long n4 = n / 4;
             long bs04 = ident.blockSize0 / 4;
@@ -59,6 +50,9 @@ public class WindowDecoder {
             leftN = center; // aka n/2
         }
 
+        long rightStart;
+        long rightEnd;
+        long rightN;
         if (blockFlag && !nextFlag) {
             long n34 = n * 3L / 4;
             long bs04 = ident.blockSize0 / 4;
@@ -85,9 +79,16 @@ public class WindowDecoder {
         return new WindowData(window, n);
     }
 
-    private void handleLongWindowShape() throws IOException {
-        prevFlag = BitStreamUtils.readFlag(bitStream);
-        nextFlag = BitStreamUtils.readFlag(bitStream);
-
+    public WindowData findWindow(BitInputStream bitStream, Mode mode) throws IOException {
+        boolean blockFlag = mode.blockFlag();
+        //so spec says window size can be at most 8192 or smth so int is fine
+        if (mode.blockFlag()) {
+            int bits = bitStream.readBits(2);
+            //prevFlag is bit 0 and nextFlag is bit 1
+            //so both together are 3
+            return datas[1 + bits];
+        } else {
+            return datas[0];
+        }
     }
 }
