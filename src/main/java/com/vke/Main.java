@@ -51,7 +51,7 @@ public class Main {
         engine.setProperty("vke:assets-silent-logger");
 
         STOPWATCH.start();
-        engine.start(new SceneApp("test2d"));
+        engine.start(new SceneApp("main"));
 //        RenderDoc.free();
     }
 }
