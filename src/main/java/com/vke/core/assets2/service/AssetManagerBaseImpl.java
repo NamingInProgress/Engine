@@ -3,8 +3,8 @@ package com.vke.core.assets2.service;
 import com.vke.api.app.Scoped;
 import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.BundleExchange;
-import com.vke.api.event.Event;
-import com.vke.api.event.EventBus;
+import com.vke.api.event2.Event;
+import com.vke.api.event2.EventBus;
 import com.vke.api.services2.ScopedServiceImpl;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
@@ -43,7 +43,7 @@ public class AssetManagerBaseImpl extends ScopedServiceImpl<AssetManagerScopedIm
 
     @Override
     protected void onInitialize() {
-        this.ev = engine.EVENT_BUS;
+        this.ev = engine.service(Services.EVENT_BUS);
         this.context = new AssetContext(engine);
 
         Assets.setupLogger(context);

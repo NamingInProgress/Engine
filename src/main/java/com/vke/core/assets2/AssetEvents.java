@@ -1,11 +1,11 @@
 package com.vke.core.assets2;
 
 import com.vke.api.assets.AssetHandle;
-import com.vke.api.event.Event;
+import com.vke.api.event2.Event;
 import com.vke.core.Identifier;
 
 public class AssetEvents {
-    public static class PreInit extends Event {
+    public static class PreInit implements Event {
         public final AssetContext context;
 
         public PreInit(AssetContext context) {
@@ -13,7 +13,7 @@ public class AssetEvents {
         }
     }
 
-    public static class BundleLoad extends Event {
+    public static class BundleLoad implements Event {
         public final Identifier bundleName;
         public final int registeredAssets;
 
@@ -23,7 +23,7 @@ public class AssetEvents {
         }
     }
 
-    public static class AssetLoaded extends Event {
+    public static class AssetLoaded implements Event {
         public final AssetHandle<?> handle;
         public final BundleLoad bundleLoadEvent;
         public final int queuePosition;
@@ -35,7 +35,7 @@ public class AssetEvents {
         }
     }
 
-    public static class BundleLoaded extends Event {
+    public static class BundleLoaded implements Event {
         public final Identifier bundleName;
         public final int registeredAssets;
 
@@ -45,7 +45,7 @@ public class AssetEvents {
         }
     }
 
-    public static class BundleUnload extends Event {
+    public static class BundleUnload implements Event {
         public final Identifier bundleName;
         public final int registeredAssets;
 
@@ -55,7 +55,7 @@ public class AssetEvents {
         }
     }
 
-    public static class AssetUnloaded extends Event {
+    public static class AssetUnloaded implements Event {
         public final AssetHandle<?> handle;
         public final int queuePosition;
 
@@ -65,7 +65,7 @@ public class AssetEvents {
         }
     }
 
-    public static class BundleUnloaded extends Event {
+    public static class BundleUnloaded implements Event {
         public final Identifier bundleName;
         public final int registeredAssets;
 

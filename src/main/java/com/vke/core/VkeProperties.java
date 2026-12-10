@@ -5,6 +5,7 @@ public class VkeProperties {
     public static final String WM_TRACE_LOGGER = "vke:wm-trace-logger";
     public static final String DISABLE_CHECKSUMS = "vke:disable-checksums";
     public static final String ASSETS_TRACE_LOGGER = "vke:assets-trace-logger";
+    public static final String EVENT_BUS_TRACE_LOGGER = "vke:evt-trace-logger";
 
     public static boolean assetsTraceLogger(Context context) {
         return context.hasProperty(ASSETS_TRACE_LOGGER);
@@ -16,5 +17,9 @@ public class VkeProperties {
 
     public static boolean wmTraceLogger(Context context) {
         return context.hasProperty(WM_TRACE_LOGGER);
+    }
+
+    public static boolean eventBusTraceLogger(Context context) {
+        return context.hasProperty(EVENT_BUS_TRACE_LOGGER);
     }
 }

@@ -1,7 +1,8 @@
 package com.vke.core.rendering.graph2.service;
 
-import com.vke.api.event.EventListener;
-import com.vke.api.event.SubscribeEvent;
+import com.vke.api.event2.EventBus;
+import com.vke.api.event2.EventListener;
+import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.parsing.xml.XmlDocument;
 import com.vke.api.parsing.xml.XmlParser;
@@ -36,7 +37,7 @@ public class GraphManagerBaseImpl extends ScopedServiceImpl<GraphManagerScopedIm
 
     public GraphManagerBaseImpl(VKEngine engine) {
         super(Services.GRAPH_MANAGER, engine);
-        engine.EVENT_BUS.register(this);
+        engine.<EventBus>service(Services.EVENT_BUS).register(this);
     }
 
     @Override

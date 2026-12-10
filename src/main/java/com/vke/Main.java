@@ -1,6 +1,6 @@
 package com.vke;
 
-import com.vke.api.event.EventBus;
+import com.vke.api.event2.EventBus;
 import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.window.WindowCreateInfo;
 import com.vke.core.EngineCreateInfo;
@@ -52,7 +52,7 @@ public class Main {
         engine.setProperty(VkeProperties.ASSETS_TRACE_LOGGER);
 
         STOPWATCH.start();
-        engine.start(new SceneApp("test2d"));
+        engine.start(new SceneApp("main"));
 //        RenderDoc.free();
     }
 }

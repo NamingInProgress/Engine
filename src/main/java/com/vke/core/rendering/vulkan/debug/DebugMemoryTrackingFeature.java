@@ -1,6 +1,6 @@
 package com.vke.core.rendering.vulkan.debug;
 
-import com.vke.api.event.SubscribeEvent;
+import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.rendering.abstraction.debug.DebugFeature;
 import com.vke.core.memory.AutoHeapAllocator;
 import com.vke.core.rendering.vulkan.VKEvents;

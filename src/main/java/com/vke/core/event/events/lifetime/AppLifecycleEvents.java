@@ -1,14 +1,14 @@
 package com.vke.core.event.events.lifetime;
 
 import com.vke.api.app.App;
-import com.vke.api.event.Event;
+import com.vke.api.event2.Event;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class AppLifecycleEvents {
 
-    public abstract static class AppEvent extends Event {
+    public abstract static class AppEvent implements Event {
 
         protected App app;
 

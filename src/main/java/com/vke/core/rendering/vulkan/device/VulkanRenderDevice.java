@@ -1,6 +1,6 @@
 package com.vke.core.rendering.vulkan.device;
 
-import com.vke.api.event.EventBus;
+import com.vke.api.event2.EventBus;
 import com.vke.api.logger.LogLevel;
 import com.vke.api.logger.Logger;
 import com.vke.api.rendering.abstraction.BasicRenderAllocator;
