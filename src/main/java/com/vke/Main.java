@@ -53,7 +53,7 @@ public class Main {
 //        engine.setProperty(VkeProperties.ASSETS_TRACE_LOGGER);
 
         STOPWATCH.start();
-        engine.start(new SceneApp("main"));
+        engine.start(new SceneApp("test2d"));
 //        RenderDoc.free();
     }
 }

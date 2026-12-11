@@ -42,11 +42,11 @@ public class Test2DScene extends Scene {
         System.out.println("Loaded all the assets in " + Main.STOPWATCH.getMillis() + "ms");
 
         AudioManager2D audio2d = context.service(Services.AUDIO_MANAGER_2D);
-        PlayingAudio audio1 = audio2d.play("vke:audio/Audio_test_german.ogg");
-        audio1.seek(17000);
-        audio1.setLooping(true);
+//        PlayingAudio audio1 = audio2d.play("vke:audio/Audio_test_german.ogg");
+//        audio1.seek(17000);
+//        audio1.setLooping(true);
 
-        PlayingAudio audio2 = audio2d.play("vke:audio/Audio_test_german.ogg");
+        PlayingAudio audio2 = audio2d.play("vke:audio/deimos.ogg");
         audio2.setLooping(true);
 
         try {
