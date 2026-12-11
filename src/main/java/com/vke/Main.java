@@ -8,18 +8,17 @@ import com.vke.core.VKEngine;
 import com.vke.core.VkeProperties;
 import com.vke.core.logger.CoreLogger;
 import com.vke.core.logger.LoggerFactory;
-import com.vke.core.rendering.vulkan.debug.DebugMemoryTrackingFeature;
 import com.vke.core.scene.SceneApp;
 import com.vke.core.services2.Services;
-import com.vke.utils.Infallible;
+import com.vke.core.ui.signal.RWSignal;
+import com.vke.core.ui.signal.Signals;
+import com.vke.core.ui.vdom.Binding;
 import com.vke.utils.Stopwatch;
-import com.vke.utils.Utils;
-import pl.epsi.jenderdoc.CaptureOption;
-import pl.epsi.jenderdoc.JenderDoc;
-import pl.epsi.jenderdoc.RenderDoc;
 
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+
+import static com.vke.core.ui.widgets.Widgets.*;
 
 public class Main {
     public static final Stopwatch STOPWATCH = new Stopwatch();
@@ -55,5 +54,12 @@ public class Main {
         STOPWATCH.start();
         engine.start(new SceneApp("main"));
 //        RenderDoc.free();
+
+        RWSignal<List<String>> strings = Signals.rw(List.of("a", "b", "c"));
+        RWSignal<String> prefix = Signals.rw("item: ");
+
+        var row = row(each(strings, s ->
+                label(Binding.of(prefix.map(pref -> pref + s)))
+        ));
     }
 }

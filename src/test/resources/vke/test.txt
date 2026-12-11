@@ -1099,7 +1099,7 @@ Table of Contents
 <span class="h2"><a class="selflink" id="section-3" href="#section-3">3</a>. File Structure</span>
 
    A PNG file consists of a PNG signature followed by a series of
-   chunks.  This chapter defines the signature and the basic properties
+   chunks.  This chapter defines the signature and the basic props
    of chunks.  Individual chunk types are discussed in the next chapter.
 
    3.1. PNG file signature
@@ -1174,18 +1174,18 @@ Table of Contents
    3.3. Chunk naming conventions
 
       Chunk type codes are assigned so that a decoder can determine some
-      properties of a chunk even when it does not recognize the type
+      props of a chunk even when it does not recognize the type
       code.  These rules are intended to allow safe, flexible extension
       of the PNG format, by allowing a decoder to decide what to do when
       it encounters an unknown chunk.  The naming rules are not normally
       of interest when the decoder does recognize the chunk&#x27;s type.
 
       Four bits of the type code, namely bit 5 (value 32) of each byte,
-      are used to convey chunk properties.  This choice means that a
-      human can read off the assigned properties according to whether
+      are used to convey chunk props.  This choice means that a
+      human can read off the assigned props according to whether
       each letter of the type code is uppercase (bit 5 is 0) or
       lowercase (bit 5 is 1).  However, decoders should test the
-      properties of an unknown chunk by numerically testing the
+      props of an unknown chunk by numerically testing the
       specified bits; testing whether a character is uppercase or
       lowercase is inefficient, and even incorrect if a locale-specific
       case definition is used.
@@ -1193,7 +1193,7 @@ Table of Contents
       It is worth noting that the property bits are an inherent part of
       the chunk name, and hence are fixed for any chunk type.  Thus,
       TEXT and Text would be unrelated chunk type codes, not the same
-      chunk with different properties.  Decoders must recognize type
+      chunk with different props.  Decoders must recognize type
       codes by a simple four-byte literal comparison; it is incorrect to
       perform case conversion on type codes.
 
@@ -2065,7 +2065,7 @@ Table of Contents
 
    4.3. Summary of standard chunks
 
-      This table summarizes some properties of the standard chunk types.
+      This table summarizes some props of the standard chunk types.
 
          Critical chunks (must appear in this order, except PLTE
                           is optional):
@@ -5558,7 +5558,7 @@ Table of Contents
       condensed down to just three floating point numbers.  The weights
       were derived from color matching experiments done on human
       subjects in the 1920s.  CIE XYZ has been an International Standard
-      since 1931, and it has a number of useful properties:
+      since 1931, and it has a number of useful props:
 
           * two colors with the same XYZ values will look the same to
             humans
