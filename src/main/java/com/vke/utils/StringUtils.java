@@ -1,7 +1,10 @@
 package com.vke.utils;
 
 import com.vke.utils.iter.Iter;
+import org.lwjgl.PointerBuffer;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -90,5 +93,16 @@ public class StringUtils {
         }
 
         return true;
+    }
+
+    public static List<String> unwrap(PointerBuffer buf) {
+        int count = buf.remaining();
+
+        List<String> l = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            l.add(buf.getStringASCII(i));
+        }
+
+        return l;
     }
 }

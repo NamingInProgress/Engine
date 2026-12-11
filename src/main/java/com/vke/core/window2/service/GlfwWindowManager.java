@@ -12,6 +12,7 @@ import com.vke.api.window2.WindowConfig;
 import com.vke.core.VKEngine;
 import com.vke.core.VkeProperties;
 import com.vke.core.logger.LoggerFactory;
+import com.vke.core.rendering2.vulkan.VulkanEvents;
 import com.vke.core.services2.Services;
 import com.vke.core.window2.GlfwWindow;
 import com.vke.core.window2.WindowEvents;
@@ -19,6 +20,7 @@ import com.vke.utils.Utils;
 import com.vke.utils.iter.Iter;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
+import org.lwjgl.glfw.GLFWVulkan;
 import org.lwjgl.system.MemoryUtil;
 
 import java.util.*;
@@ -68,6 +70,11 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
     @SubscribeEvent
     public void onWindowShown(WindowEvents.WindowShownEvent event) {
         visibleWindows.add(event.window().id());
+    }
+
+    @SubscribeEvent
+    public void onVulkanInstanceCollection(VulkanEvents.InstanceExtensionCollectionEvent e) {
+        e.addExtensions(GLFWVulkan.glfwGetRequiredInstanceExtensions());
     }
 
     @SubscribeEvent
