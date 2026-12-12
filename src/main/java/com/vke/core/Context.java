@@ -47,21 +47,26 @@ public abstract class Context implements Namespace {
 
     public abstract VKEngine getEngine();
 
-    public void setProperty(String name, String value) {
+    public void setProperty(String name, Object value) {
         getEngine().setProperty(name, value);
     }
 
     public void setProperty(String name) {
-        setProperty(name, "true");
+        setProperty(name, true);
     }
 
-    public String getProperty(String name) {
+    public <T> T getProperty(String name) {
         return getEngine().getProperty(name);
     }
 
     public boolean hasProperty(String name) {
-        String val;
-        return (val = getProperty(name)) != null && "true".equals(val);
+        Object val = getProperty(name);
+        return switch (val) {
+            case Boolean _ -> (boolean) val;
+            case String _ -> "true".equals(val);
+            case Integer _ -> (int) val != 0;
+            case null, default -> false;
+        };
     }
 
     @SuppressWarnings("unchecked")

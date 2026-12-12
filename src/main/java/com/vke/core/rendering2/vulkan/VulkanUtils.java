@@ -2,53 +2,72 @@ package com.vke.core.rendering2.vulkan;
 
 import com.vke.api.logger.LogLevel;
 import com.vke.core.Context;
+import com.vke.core.VkeProperties;
+import com.vke.core.rendering2.vulkan.device.VulkanPhysicalDevice;
 import com.vke.utils.StringUtils;
+import com.vke.utils.Utils;
 import com.vke.utils.console.ColorStringBuilder;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.vulkan.EXTDebugUtils;
-import org.lwjgl.vulkan.VK14;
-import org.lwjgl.vulkan.VkExtensionProperties;
-import org.lwjgl.vulkan.VkLayerProperties;
+import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.system.Pointer;
+import org.lwjgl.vulkan.*;
 
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
 public class VulkanUtils {
     // region Create Utils
-    public static PointerBuffer getAndValidateExtensions(Context ctx, MemoryStack stack, Set<String> extensions) {
+    public static PointerBuffer getAndValidateExtensions(Context ctx, MemoryStack stack, Set<String> extensions, Set<String> layers) {
         try (MemoryStack scratch = MemoryStack.stackPush()) {
+            Set<String> available = new HashSet<>();
+
             IntBuffer count = scratch.mallocInt(1);
+
+            // Global extensions
             VK14.vkEnumerateInstanceExtensionProperties((ByteBuffer) null, count, null);
 
             VkExtensionProperties.Buffer props = VkExtensionProperties.malloc(count.get(0), scratch);
+
             VK14.vkEnumerateInstanceExtensionProperties((ByteBuffer) null, count, props);
 
-            HashSet<String> missing = new HashSet<>();
-            outer:
-            for (String ext : extensions) {
-                for (VkExtensionProperties p : props) {
-                    String extName = p.extensionNameString();
-                    if (extName.equals(ext)) continue outer;
-                }
-                missing.add(ext);
+            for (VkExtensionProperties prop : props) {
+                available.add(prop.extensionNameString());
             }
+
+            // Per layer extensions because vulkan thought itd be funny
+            for (String layer : layers) {
+                VK14.vkEnumerateInstanceExtensionProperties(scratch.UTF8(layer), count, null);
+
+                props = VkExtensionProperties.malloc(count.get(0), scratch);
+
+                VK14.vkEnumerateInstanceExtensionProperties(scratch.UTF8(layer), count, props);
+
+                for (VkExtensionProperties prop : props) {
+                    available.add(prop.extensionNameString());
+                }
+            }
+
+            Set<String> missing = new HashSet<>(extensions);
+            missing.removeAll(available);
 
             if (!missing.isEmpty()) {
-                ctx.throwException(new IllegalStateException("Failed to find required instance extension(s): " +
-                        StringUtils.joinNiceLanguage(missing.toArray(), true)), "VulkanUtils");
+                ctx.throwException(new IllegalStateException("Failed to find required instance extensions: " +
+                                        StringUtils.joinNiceLanguage(missing.toArray(), true)),
+                        "VulkanUtils");
             }
-
-            PointerBuffer extensionBuf = stack.callocPointer(extensions.size());
-            for (String ext : extensions) {
-                extensionBuf.put(stack.UTF8(ext));
-            }
-            extensionBuf.flip();
-
-            return extensionBuf;
         }
+
+        PointerBuffer extensionBuf = stack.callocPointer(extensions.size());
+
+        for (String ext : extensions) {
+            extensionBuf.put(stack.UTF8(ext));
+        }
+
+        return extensionBuf.flip();
     }
 
     public static PointerBuffer getAndValidateLayers(Context ctx, MemoryStack stack, Set<String> layers) {
@@ -59,30 +78,120 @@ public class VulkanUtils {
             VkLayerProperties.Buffer props = VkLayerProperties.malloc(count.get(0), scratch);
             VK14.vkEnumerateInstanceLayerProperties(count, props);
 
-            HashSet<String> missing = new HashSet<>();
-            outer:
-            for (String layer : layers) {
-                for (VkLayerProperties p : props) {
-                    String layerName = p.layerNameString();
-                    if (layerName.equals(layer)) continue outer;
-                }
-                missing.add(layer);
-            }
+            Set<String> missing = Utils.findMissing(layers, props,
+                    (s, p) -> p.layerNameString().equals(s));
 
             if (!missing.isEmpty()) {
                 ctx.throwException(new IllegalStateException("Failed to find required validation layer(s): " +
                         StringUtils.joinNiceLanguage(missing.toArray(), true)), "VulkanUtils");
             }
-
-            PointerBuffer layersBuf = stack.callocPointer(layers.size());
-            for (String layer : layers) {
-                layersBuf.put(stack.UTF8(layer));
-            }
-            layersBuf.flip();
-
-            return layersBuf;
         }
+
+        PointerBuffer layersBuf = stack.callocPointer(layers.size());
+        for (String layer : layers) {
+            layersBuf.put(stack.UTF8(layer));
+        }
+        layersBuf.flip();
+
+        return layersBuf;
     }
+
+    public static String meetsRequirements(Context ctx, VulkanPhysicalDevice device, Set<String> deviceExts) {
+        VKCapabilitiesInstance c = device.getCapabilitiesInstance();
+        VkQueueFamilyProperties2.Buffer queueFamilyProperties2 = device.queueFamilyBuffer;
+        VkExtensionProperties.Buffer extensions = device.extensionBuffer;
+
+        if (c.apiVersion < VK14.VK_API_VERSION_1_4) {
+            return "Unsupported Vulkan API version (" + c.apiVersion + ")";
+        }
+
+        if (VkeProperties.vulkanValidationLayers(ctx)) {
+            if (!c.VK_EXT_debug_utils) return "Validation Layers property is enabled, but the VK_EXT_debug_utils extension was not found";
+        }
+
+        int availableQueueTypes = 0;
+        for (VkQueueFamilyProperties2 vkqfp2 : queueFamilyProperties2) {
+            availableQueueTypes |= vkqfp2.queueFamilyProperties().queueFlags();
+        }
+
+        VulkanUtils.ensureValidQueueFamilyBits(ctx, VK14.VK_QUEUE_GRAPHICS_BIT | VK14.VK_QUEUE_COMPUTE_BIT);
+        int missing = (int) ctx.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS) & (~availableQueueTypes);
+
+        if (missing != 0) {
+            return "Device is missing required queue family type(s): " + VulkanUtils.queueFlagsToString(missing);
+        }
+
+        Set<String> missingExt = Utils.findMissing(deviceExts, extensions,
+                (s, p) -> p.extensionNameString().equals(s));
+
+        if (!missingExt.isEmpty()) {
+            return "Failed to find required device extension(s): " +
+                    StringUtils.joinNiceLanguage(missingExt.toArray(), true);
+        }
+
+        // TODO: Verify required features
+
+        return null;
+    }
+
+
+    public static long scoreDevice(VulkanPhysicalDevice device) {
+        VkPhysicalDeviceProperties properties = device.props;
+        VkPhysicalDeviceMemoryProperties memoryProperties = device.memoryProps;
+
+        long score = 0;
+
+        switch (properties.deviceType()) {
+            case VK14.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ->
+                    score += 2_000;
+
+            case VK14.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ->
+                    score += 750;
+
+            case VK14.VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU ->
+                    score += 250;
+
+            default -> score += 1_000;
+        }
+
+        long deviceLocalMemory = 0;
+
+        for (int i = 0; i < memoryProperties.memoryHeapCount(); i++) {
+            VkMemoryHeap heap = memoryProperties.memoryHeaps(i);
+
+            if ((heap.flags() & VK10.VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0) {
+                deviceLocalMemory += heap.size();
+            }
+        }
+
+        long gib = 1024L * 1024 * 1024;
+        score += Math.min(deviceLocalMemory / gib, 4) * 100;
+
+        VkQueueFamilyProperties2.Buffer queueFamilies = device.queueFamilyBuffer;
+
+        for (VkQueueFamilyProperties2 family : queueFamilies) {
+            int flags = family.queueFamilyProperties().queueFlags();
+
+            if ((flags & VK14.VK_QUEUE_COMPUTE_BIT) != 0 &&
+                    (flags & VK14.VK_QUEUE_GRAPHICS_BIT) == 0) {
+                score += 300;
+            }
+
+            if ((flags & VK14.VK_QUEUE_TRANSFER_BIT) != 0 &&
+                    (flags & (VK14.VK_QUEUE_GRAPHICS_BIT |
+                            VK14.VK_QUEUE_COMPUTE_BIT)) == 0) {
+                score += 300;
+            }
+        }
+
+        score += Math.min(properties.limits().maxImageDimension2D() / 4096, 4) * 25;
+        score += properties.limits().maxColorAttachments() * 5L;
+        score += properties.limits().maxBoundDescriptorSets() * 10L;
+        score += properties.limits().maxPushConstantsSize();
+
+        return score;
+    }
+
     // endregion
 
     public static LogLevel fromVkMessageSeverity(int sev) {
@@ -102,7 +211,62 @@ public class VulkanUtils {
             case EXTDebugUtils.VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT -> text.cyan("GENERAL").reset("]").toString();
             case EXTDebugUtils.VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT -> text.cyan("VALIDATION").reset("]").toString();
             case EXTDebugUtils.VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT -> text.cyan("PERFORMANCE").reset("]").toString();
-            default -> throw new IllegalStateException("Unexpected value: " + type);
+            default -> text.cyan("COMBINED").reset("]").toString();
         };
+    }
+
+    public static void ensureValidQueueFamilyBits(Context ctx, int required) {
+        Object reqQueueFamilyBits = ctx.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
+        if (reqQueueFamilyBits == null) {
+            ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, required);
+            return;
+        }
+
+        if (reqQueueFamilyBits instanceof Integer i) {
+            int missing = required & (~i);
+
+            if (missing != 0) {
+                VulkanRenderer.LOGGER.warn("Custom property %s is missing VKE required queue family bits this bits will be merged", VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
+                i |= required;
+                ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, i);
+            }
+
+            if (i != required) {
+                VulkanRenderer.LOGGER.info("Using additional required queue family bits. This may exclude certain GPUs from being chosen");
+            }
+        } else {
+            VulkanRenderer.LOGGER.warn("VKE Property %s was set to an incorrect type (%s) and will be reset", VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, reqQueueFamilyBits.getClass().getSimpleName());
+            ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, required);
+        }
+    }
+
+    public static String queueFlagsToString(int flags) {
+        ArrayList<String> names = new ArrayList<>();
+
+        if ((flags & VK14.VK_QUEUE_GRAPHICS_BIT) != 0)
+            names.add("GRAPHICS");
+
+        if ((flags & VK14.VK_QUEUE_COMPUTE_BIT) != 0)
+            names.add("COMPUTE");
+
+        if ((flags & VK14.VK_QUEUE_TRANSFER_BIT) != 0)
+            names.add("TRANSFER");
+
+        if ((flags & VK14.VK_QUEUE_SPARSE_BINDING_BIT) != 0)
+            names.add("SPARSE_BINDING");
+
+        if ((flags & VK14.VK_QUEUE_PROTECTED_BIT) != 0)
+            names.add("PROTECTED");
+
+        if ((flags & KHRVideoDecodeQueue.VK_QUEUE_VIDEO_DECODE_BIT_KHR) != 0)
+            names.add("VIDEO_DECODE");
+
+        if ((flags & KHRVideoEncodeQueue.VK_QUEUE_VIDEO_ENCODE_BIT_KHR) != 0)
+            names.add("VIDEO_ENCODE");
+
+        if ((flags & NVOpticalFlow.VK_QUEUE_OPTICAL_FLOW_BIT_NV) != 0)
+            names.add("OPTICAL_FLOW");
+
+        return StringUtils.joinNiceLanguage(names.toArray(), true);
     }
 }

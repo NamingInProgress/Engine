@@ -9,11 +9,13 @@ import com.vke.core.VkeProperties;
 import com.vke.core.logger.CoreLogger;
 import com.vke.core.logger.LoggerFactory;
 import com.vke.core.rendering.vulkan.debug.DebugMemoryTrackingFeature;
+import com.vke.core.rendering2.vulkan.VulkanUtils;
 import com.vke.core.scene.SceneApp;
 import com.vke.core.services2.Services;
 import com.vke.utils.Infallible;
 import com.vke.utils.Stopwatch;
 import com.vke.utils.Utils;
+import org.lwjgl.vulkan.VK14;
 import pl.epsi.jenderdoc.CaptureOption;
 import pl.epsi.jenderdoc.JenderDoc;
 import pl.epsi.jenderdoc.RenderDoc;
@@ -48,10 +50,15 @@ public class Main {
         //engine.PROFILER = engine.service(Services.PROFILER);
 
         engine.setProperty(VkeProperties.WM_TRACE_LOGGER);
-        engine.setProperty(VkeProperties.EVENT_BUS_TRACE_LOGGER, "false");
+        engine.setProperty(VkeProperties.EVENT_BUS_TRACE_LOGGER, false);
         engine.setProperty(VkeProperties.DISABLE_CHECKSUMS);
 //        engine.setProperty(VkeProperties.ASSETS_TRACE_LOGGER);
-
+        engine.setProperty(VkeProperties.USE_EXPERIMENTAL_VULKAN_2);
+        engine.setProperty(VkeProperties.VULKAN_VALIDATION_LAYERS);
+//        engine.setProperty(VkeProperties.VULKAN_VALIDATION_BEST_PRACTICES);
+//        engine.setProperty(VkeProperties.VULKAN_VALIDATION_DEBUG_PRINTF);
+//        engine.setProperty(VkeProperties.VULKAN_VALIDATION_GPU_ASSISTED);
+//        engine.setProperty(VkeProperties.VULKAN_VALIDATION_SYNCHRONIZATION);
         STOPWATCH.start();
         engine.start(new SceneApp("main"));
 //        RenderDoc.free();

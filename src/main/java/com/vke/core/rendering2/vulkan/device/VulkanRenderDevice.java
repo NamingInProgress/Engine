@@ -10,13 +10,17 @@ import com.vke.core.rendering2.vulkan.VulkanRenderSystem;
 import com.vke.core.rendering2.vulkan.VulkanRenderer;
 import com.vke.core.rendering2.vulkan.VulkanUtils;
 import com.vke.core.services2.Services;
+import com.vke.utils.StringUtils;
 import com.vke.utils.io.Disposable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.*;
 
+import java.nio.IntBuffer;
 import java.nio.LongBuffer;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class VulkanRenderDevice implements Disposable {
 
@@ -26,11 +30,14 @@ public class VulkanRenderDevice implements Disposable {
     private final EventBus bus;
     private final AutoHeapAllocator alloc;
 
-    private VkInstance instance;
-    private VkAllocationCallbacks pCallbacks;
+    private final AtomicReference<DeviceHealth> health = new AtomicReference<>(DeviceHealth.Healthy);
+    // TODO: Make these not public, this is just for testing
+    public VkInstance instance;
+    public VkAllocationCallbacks pCallbacks;
+    public VulkanPhysicalDevice physicalDevice;
 
-    private VkDebugUtilsMessengerCallbackEXT debugUtilsMessengerCallback;
-    private long debugMessenger;
+    public VkDebugUtilsMessengerCallbackEXT debugUtilsMessengerCallback;
+    public long debugMessenger;
 
     // TODO: REMOVE THIS ASAP BUT V22 APPARENTLY HAS A LIFE
     private final EngineCreateInfo eci;
@@ -45,22 +52,26 @@ public class VulkanRenderDevice implements Disposable {
         if (VkeProperties.vulkanValidationLayers(sys)) {
             setupDebugMessenger();
         }
+        choosePhysicalDevice();
     }
 
     private void initializeInstance() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             HashSet<String> instanceExtensions = new HashSet<>();
-            bus.fire(new VulkanEvents.InstanceExtensionCollectionEvent(instanceExtensions));
-
-            PointerBuffer extensions = VulkanUtils.getAndValidateExtensions(sys, stack, instanceExtensions);
+            HashSet<String> validationLayers = new HashSet<>();
 
             PointerBuffer layers = null;
             if (VkeProperties.vulkanValidationLayers(sys)) {
-                HashSet<String> validationLayers = new HashSet<>();
-                bus.fire(new VulkanEvents.ValidationLayersCollectionEvent(validationLayers));
+                validationLayers.add("VK_LAYER_KHRONOS_validation");
+                instanceExtensions.add(EXTDebugUtils.VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+                instanceExtensions.add(EXTValidationFeatures.VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME);
 
+                bus.fire(new VulkanEvents.ValidationLayersCollectionEvent(validationLayers));
                 layers = VulkanUtils.getAndValidateLayers(sys, stack, validationLayers);
             }
+
+            bus.fire(new VulkanEvents.InstanceExtensionCollectionEvent(instanceExtensions));
+            PointerBuffer extensions = VulkanUtils.getAndValidateExtensions(sys, stack, instanceExtensions, validationLayers);
 
             VkApplicationInfo appInfo = VkApplicationInfo.calloc(stack)
                     .sType$Default()
@@ -75,6 +86,40 @@ public class VulkanRenderDevice implements Disposable {
                     .pApplicationInfo(appInfo)
                     .ppEnabledExtensionNames(extensions)
                     .ppEnabledLayerNames(layers);
+
+            if (VkeProperties.vulkanValidationLayers(sys)) {
+                ArrayList<Integer> f = new ArrayList<>();
+                if (VkeProperties.vulkanValidationSynchronization(sys)) {
+                    f.add(EXTValidationFeatures.VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT);
+                }
+
+                if (VkeProperties.vulkanValidationBestPractices(sys)) {
+                    f.add(EXTValidationFeatures.VK_VALIDATION_FEATURE_ENABLE_BEST_PRACTICES_EXT);
+                }
+
+                if (VkeProperties.vulkanValidationDebugPrintf(sys)) {
+                    f.add(EXTValidationFeatures.VK_VALIDATION_FEATURE_ENABLE_DEBUG_PRINTF_EXT);
+                }
+
+                if (VkeProperties.vulkanValidationGpuAssisted(sys)) {
+                    f.add(EXTValidationFeatures.VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_EXT);
+                    f.add(EXTValidationFeatures.VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_RESERVE_BINDING_SLOT_EXT);
+                }
+
+                if (!f.isEmpty()) {
+                    IntBuffer features = stack.mallocInt(f.size());
+                    for (Integer i : f) {
+                        features.put(i);
+                    }
+                    features.flip();
+
+                    VkValidationFeaturesEXT validationFeaturesEXT = VkValidationFeaturesEXT.calloc(stack)
+                            .sType$Default()
+                            .pEnabledValidationFeatures(features);
+
+                    instanceCreateInfo.pNext(validationFeaturesEXT.address());
+                }
+            }
 
             VulkanEvents.PreInstanceCreated preInstanceCreatedEvent = new VulkanEvents.PreInstanceCreated(sys);
             this.pCallbacks = preInstanceCreatedEvent.getCallbacks();
@@ -117,6 +162,58 @@ public class VulkanRenderDevice implements Disposable {
                 sys.throwException(new IllegalStateException("Failed to create VkDebugMessenger. Error code: " + err), HERE);
             }
             debugMessenger = pMessenger.get(0);
+        }
+    }
+    private void choosePhysicalDevice() {
+        HashSet<String> deviceExtensions = new HashSet<>();
+        bus.fire(new VulkanEvents.DeviceExtensionCollectionEvent(deviceExtensions));
+
+        ArrayList<VulkanPhysicalDevice> allDevices = new ArrayList<>();
+
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer count = stack.mallocInt(1);
+            VK14.vkEnumeratePhysicalDevices(instance, count, null);
+
+            PointerBuffer pDevices = stack.mallocPointer(count.get(0));
+            VK14.vkEnumeratePhysicalDevices(instance, count, pDevices);
+
+            int deviceCount = count.get(0);
+
+            VulkanPhysicalDevice bestDeivce = null;
+            long bestScore = 0;
+            for (int i = 0; i < deviceCount; i++) {
+                VkPhysicalDevice device = new VkPhysicalDevice(pDevices.get(i), instance);
+                VulkanPhysicalDevice d = new VulkanPhysicalDevice(device);
+                allDevices.add(d);
+
+                String failReason = VulkanUtils.meetsRequirements(sys, d, deviceExtensions);
+                if (failReason != null) {
+                    VulkanRenderer.LOGGER.info("Rejecing device %s: %s", d.getName(), failReason);
+                    bus.fire(new VulkanEvents.DeviceRejectedEvent(d, failReason));
+                }
+
+                long score = VulkanUtils.scoreDevice(d);
+                VulkanEvents.DeviceEvaluatedEvent evaluateEvent = new VulkanEvents.DeviceEvaluatedEvent(sys, d, score, score > bestScore);
+                boolean cancelled = bus.fire(evaluateEvent);
+                if (!cancelled && score > bestScore) {
+                    bestScore = score;
+                    bestDeivce = d;
+                }
+
+                if (cancelled) {
+                    VulkanRenderer.LOGGER.info("Device %s was rejected by %s: %s", d.getName(), evaluateEvent.getWhere(), evaluateEvent.getReason());
+                }
+            }
+
+            bus.fire(new VulkanEvents.DeviceChosenEvent(bestDeivce, bestScore));
+            VulkanRenderer.LOGGER.info("Using GPU: %s", bestDeivce.getName());
+
+            allDevices.remove(bestDeivce);
+            for (VulkanPhysicalDevice d : allDevices) {
+                d.free();
+            }
+
+            this.physicalDevice = bestDeivce;
         }
     }
 

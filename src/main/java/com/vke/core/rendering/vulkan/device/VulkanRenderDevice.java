@@ -21,6 +21,7 @@ import com.vke.api.rendering.vulkan.pipeline.RenderPipelineData;
 import com.vke.core.EngineCreateInfo;
 import com.vke.core.FileIdentifier;
 import com.vke.core.VKEngine;
+import com.vke.core.VkeProperties;
 import com.vke.core.image.Bitmap;
 import com.vke.core.logger.LoggerFactory;
 import com.vke.core.memory.AutoHeapAllocator;
@@ -108,6 +109,9 @@ public class VulkanRenderDevice implements RenderDevice {
 
     private final EventBus eventBus;
 
+    // Experimental new backend
+    private com.vke.core.rendering2.vulkan.device.VulkanRenderDevice e;
+
     public VulkanRenderDevice(VulkanRenderSystem context) {
         this.engine = context.getEngine();
         this.context = context;
@@ -118,12 +122,23 @@ public class VulkanRenderDevice implements RenderDevice {
         this.logger = LoggerFactory.get("Vulkan Setup");
         this.eventBus = context.service(Services.EVENT_BUS);
 
-        initInstance();
-        setupDebugMessenger(this.instance, engine);
-        setupSurface();
-        setupPhysicalDevice();
-        initLogicalDevice();
-        setupVmaAllocator();
+        if (VkeProperties.useExperimentalVulkan2(context)) {
+            e = new com.vke.core.rendering2.vulkan.device.VulkanRenderDevice(new com.vke.core.rendering2.vulkan.VulkanRenderSystem(context));
+            this.instance = e.instance;
+            this.debugMessenger = e.debugMessenger;
+            this.physicalDevice = new PhysicalDevice(e.physicalDevice.device);
+
+            setupSurface();
+            initLogicalDevice();
+            setupVmaAllocator();
+        } else {
+            initInstance();
+            setupDebugMessenger(this.instance, engine);
+            setupSurface();
+            setupPhysicalDevice();
+            initLogicalDevice();
+            setupVmaAllocator();
+        }
 
         cachedCapabilities = physicalDevice.getDeviceCapabilities();
         this.graphicsQueue = logicalDevice.getQueue(QueueType.GRAPHICS);

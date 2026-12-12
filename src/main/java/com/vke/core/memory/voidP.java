@@ -6,6 +6,12 @@ import java.nio.ByteBuffer;
 
 public class voidP implements HeapAllocated<ByteBuffer> {
     private ByteBuffer heapObject;
+    private boolean aligned;
+
+    public voidP(ByteBuffer heapObject, boolean aligned) {
+        this.heapObject = heapObject;
+        this.aligned = aligned;
+    }
 
     public voidP(ByteBuffer heapObject) {
         this.heapObject = heapObject;
@@ -18,6 +24,10 @@ public class voidP implements HeapAllocated<ByteBuffer> {
 
     @Override
     public void free() {
-        MemoryUtil.memFree(heapObject);
+        if (aligned) {
+            MemoryUtil.memAlignedFree(heapObject);
+        } else {
+            MemoryUtil.memFree(heapObject);
+        }
     }
 }

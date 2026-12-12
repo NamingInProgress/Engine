@@ -30,6 +30,18 @@ public class AutoHeapAllocator implements AutoCloseable {
         return v;
     }
 
+    public voidP allocAligned(int align, int size) {
+        voidP v = new voidP(MemoryUtil.memAlignedAlloc(align, size), true);
+        objects.add(v);
+        return v;
+    }
+
+    public voidP callocAligned(int align, int size) {
+        voidP v = allocAligned(align, size);
+        MemoryUtil.memSet(v.getHeapObject(), 0);
+        return v;
+    }
+
     public intP allocInt(int size) {
         intP v = new intP(MemoryUtil.memAllocInt(size));
         objects.add(v);
@@ -86,8 +98,18 @@ public class AutoHeapAllocator implements AutoCloseable {
         return creator.apply(container.getHeapObject());
     }
 
+    public <T> T callocStruct(int align, int size, Function<ByteBuffer, T> creator) {
+        voidP container = callocAligned(align, size);
+        return creator.apply(container.getHeapObject());
+    }
+
     public <T> T allocBuffer(int size, int n, Function<ByteBuffer, T> creator) {
         voidP container = alloc(size * n);
+        return creator.apply(container.getHeapObject());
+    }
+
+    public <T> T callocBuffer(int align, int size, int n, Function<ByteBuffer, T> creator) {
+        voidP container = callocAligned(align, size * n);
         return creator.apply(container.getHeapObject());
     }
 

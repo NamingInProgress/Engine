@@ -16,6 +16,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -378,6 +379,18 @@ public class Utils {
             if (nullable == null) return name;
         }
         return null;
+    }
+
+    public static <T, U> Set<T> findMissing(Iterable<T> required, Iterable<U> provided, BiFunction<T, U, Boolean> comparator) {
+        HashSet<T> missing = new HashSet<>();
+        outer:
+        for (T t : required) {
+            for (U u : provided) {
+                if (comparator.apply(t, u)) continue outer;
+            }
+            missing.add(t);
+        }
+        return missing;
     }
 
     public static Infallible Infallable() {

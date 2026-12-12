@@ -50,7 +50,7 @@ public class VKEngine extends Context {
 
     private final List<String> namespaces;
 
-    private final Map<String, String> properties = new HashMap<>();
+    private final Map<String, Object> properties = new HashMap<>();
 
     public VKEngine(EngineCreateInfo createInfo) {
         super(Namespace.of(VKE_NAMESPACE));
@@ -163,13 +163,13 @@ public class VKEngine extends Context {
     }
 
     @Override
-    public void setProperty(String name, String value) {
+    public void setProperty(String name, Object value) {
         properties.put(name, value);
     }
 
     @Override
-    public String getProperty(String name) {
-        return properties.get(name);
+    public <T> T getProperty(String name) {
+        return (T) properties.get(name);
     }
 
     private void registerSerializers() {
