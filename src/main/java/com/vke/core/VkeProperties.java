@@ -11,6 +11,7 @@ public class VkeProperties {
 
     public static final String VULKAN_TRACE_LOGGER = "vke:vulkan-trace-logger";
     public static final String VULKAN_REQUIRED_QUEUE_FAMILY_BITS = "vke:vulkan-required-queue-family-bits";
+    public static final String VULKAN_REQUIRED_DEVICE_FEATURES = "vke:vulkan-required-device-features";
     public static final String VULKAN_VALIDATION_LAYERS = "vke:vulkan-validation-layers";
     public static final String VULKAN_VALIDATION_SYNCHRONIZATION = "vke:vulkan-validation-synchronization";
     public static final String VULKAN_VALIDATION_BEST_PRACTICES = "vke:vulkan-validation-best-practices";

@@ -1,6 +1,9 @@
 package com.vke.core.rendering.vulkan.device;
 
 import com.carrotsearch.hppc.ObjectIntHashMap;
+import com.vke.api.rendering.abstraction.renderer.IntEnum;
+import com.vke.api.rendering2.vulkan.VkQueueType;
+import com.vke.core.VkeProperties;
 import com.vke.core.rendering.vulkan.createInfos.LogicalDeviceCreateInfo;
 import com.vke.core.rendering.vulkan.createInfos.VulkanCreateInfo;
 import com.vke.core.EngineCreateInfo;
@@ -42,7 +45,21 @@ public class LogicalDevice implements Disposable {
         this.engine = engine;
 
         try(MemoryStack stack = MemoryStack.stackPush()) {
-            initLogicalDevice(stack, engine, vulkanCreateInfo.gpuExtensions, logicalDeviceCreateInfo.physicalDeviceWrapper);
+            if (!VkeProperties.useExperimentalVulkan2(engine)) {
+                initLogicalDevice(stack, engine, vulkanCreateInfo.gpuExtensions, logicalDeviceCreateInfo.physicalDeviceWrapper);
+            } else {
+                var d = VulkanRenderDevice.e.logicalDevice;
+                device = d.vk;
+                for (var e : d.bestQueues.entrySet()) {
+                    if (e.getKey() == VkQueueType.Graphics) {
+                        bestQueues.put(QueueType.PRESENT, new QueueInfo(e.getValue(), null, 0));
+                    }
+                    try {
+                        bestQueues.put(IntEnum.fromInt(QueueType.validTypes(), e.getKey().getIntVal()),
+                                new QueueInfo(e.getValue(), null, 0));
+                    } catch (Exception _) {}
+                }
+            }
             initQueues(stack);
         }
     }

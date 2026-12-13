@@ -41,6 +41,7 @@ public class VulkanPhysicalDevice implements Disposable {
         VK14.vkGetPhysicalDeviceMemoryProperties(vk, memoryProps);
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
+            // TODO: Check for layer extensions
             IntBuffer count = stack.mallocInt(1);
             VK14.vkEnumerateDeviceExtensionProperties(vk, (ByteBuffer) null, count, null);
 

@@ -2,8 +2,10 @@ package com.vke.utils;
 
 import com.vke.utils.iter.Iter;
 import org.lwjgl.PointerBuffer;
+import org.lwjgl.system.MemoryStack;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
@@ -104,5 +106,13 @@ public class StringUtils {
         }
 
         return l;
+    }
+
+    public static PointerBuffer wrap(MemoryStack stack, Collection<String> strings) {
+        PointerBuffer pb = stack.callocPointer(strings.size());
+        for (String string : strings) {
+            pb.put(stack.UTF8(string));
+        }
+        return pb.flip();
     }
 }

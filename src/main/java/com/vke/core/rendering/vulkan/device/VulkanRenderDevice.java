@@ -110,7 +110,7 @@ public class VulkanRenderDevice implements RenderDevice {
     private final EventBus eventBus;
 
     // Experimental new backend
-    private com.vke.core.rendering2.vulkan.device.VulkanRenderDevice e;
+    public static com.vke.core.rendering2.vulkan.device.VulkanRenderDevice e;
 
     public VulkanRenderDevice(VulkanRenderSystem context) {
         this.engine = context.getEngine();

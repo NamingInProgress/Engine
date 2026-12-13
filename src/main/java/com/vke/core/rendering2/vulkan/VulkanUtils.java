@@ -1,23 +1,22 @@
 package com.vke.core.rendering2.vulkan;
 
 import com.vke.api.logger.LogLevel;
+import com.vke.api.rendering2.vulkan.VkQueueType;
 import com.vke.core.Context;
 import com.vke.core.VkeProperties;
+import com.vke.core.rendering2.vulkan.device.VulkanDeviceFeatures;
 import com.vke.core.rendering2.vulkan.device.VulkanPhysicalDevice;
+import com.vke.core.rendering2.vulkan.device.VulkanRenderDevice;
 import com.vke.utils.StringUtils;
 import com.vke.utils.Utils;
 import com.vke.utils.console.ColorStringBuilder;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.system.MemoryUtil;
-import org.lwjgl.system.Pointer;
 import org.lwjgl.vulkan.*;
 
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 public class VulkanUtils {
     // region Create Utils
@@ -61,13 +60,7 @@ public class VulkanUtils {
             }
         }
 
-        PointerBuffer extensionBuf = stack.callocPointer(extensions.size());
-
-        for (String ext : extensions) {
-            extensionBuf.put(stack.UTF8(ext));
-        }
-
-        return extensionBuf.flip();
+        return StringUtils.wrap(stack, extensions);
     }
 
     public static PointerBuffer getAndValidateLayers(Context ctx, MemoryStack stack, Set<String> layers) {
@@ -87,13 +80,7 @@ public class VulkanUtils {
             }
         }
 
-        PointerBuffer layersBuf = stack.callocPointer(layers.size());
-        for (String layer : layers) {
-            layersBuf.put(stack.UTF8(layer));
-        }
-        layersBuf.flip();
-
-        return layersBuf;
+        return StringUtils.wrap(stack, layers);
     }
 
     public static String meetsRequirements(Context ctx, VulkanPhysicalDevice device, Set<String> deviceExts) {
@@ -114,8 +101,8 @@ public class VulkanUtils {
             availableQueueTypes |= vkqfp2.queueFamilyProperties().queueFlags();
         }
 
-        VulkanUtils.ensureValidQueueFamilyBits(ctx, VK14.VK_QUEUE_GRAPHICS_BIT | VK14.VK_QUEUE_COMPUTE_BIT);
-        int missing = (int) ctx.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS) & (~availableQueueTypes);
+        int req = VulkanUtils.ensureValidQueueFamilyBits(ctx);
+        int missing = req & (~availableQueueTypes);
 
         if (missing != 0) {
             return "Device is missing required queue family type(s): " + VulkanUtils.queueFlagsToString(missing);
@@ -129,7 +116,10 @@ public class VulkanUtils {
                     StringUtils.joinNiceLanguage(missingExt.toArray(), true);
         }
 
-        // TODO: Verify required features
+        VulkanDeviceFeatures requiredFeatures = VulkanUtils.ensureValidDeviceFeatures(ctx);
+        if (!requiredFeatures.supports(device)) {
+            return "Device does not support required features.";
+        }
 
         return null;
     }
@@ -215,11 +205,12 @@ public class VulkanUtils {
         };
     }
 
-    public static void ensureValidQueueFamilyBits(Context ctx, int required) {
+    public static int ensureValidQueueFamilyBits(Context ctx) {
+        int required = VulkanRenderDevice.REQUIRED_QUEUE_FAMILY_BITS;
         Object reqQueueFamilyBits = ctx.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
         if (reqQueueFamilyBits == null) {
             ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, required);
-            return;
+            return required;
         }
 
         if (reqQueueFamilyBits instanceof Integer i) {
@@ -238,6 +229,8 @@ public class VulkanUtils {
             VulkanRenderer.LOGGER.warn("VKE Property %s was set to an incorrect type (%s) and will be reset", VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, reqQueueFamilyBits.getClass().getSimpleName());
             ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, required);
         }
+
+        return ctx.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
     }
 
     public static String queueFlagsToString(int flags) {
@@ -268,5 +261,65 @@ public class VulkanUtils {
             names.add("OPTICAL_FLOW");
 
         return StringUtils.joinNiceLanguage(names.toArray(), true);
+    }
+
+    public static Set<VkQueueType> getAvailableQueues(int flags) {
+        Set<VkQueueType> types = Collections.newSetFromMap(new EnumMap<>(VkQueueType.class));
+        for (VkQueueType value : VkQueueType.values()) {
+            if ((flags & value.getIntVal()) != 0) types.add(value);
+        }
+        return types;
+    }
+
+    public static VulkanDeviceFeatures ensureValidDeviceFeatures(Context ctx) {
+        Object a = ctx.getProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES);
+        VulkanDeviceFeatures required = VulkanDeviceFeatures.getInstance(ctx);
+        required.setup();
+
+        if (a == null) {
+            ctx.setProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES, required);
+            return required;
+        }
+
+        if (!(a instanceof VulkanDeviceFeatures)) {
+            VulkanRenderer.LOGGER.warn("VKE Property %s was set to an incorrect type (%s) and will be reset",
+                    VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES, a.getClass().getSimpleName());
+            ctx.setProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES, required);
+            return required;
+        }
+
+        return required;
+    }
+
+    public static int scoreQueueFamily(Set<VkQueueType> availableTypes, VkQueueType requested, int queueCount) {
+        return switch (requested) {
+            case Graphics -> {
+                int score = 0;
+                if (!availableTypes.contains(VkQueueType.Compute))
+                    score += 100;
+
+                score += queueCount * 5;
+                yield score;
+            }
+            case Compute -> {
+                int score = 0;
+                if (!availableTypes.contains(VkQueueType.Graphics))
+                    score += 500;
+
+                score += queueCount * 5;
+                yield score;
+            }
+            case Transfer -> {
+                int score = 0;
+                if (!availableTypes.contains(VkQueueType.Compute))
+                    score += 250;
+                if (!availableTypes.contains(VkQueueType.Graphics))
+                    score += 250;
+
+                score += queueCount * 5;
+                yield score;
+            }
+            default -> 0;
+        };
     }
 }
