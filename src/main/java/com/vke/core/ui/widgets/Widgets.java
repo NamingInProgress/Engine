@@ -33,8 +33,7 @@ public class Widgets {
 
     public static VirtualWidget label(Binding<String> text, PropMod... mods) {
         Props props = new Props(mods);
-        LabelProps.TEXT.set(text).apply(props);
-        return new VWidget(props);
+        return null;
     }
 
     public static VirtualWidget row(List<VirtualWidget> items, PropMod... mods) {
@@ -43,7 +42,6 @@ public class Widgets {
 
     public static VirtualWidget row(Binding<List<VirtualWidget>> items, PropMod... mods) {
         Props props = new Props(mods);
-        RowProps.CHILDREN.set(items).apply(props);
-        return new VWidget(props);
+        return null;
     }
 }

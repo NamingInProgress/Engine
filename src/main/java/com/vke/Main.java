@@ -3,6 +3,7 @@ package com.vke;
 import com.vke.api.event2.EventBus;
 import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.window.WindowCreateInfo;
+import com.vke.core.CrashHandler;
 import com.vke.core.EngineCreateInfo;
 import com.vke.core.VKEngine;
 import com.vke.core.VkeProperties;
@@ -34,6 +35,9 @@ public class Main {
 //        RenderDoc.captureOption(CaptureOption.ApiValidation, 1);
         //Infallible a = Utils.Infallable();
         //System.out.println(a);
+
+        CrashHandler.openDialog("Hello error dialog", 0);
+        if (true) return;
 
 
         EngineCreateInfo createInfo = new EngineCreateInfo("CUBE", "vke");
