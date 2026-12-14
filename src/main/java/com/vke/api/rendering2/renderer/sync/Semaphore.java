@@ -1,4 +1,4 @@
-package com.vke.api.rendering.abstraction.renderer.sync;
+package com.vke.api.rendering2.renderer.sync;
 
 import com.vke.utils.io.Disposable;
 

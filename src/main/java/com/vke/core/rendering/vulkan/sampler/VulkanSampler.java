@@ -1,9 +1,8 @@
 package com.vke.core.rendering.vulkan.sampler;
 
-import com.vke.api.rendering.abstraction.renderer.data.Sampler;
+import com.vke.api.rendering2.renderer.textures.Sampler;
 import com.vke.api.rendering.abstraction.renderer.enums.CompareOp;
 import com.vke.api.rendering.abstraction.renderer.enums.Filter;
-import com.vke.api.rendering.abstraction.renderer.enums.SamplerAddressMode;
 import com.vke.core.rendering.vulkan.device.VulkanRenderDevice;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import org.lwjgl.system.MemoryStack;
@@ -22,7 +21,7 @@ public class VulkanSampler implements Sampler {
 
     private final VulkanRenderDevice device;
 
-    public VulkanSampler(VulkanRenderSystem ctx, Description desc) {
+    public VulkanSampler(VulkanRenderSystem ctx, SamplerDesc desc) {
         this.magFilter = desc.magFilter();
         this.minFilter = desc.minFilter();
         this.compareOp = desc.compareOp();

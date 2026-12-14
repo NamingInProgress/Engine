@@ -1,9 +1,8 @@
 package com.vke.core.rendering.vulkan.buffers.premade.slice;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering.abstraction.renderer.data.ByteEncoder;
-import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.RenderingEncoder;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.buffer.PackingType;
 import com.vke.api.rendering.pbr.Material;
 import org.jetbrains.annotations.Nullable;

@@ -2,7 +2,7 @@ package com.vke.core.draw;
 
 import com.vke.api.rendering.abstraction.draw.Vertex;
 import com.vke.api.rendering.abstraction.draw.VertexFactory;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import pl.epsi.MakeVertex;
 import pl.epsi.Type;
 

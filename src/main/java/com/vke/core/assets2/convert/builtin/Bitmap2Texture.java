@@ -4,7 +4,7 @@ import com.vke.api.assets.AssetMeta;
 import com.vke.api.assets.ConfiguredAssetMeta;
 import com.vke.api.assets.Protocols;
 import com.vke.api.parsing.xml.node.XmlNode;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.*;
 import com.vke.core.assets2.AssetContext;
 import com.vke.core.assets2.convert.AssetConverter;
@@ -13,7 +13,6 @@ import com.vke.core.image.Bitmap;
 import com.vke.core.parsing.config.utils.XmlUtils;
 import com.vke.core.services2.Services;
 import com.vke.utils.iter.helpers.option.Option;
-import com.vke.utils.iter.helpers.option.Some;
 
 import java.io.IOException;
 

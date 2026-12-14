@@ -1,9 +1,8 @@
 package com.vke.core.rendering.bytesink;
 
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
-import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
+import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering2.renderer.RenderingEncoder;
 import com.vke.api.rendering.pbr.Material;
-import com.vke.core.rendering.vulkan.buffers.premade.slice.BufferSlice;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import org.jetbrains.annotations.Nullable;
 

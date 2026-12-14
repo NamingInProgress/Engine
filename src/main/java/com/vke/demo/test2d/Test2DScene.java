@@ -3,29 +3,13 @@ package com.vke.demo.test2d;
 import com.vke.Main;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
-import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageTiling;
-import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageUsage;
-import com.vke.api.rendering.abstraction.renderer.enums.texture.SampleCount;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.scene.Scene;
 import com.vke.core.Context;
-import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;
-import com.vke.core.color.Color;
-import com.vke.core.color.RgbColor;
-import com.vke.core.file.deflate.decompress.huffman.HMSymbolDecoder;
-import com.vke.core.file.exr.ExrChunkReader;
-import com.vke.core.file.exr.ExrDecoder;
-import com.vke.core.file.exr.ExrPart;
-import com.vke.core.file.exr.extract.ExrBitmapExtractor;
-import com.vke.core.file.exr.extract.ExrScanlineBitmapExtractor;
-import com.vke.core.image.Bitmap;
 import com.vke.core.rendering.graph2.GraphContext;
 import com.vke.core.services2.Services;
 import com.vke.utils.Utils;
-
-import java.io.InputStream;
-import java.util.Arrays;
 
 public class Test2DScene extends Scene {
     private Texture texture;

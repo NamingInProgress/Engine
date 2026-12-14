@@ -1,14 +1,13 @@
 package com.vke.impl.rendering.queue;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.core.color.RgbColor;
 import com.vke.core.rendering.graph2.GraphTexture;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
 import com.vke.core.rendering.pipeline.RenderPipelines;
 import com.vke.core.rendering.rp.MeshInstance;
-import com.vke.core.rendering.rp.queue.SortedRenderQueue;
 import com.vke.core.rendering.rp2.queue.RenderQueue;
 import com.vke.core.rendering.rp2.queue.RenderQueueExecutor;
 import com.vke.core.rendering.rp2.queue.impl.InstancingRenderQueue;

@@ -6,7 +6,7 @@ import com.vke.api.event2.EventBus;
 import com.vke.api.event2.EventListener;
 import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering.abstraction.renderer.data.MaterialManager;
+import com.vke.api.rendering2.renderer.data.MaterialManager;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.FieldArrayResource;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.core.assets2.AssetEvents;

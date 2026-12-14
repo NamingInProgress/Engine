@@ -11,7 +11,7 @@ import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 
 public class VulkanPhysicalDevice implements Disposable {
-    public final VkPhysicalDevice device;
+    private final VkPhysicalDevice device;
     public final VkPhysicalDeviceProperties props;
     public final VkPhysicalDeviceProperties2 props2;
     public final VkPhysicalDeviceDriverProperties driverProps;
@@ -69,6 +69,10 @@ public class VulkanPhysicalDevice implements Disposable {
 
     public String getName() {
         return this.props.deviceNameString();
+    }
+
+    public VkPhysicalDevice getDevice() {
+        return device;
     }
 
     @Override

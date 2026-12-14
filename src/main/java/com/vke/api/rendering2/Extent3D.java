@@ -1,4 +1,4 @@
-package com.vke.core.rendering.vulkan.extent;
+package com.vke.api.rendering2;
 
 public class Extent3D extends Extent2D {
     public final int depth;

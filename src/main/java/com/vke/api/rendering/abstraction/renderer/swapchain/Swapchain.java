@@ -1,8 +1,8 @@
 package com.vke.api.rendering.abstraction.renderer.swapchain;
 
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
-import com.vke.api.rendering.abstraction.renderer.sync.Semaphore;
+import com.vke.api.rendering2.renderer.sync.Semaphore;
 import com.vke.utils.io.Disposable;
 
 public interface Swapchain extends Disposable {

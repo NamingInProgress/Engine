@@ -1,6 +1,6 @@
 package com.vke.api.rendering.abstraction.draw;
 
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Texture;
 
 public class TextureRegion implements QuadTexture {
 

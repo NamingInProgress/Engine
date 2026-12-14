@@ -4,7 +4,7 @@ import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.parsing.xml.node.XmlContent;
 import com.vke.api.parsing.xml.node.XmlNode;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.pbr.BaseLayer;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
@@ -12,10 +12,7 @@ import com.vke.core.color.Color;
 import com.vke.core.color.RgbColor;
 import com.vke.core.parsing.config.utils.XmlUtils;
 import com.vke.utils.Utils;
-import com.vke.utils.exception.Unreachable;
-import com.vke.utils.iter.helpers.option.None;
 import com.vke.utils.iter.helpers.option.Option;
-import com.vke.utils.iter.helpers.option.Some;
 
 import java.io.IOException;
 

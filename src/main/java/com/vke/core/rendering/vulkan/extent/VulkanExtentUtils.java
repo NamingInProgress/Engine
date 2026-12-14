@@ -1,5 +1,7 @@
 package com.vke.core.rendering.vulkan.extent;
 
+import com.vke.api.rendering2.Extent2D;
+import com.vke.api.rendering2.Extent3D;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkExtent2D;
 import org.lwjgl.vulkan.VkExtent3D;

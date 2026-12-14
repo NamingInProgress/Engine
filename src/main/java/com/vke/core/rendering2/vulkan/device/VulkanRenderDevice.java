@@ -2,6 +2,7 @@ package com.vke.core.rendering2.vulkan.device;
 
 import com.vke.api.app.Version;
 import com.vke.api.event2.EventBus;
+import com.vke.api.rendering2.renderer.RenderDevice;
 import com.vke.core.EngineCreateInfo;
 import com.vke.core.VkeProperties;
 import com.vke.core.memory.AutoHeapAllocator;
@@ -10,11 +11,13 @@ import com.vke.core.rendering2.vulkan.VulkanRenderSystem;
 import com.vke.core.rendering2.vulkan.VulkanRenderer;
 import com.vke.core.rendering2.vulkan.VulkanUtils;
 import com.vke.core.services2.Services;
-import com.vke.utils.StringUtils;
 import com.vke.utils.exception.Unreachable;
 import com.vke.utils.io.Disposable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.util.vma.Vma;
+import org.lwjgl.util.vma.VmaAllocatorCreateInfo;
+import org.lwjgl.util.vma.VmaVulkanFunctions;
 import org.lwjgl.vulkan.*;
 
 import java.nio.IntBuffer;
@@ -23,9 +26,12 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class VulkanRenderDevice implements Disposable {
+public class VulkanRenderDevice implements RenderDevice {
 
-    public static final int REQUIRED_QUEUE_FAMILY_BITS = VK14.VK_QUEUE_GRAPHICS_BIT | VK14.VK_QUEUE_COMPUTE_BIT | VK14.VK_QUEUE_TRANSFER_BIT;
+    public static final int REQUIRED_QUEUE_FAMILY_BITS =
+            VK14.VK_QUEUE_GRAPHICS_BIT |
+            VK14.VK_QUEUE_COMPUTE_BIT |
+            VK14.VK_QUEUE_TRANSFER_BIT;
     private static final String HERE = "Vulkan Render Device";
 
     private final VulkanRenderSystem sys;
@@ -38,6 +44,7 @@ public class VulkanRenderDevice implements Disposable {
     public VkAllocationCallbacks pCallbacks;
     public VulkanPhysicalDevice physicalDevice;
     public VulkanLogicalDevice logicalDevice;
+    public long vmaAllocator;
 
     public VkDebugUtilsMessengerCallbackEXT debugUtilsMessengerCallback;
     public long debugMessenger;
@@ -59,6 +66,7 @@ public class VulkanRenderDevice implements Disposable {
         }
         choosePhysicalDevice(deviceExtensions);
         createLogicalDevice(deviceExtensions);
+        setupVmaAllocator();
     }
 
     private void initializeInstance() {
@@ -228,6 +236,24 @@ public class VulkanRenderDevice implements Disposable {
 
     private void createLogicalDevice(HashSet<String> deviceExtensions) {
         this.logicalDevice = new VulkanLogicalDevice(sys, this, deviceExtensions);
+    }
+
+    private void setupVmaAllocator() {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VmaVulkanFunctions vmaFuncs = VmaVulkanFunctions.calloc(stack)
+                    .set(instance, logicalDevice.getDevice());
+
+            VmaAllocatorCreateInfo vmaCI = VmaAllocatorCreateInfo.calloc(stack)
+                    .pVulkanFunctions(vmaFuncs)
+                    .flags(Vma.VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT)
+                    .physicalDevice(physicalDevice.getDevice())
+                    .device(logicalDevice.getDevice())
+                    .instance(instance);
+
+            PointerBuffer pVmaAlloc = stack.mallocPointer(1);
+            Vma.vmaCreateAllocator(vmaCI, pVmaAlloc);
+            vmaAllocator = pVmaAlloc.get(0);
+        }
     }
 
     public VulkanPhysicalDevice getPhysicalDevice() {

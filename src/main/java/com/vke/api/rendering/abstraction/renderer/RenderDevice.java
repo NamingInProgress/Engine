@@ -1,15 +1,15 @@
 package com.vke.api.rendering.abstraction.renderer;
 
-import com.vke.api.rendering.abstraction.renderer.commands.ImmediateSubmit;
+import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
 import com.vke.api.rendering.abstraction.renderer.data.IRenderAllocator;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
 import com.vke.api.rendering.abstraction.renderer.pipeline.ComputePipeline;
 import com.vke.api.rendering.vulkan.pipeline.ComputePipelineData;
 import com.vke.api.rendering.vulkan.pipeline.RenderPipelineData;
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.GpuBuffer;
-import com.vke.api.rendering.abstraction.renderer.data.Sampler;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Sampler;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.BackendType;
 import com.vke.api.rendering.abstraction.renderer.enums.DeviceCapabilities;
 import com.vke.api.rendering.abstraction.renderer.enums.ShaderType;
@@ -17,8 +17,6 @@ import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.rendering.abstraction.renderer.shader.Shader;
 import com.vke.api.rendering.abstraction.renderer.swapchain.Swapchain;
 import com.vke.core.FileIdentifier;
-import com.vke.core.image.Bitmap;
-import com.vke.core.rendering.vulkan.texture.VulkanTexture;
 import com.vke.utils.io.Disposable;
 
 import java.io.IOException;
@@ -32,7 +30,7 @@ public interface RenderDevice extends Disposable {
     /** MEMORY ALLOC **/
     GpuBuffer createBuffer(GpuBuffer.Description info);
     Texture createTexture(Texture.TextureDesc info);
-    Sampler createSampler(Sampler.Description info);
+    Sampler createSampler(Sampler.SamplerDesc info);
     Shader createShader(FileIdentifier identifier, ShaderType type) throws IOException;
 
     ByteBuffer allocateManaged(int size);
@@ -74,7 +72,7 @@ public interface RenderDevice extends Disposable {
         return createTextureManaged(allocator(), info);
     }
 
-    default Sampler createSamplerManaged(Sampler.Description info) {
+    default Sampler createSamplerManaged(Sampler.SamplerDesc info) {
         return createSamplerManaged(allocator(), info);
     }
 
@@ -94,7 +92,7 @@ public interface RenderDevice extends Disposable {
         return buf;
     }
 
-    default Sampler createSamplerManaged(IRenderAllocator allocator, Sampler.Description info) {
+    default Sampler createSamplerManaged(IRenderAllocator allocator, Sampler.SamplerDesc info) {
         var buf = createSampler(info);
         allocator.allocate(buf);
         return buf;

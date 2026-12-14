@@ -1,14 +1,14 @@
-package com.vke.api.rendering.abstraction.renderer.commands;
+package com.vke.api.rendering2.renderer.commands;
 
 import com.vke.api.assets.AssetHandle;
 import com.vke.api.rendering.abstraction.renderer.data.GpuBuffer;
-import com.vke.api.rendering.abstraction.renderer.data.ImageView;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.ImageView;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.LoadOp;
 import com.vke.api.rendering.abstraction.renderer.enums.StoreOp;
 import com.vke.api.rendering.abstraction.renderer.pipeline.Pipeline;
-import com.vke.api.rendering.abstraction.renderer.sync.Fence;
-import com.vke.api.rendering.abstraction.renderer.sync.Semaphore;
+import com.vke.api.rendering2.renderer.sync.Fence;
+import com.vke.api.rendering2.renderer.sync.Semaphore;
 import com.vke.core.color.RgbColor;
 import com.vke.core.rendering.vulkan.Scissor;
 import com.vke.core.rendering.vulkan.Viewport;

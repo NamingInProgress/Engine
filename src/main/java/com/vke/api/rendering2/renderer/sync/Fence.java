@@ -1,4 +1,4 @@
-package com.vke.api.rendering.abstraction.renderer.sync;
+package com.vke.api.rendering2.renderer.sync;
 
 import com.vke.utils.io.Disposable;
 
@@ -11,8 +11,8 @@ public interface Fence extends Disposable {
 
     /**
      *
-     * @param timeout - The timeout in nanoseconds
-     * @return true - SUCCESS, false - TIMEOUT
+     * @param timeout The timeout in nanoseconds
+     * @return False if the request timed out. True otherwise
      */
     int waitForFence(long timeout);
 

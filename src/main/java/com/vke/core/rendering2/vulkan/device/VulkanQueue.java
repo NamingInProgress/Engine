@@ -1,14 +1,14 @@
 package com.vke.core.rendering2.vulkan.device;
 
-import com.vke.api.rendering2.vulkan.VkQueueType;
+import com.vke.api.rendering2.renderer.QueueType;
 import org.lwjgl.vulkan.VkQueue;
 
 public class VulkanQueue {
     private final VkQueue queue;
     private final int familyIndex;
-    private final VkQueueType queueType;
+    private final QueueType queueType;
 
-    public VulkanQueue(VkQueue queue, int familyIndex, VkQueueType queueType) {
+    public VulkanQueue(VkQueue queue, int familyIndex, QueueType queueType) {
         this.queue = queue;
         this.familyIndex = familyIndex;
         this.queueType = queueType;
@@ -16,7 +16,7 @@ public class VulkanQueue {
 
     public VkQueue getQueue() { return queue; }
     public int getFamilyIndex() { return familyIndex; }
-    public VkQueueType getQueueType() { return queueType; }
+    public QueueType getQueueType() { return queueType; }
 
     @Override
     public boolean equals(Object other) {

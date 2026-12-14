@@ -1,6 +1,6 @@
 package com.vke.api.rendering.vulkan.buffer;
 
-import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
+import com.vke.api.rendering2.renderer.RenderingEncoder;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import org.lwjgl.system.MemoryUtil;
 

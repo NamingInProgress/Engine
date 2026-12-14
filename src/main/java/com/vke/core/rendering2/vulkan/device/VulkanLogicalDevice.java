@@ -1,6 +1,6 @@
 package com.vke.core.rendering2.vulkan.device;
 
-import com.vke.api.rendering2.vulkan.VkQueueType;
+import com.vke.api.rendering2.renderer.QueueType;
 import com.vke.core.file.deflate.decompress.BitUtils;
 import com.vke.core.rendering2.vulkan.VulkanRenderSystem;
 import com.vke.core.rendering2.vulkan.VulkanUtils;
@@ -23,22 +23,23 @@ public class VulkanLogicalDevice implements Disposable {
     private final VulkanRenderDevice device;
 
     //TODO: Become private
-    public final Map<VkQueueType, Integer> bestQueues = new EnumMap<>(VkQueueType.class);
-    //public final Map<VkQueueType, >
-    public VkDevice vk;
+    public final Map<QueueType, Integer> bestQueues = new EnumMap<>(QueueType.class);
+    public final Map<QueueType, VulkanQueue> queues = new EnumMap<>(QueueType.class);
+    private VkDevice vk;
 
     public VulkanLogicalDevice(VulkanRenderSystem sys, VulkanRenderDevice device, Set<String> extensions) {
         this.sys = sys;
         this.device = device;
 
         initDevice(extensions);
+        initQueues();
     }
 
     private void initDevice(Set<String> devExts) {
         int requestedBits = VulkanUtils.ensureValidQueueFamilyBits(sys);
 
-        Set<VkQueueType> requestedQueues = VulkanUtils.getAvailableQueues(requestedBits);
-        Map<VkQueueType, Integer> bestScores = new EnumMap<>(VkQueueType.class);
+        Set<QueueType> requestedQueues = VulkanUtils.getAvailableQueues(requestedBits);
+        Map<QueueType, Integer> bestScores = new EnumMap<>(QueueType.class);
 
         VkQueueFamilyProperties2.Buffer queues = device.getPhysicalDevice().queueFamilyBuffer;
         for (int i = 0; i < queues.capacity(); i++) {
@@ -47,10 +48,10 @@ public class VulkanLogicalDevice implements Disposable {
             int flags = props.queueFamilyProperties().queueFlags();
             int queueCount = props.queueFamilyProperties().queueCount();
 
-            Set<VkQueueType> availableTypes = VulkanUtils.getAvailableQueues(flags);
+            Set<QueueType> availableTypes = VulkanUtils.getAvailableQueues(flags);
 
-            for (VkQueueType requested : requestedQueues) {
-                if (!BitUtils.bitsContains(flags, requested.getIntVal())) continue;
+            for (QueueType requested : requestedQueues) {
+                if (!BitUtils.bitsContains(flags, VulkanUtils.queueTypeToVk(requested))) continue;
                 int score = VulkanUtils.scoreQueueFamily(availableTypes, requested, queueCount);
 
                 Integer bestScore = bestScores.get(requested);
@@ -84,17 +85,38 @@ public class VulkanLogicalDevice implements Disposable {
                     .pQueueCreateInfos(queueCreateInfos);
 
             PointerBuffer pLogicalDevice = stack.mallocPointer(1);
-            int err = VK14.vkCreateDevice(device.physicalDevice.device, createInfo, null, pLogicalDevice);
+            int err = VK14.vkCreateDevice(device.physicalDevice.getDevice(), createInfo, null, pLogicalDevice);
             if (err != VK14.VK_SUCCESS) {
                 sys.throwException(new IllegalStateException("Failed to create logical device. Error code: " + err), HERE);
             }
 
-            vk = new VkDevice(pLogicalDevice.get(0), device.physicalDevice.device, createInfo);
+            vk = new VkDevice(pLogicalDevice.get(0), device.physicalDevice.getDevice(), createInfo);
         }
+    }
+    private void initQueues() {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            for (var e : bestQueues.entrySet()) {
+                PointerBuffer pQueue = stack.mallocPointer(1);
+                VK14.vkGetDeviceQueue(vk, e.getValue(), 0, pQueue);
+
+                VkQueue q = new VkQueue(pQueue.get(0), vk);
+                VulkanQueue queue = new VulkanQueue(q, e.getValue(), e.getKey());
+
+                queues.put(e.getKey(), queue);
+            }
+        }
+    }
+
+    public VulkanQueue getQueue(QueueType type) {
+        return queues.get(type);
+    }
+
+    public VkDevice getDevice() {
+        return this.vk;
     }
 
     @Override
     public void free() {
-
+        VK14.vkDestroyDevice(vk, null);
     }
 }

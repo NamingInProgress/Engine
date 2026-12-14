@@ -12,30 +12,44 @@ import java.util.function.Function;
 
 public class StringUtils {
     public static <T> String joinNiceLanguage(T[] objects, boolean useAnd) {
-        return joinNiceLanguage(objects, useAnd, Object::toString);
+        return joinNiceLanguage(objects, -1, useAnd);
+    }
+
+    public static <T> String joinNiceLanguage(T[] objects, int maxCount, boolean useAnd) {
+        return joinNiceLanguage(objects, useAnd, maxCount, Object::toString);
     }
 
     public static <T> String joinNiceLanguage(T[] objects, boolean useAnd, Function<T, String> toRepr) {
-        if (objects.length == 0) return "";
-        StringBuilder builder = new StringBuilder()
-                .append('\'')
-                .append(toRepr.apply(objects[0]))
-                .append('\'');
+        return joinNiceLanguage(objects, useAnd, -1, toRepr);
+    }
 
-        for (int i = 1; i < objects.length; i++) {
-            if (i == objects.length - 1) {
-                if (useAnd) {
-                    builder.append(" and ");
-                } else {
-                    builder.append(" or ");
-                }
-            } else {
-                builder.append(", ");
+    public static <T> String joinNiceLanguage(T[] objects, boolean useAnd, int maxCount, Function<T, String> toRepr) {
+        if (objects.length == 0 || maxCount == 0) return "";
+
+        StringBuilder builder = new StringBuilder();
+
+        int count = maxCount < 0 ? objects.length : Math.min(maxCount, objects.length);
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                if (i == count - 1 && count == objects.length)
+                    builder.append(useAnd ? " and " : " or ");
+                else
+                    builder.append(", ");
             }
+
             builder.append('\'')
                     .append(toRepr.apply(objects[i]))
                     .append('\'');
         }
+
+        int remaining = objects.length - count;
+
+        if (remaining > 0) {
+            builder.append(useAnd ? " and " : " or ")
+                    .append(remaining)
+                    .append(" more");
+        }
+
         return builder.toString();
     }
 

@@ -1,8 +1,7 @@
 package com.vke.core.color;
 
 import com.vke.api.rendering.abstraction.draw.SelfPuttable;
-import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
-import com.vke.core.rendering.vulkan.buffers.premade.slice.BufferSlice;
+import com.vke.api.rendering2.renderer.RenderingEncoder;
 
 import java.util.Arrays;
 

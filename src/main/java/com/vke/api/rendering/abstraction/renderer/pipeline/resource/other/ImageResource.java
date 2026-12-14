@@ -1,7 +1,7 @@
 package com.vke.api.rendering.abstraction.renderer.pipeline.resource.other;
 
-import com.vke.api.rendering.abstraction.renderer.data.ImageView;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.ImageView;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.ShaderResource;
 
 public interface ImageResource extends ShaderResource {

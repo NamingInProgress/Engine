@@ -8,42 +8,42 @@ Let's take a look at a manual vertex definition:
 
 ```java
 import com.vke.api.rendering.abstraction.draw.Vertex;
-import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.RenderingEncoder;
+import com.vke.api.rendering2.renderer.textures.Texture;
 
 public class MyVertex implements Vertex {
-    /**
-     * This field, while not strictly necessary is a nice helper
-     * for creating vertex consumers via the VertexConsumerProvider
-     **/
-    public static final MyVertex TEMPLATE = new MyVertex(0, 0, 0, 0, null);
+   /**
+    * This field, while not strictly necessary is a nice helper
+    * for creating vertex consumers via the VertexConsumerProvider
+    **/
+   public static final MyVertex TEMPLATE = new MyVertex(0, 0, 0, 0, null);
 
-    private final float x, y;
-    private final float u, v;
-    private final Texture texture;
+   private final float x, y;
+   private final float u, v;
+   private final Texture texture;
 
-    public MyVertex(float x, float y, float u, float v, Texture tex) {
-        this.x = x;
-        this.y = y;
-        this.u = u;
-        this.v = v;
-        this.texture = tex;
-    }
+   public MyVertex(float x, float y, float u, float v, com.vke.api.rendering2.renderer.textures.Texture tex) {
+      this.x = x;
+      this.y = y;
+      this.u = u;
+      this.v = v;
+      this.texture = tex;
+   }
 
-    /**
-     * 4 floats + 1 int for the bindless array as specified in rendering/textures.md
-     **/
-    @Override
-    public int getByteStride() {
-        return 4 * Float.BYTES + 1 * Integer.BYTES;
-    }
+   /**
+    * 4 floats + 1 int for the bindless array as specified in rendering/textures.md
+    **/
+   @Override
+   public int getByteStride() {
+      return 4 * Float.BYTES + 1 * Integer.BYTES;
+   }
 
-    @Override
-    public void putSelf(RenderingEncoder buf) {
-        buf.float2(x, y);
-        buf.float2(u, v);
-        buf.sampler2D(texture);
-    }
+   @Override
+   public void putSelf(RenderingEncoder buf) {
+      buf.float2(x, y);
+      buf.float2(u, v);
+      buf.sampler2D(texture);
+   }
 }
 ```
 
@@ -52,7 +52,7 @@ or an incorrect byte stride. The vertex extension allows you to omit most of the
 
 ```java
 import com.vke.api.rendering.abstraction.draw.Vertex;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import pl.epsi.MakeVertex;
 import pl.epsi.Type;
 

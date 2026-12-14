@@ -1,17 +1,13 @@
 package com.vke.core.rendering.vulkan.texture;
 
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
-import com.vke.api.rendering.abstraction.renderer.data.ImageView;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
-import com.vke.api.rendering.abstraction.renderer.enums.buffer.BufferUsage;
-import com.vke.api.rendering.abstraction.renderer.enums.buffer.MemoryUsage;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.textures.ImageView;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageAspect;
 import com.vke.api.rendering.vulkan.ImageState;
 import com.vke.api.rendering.vulkan.memory.VulkanImageBarrier;
 import com.vke.api.rendering.vulkan.memory.VulkanMemoryBarrier;
 import com.vke.core.image.Bitmap;
-import com.vke.core.rendering.vulkan.buffers.StagedBuffer;
-import com.vke.core.rendering.vulkan.buffers.premade.GeneralBuffer;
 import com.vke.core.rendering.vulkan.command.VulkanCmdBuffers;
 import com.vke.core.rendering.vulkan.device.VulkanRenderDevice;
 import com.vke.core.rendering.vulkan.extent.VulkanExtentUtils;
@@ -22,7 +18,6 @@ import org.lwjgl.util.vma.Vma;
 import org.lwjgl.util.vma.VmaAllocationCreateInfo;
 import org.lwjgl.vulkan.*;
 
-import java.nio.ByteBuffer;
 import java.nio.LongBuffer;
 import java.util.HashMap;
 import java.util.Objects;

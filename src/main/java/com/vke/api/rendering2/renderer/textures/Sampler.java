@@ -1,4 +1,4 @@
-package com.vke.api.rendering.abstraction.renderer.data;
+package com.vke.api.rendering2.renderer.textures;
 
 import com.vke.api.rendering.abstraction.renderer.enums.CompareOp;
 import com.vke.api.rendering.abstraction.renderer.enums.Filter;
@@ -7,9 +7,9 @@ import com.vke.utils.io.Disposable;
 
 public interface Sampler extends Disposable {
 
-    record Description(Filter magFilter, Filter minFilter, CompareOp compareOp,
+    record SamplerDesc(Filter magFilter, Filter minFilter, CompareOp compareOp,
                        SamplerAddressMode U, SamplerAddressMode V, SamplerAddressMode W, Filter mipmapFilter) {
-        public Description(Filter magFilter, Filter minFilter) {
+        public SamplerDesc(Filter magFilter, Filter minFilter) {
             this(magFilter, minFilter, null, SamplerAddressMode.CLAMP_TO_EDGE, SamplerAddressMode.CLAMP_TO_EDGE, SamplerAddressMode.CLAMP_TO_EDGE, null);
         }
     }

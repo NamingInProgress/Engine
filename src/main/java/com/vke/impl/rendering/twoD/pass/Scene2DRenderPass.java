@@ -1,7 +1,7 @@
 package com.vke.impl.rendering.twoD.pass;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
 import com.vke.core.color.RgbColor;
 import com.vke.core.rendering.graph2.GraphContext;
 import com.vke.core.rendering.graph2.GraphTexture;

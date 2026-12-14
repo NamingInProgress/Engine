@@ -1,12 +1,12 @@
-package com.vke.api.rendering.abstraction.renderer.data;
+package com.vke.api.rendering2.renderer.textures;
 
 import com.vke.api.rendering.abstraction.draw.QuadTexture;
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.enums.buffer.MemoryUsage;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.*;
 import com.vke.core.image.Bitmap;
-import com.vke.core.rendering.vulkan.extent.Extent2D;
-import com.vke.core.rendering.vulkan.extent.Extent3D;
+import com.vke.api.rendering2.Extent2D;
+import com.vke.api.rendering2.Extent3D;
 import com.vke.utils.Utils;
 import com.vke.utils.io.Disposable;
 
@@ -14,7 +14,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 public interface Texture extends Disposable, QuadTexture {
-
     class TextureDesc {
 
         public final int width, height, depth;

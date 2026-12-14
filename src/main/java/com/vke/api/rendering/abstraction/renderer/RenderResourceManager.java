@@ -1,7 +1,7 @@
 package com.vke.api.rendering.abstraction.renderer;
 
-import com.vke.api.rendering.abstraction.renderer.data.Sampler;
-import com.vke.api.rendering.abstraction.renderer.data.StaticMesh;
+import com.vke.api.rendering2.renderer.textures.Sampler;
+import com.vke.api.rendering2.renderer.mesh.StaticMesh;
 import com.vke.core.mesh.Mesh;
 import com.vke.utils.io.Disposable;
 

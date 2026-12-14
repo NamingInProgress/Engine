@@ -1,16 +1,12 @@
 package com.vke.core.rendering.graph2;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageUsage;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.TextureType;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
-import com.vke.core.rendering.vulkan.device.VulkanRenderDevice;
-import com.vke.core.rendering.vulkan.texture.VulkanTexture;
-import com.vke.core.rendering.vulkan.utils.VKUtils;
 import com.vke.utils.io.Disposable;
-import org.lwjgl.vulkan.VK14;
 
 import java.util.*;
 

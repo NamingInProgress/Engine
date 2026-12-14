@@ -1,8 +1,6 @@
 package com.vke.core.rendering.vulkan.buffers.premade.mesh;
 
-import com.vke.api.rendering.abstraction.renderer.commands.ImmediateSubmit;
-import com.vke.api.rendering.abstraction.renderer.data.StaticMesh;
-import com.vke.api.rendering.pbr.Material;
+import com.vke.api.rendering2.renderer.mesh.StaticMesh;
 import com.vke.core.mesh.Mesh;
 import com.vke.api.rendering.abstraction.draw.Vertex;
 import com.vke.core.services2.Services;

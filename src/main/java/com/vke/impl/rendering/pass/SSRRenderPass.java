@@ -3,8 +3,8 @@ package com.vke.impl.rendering.pass;
 import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.other.CISResource;
 import com.vke.core.color.RgbColor;
@@ -13,7 +13,6 @@ import com.vke.core.rendering.graph2.GraphContext;
 import com.vke.core.rendering.graph2.GraphTexture;
 import com.vke.core.rendering.graph2.RenderGraph;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
-import com.vke.core.rendering.rp.RenderingCollector;
 import com.vke.utils.DrawUtils;
 
 import java.io.IOException;

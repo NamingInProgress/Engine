@@ -1,6 +1,6 @@
 package com.vke.impl.ecs.mesh;
 
-import com.vke.api.rendering.abstraction.renderer.data.StaticMesh;
+import com.vke.api.rendering2.renderer.mesh.StaticMesh;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.core.ecs.component.Component;
 import com.vke.core.rendering.DefaultRenderAssets;

@@ -3,7 +3,7 @@ package com.vke.core.rendering.vulkan.texture;
 import com.vke.api.event2.EventBus;
 import com.vke.api.event2.EventListener;
 import com.vke.api.event2.SubscribeEvent;
-import com.vke.api.rendering.abstraction.renderer.commands.ImmediateSubmit;
+import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
 import com.vke.api.rendering.abstraction.renderer.enums.buffer.BufferUsage;
 import com.vke.api.rendering.abstraction.renderer.enums.buffer.MemoryUsage;

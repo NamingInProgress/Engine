@@ -128,7 +128,6 @@ public class VulkanDeviceFeatures implements Disposable {
             Map<Integer, Struct<?>> queriedByType = new HashMap<>();
             queriedByType.put(queryBase.sType(), queryBase);
 
-            long tailAddress = queryBase.address();
             Struct<?> prevStruct = queryBase;
 
             for (Object raw : structures.values()) {
@@ -144,7 +143,7 @@ public class VulkanDeviceFeatures implements Disposable {
                 queriedByType.put(sType, queryStruct);
             }
 
-            VK14.vkGetPhysicalDeviceFeatures2(vpd.device, queryBase);
+            VK14.vkGetPhysicalDeviceFeatures2(vpd.getDevice(), queryBase);
 
             if (!allRequestedFeaturesSupported(base.features(), queryBase.features())) {
                 return false;

@@ -1,8 +1,7 @@
 package com.vke.core.rendering.rp;
 
-import com.vke.api.rendering.abstraction.renderer.data.StaticMesh;
+import com.vke.api.rendering2.renderer.mesh.StaticMesh;
 import com.vke.core.rendering.vulkan.buffers.premade.slice.BufferSlice;
-import org.joml.Matrix4f;
 
 import java.util.Arrays;
 import java.util.Objects;

@@ -1,8 +1,6 @@
 package com.vke.core.rendering.vulkan.device;
 
-import com.carrotsearch.hppc.ObjectIntHashMap;
 import com.vke.api.rendering.abstraction.renderer.IntEnum;
-import com.vke.api.rendering2.vulkan.VkQueueType;
 import com.vke.core.VkeProperties;
 import com.vke.core.rendering.vulkan.createInfos.LogicalDeviceCreateInfo;
 import com.vke.core.rendering.vulkan.createInfos.VulkanCreateInfo;
@@ -11,6 +9,7 @@ import com.vke.core.VKEngine;
 import com.vke.core.file.deflate.decompress.BitUtils;
 import com.vke.core.rendering.vulkan.utils.StructureChain3;
 import com.vke.core.rendering.vulkan.utils.VKUtils;
+import com.vke.core.rendering2.vulkan.VulkanUtils;
 import com.vke.utils.io.Disposable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
@@ -49,13 +48,13 @@ public class LogicalDevice implements Disposable {
                 initLogicalDevice(stack, engine, vulkanCreateInfo.gpuExtensions, logicalDeviceCreateInfo.physicalDeviceWrapper);
             } else {
                 var d = VulkanRenderDevice.e.logicalDevice;
-                device = d.vk;
+                device = d.getDevice();
                 for (var e : d.bestQueues.entrySet()) {
-                    if (e.getKey() == VkQueueType.Graphics) {
+                    if (e.getKey() == com.vke.api.rendering2.renderer.QueueType.Graphics) {
                         bestQueues.put(QueueType.PRESENT, new QueueInfo(e.getValue(), null, 0));
                     }
                     try {
-                        bestQueues.put(IntEnum.fromInt(QueueType.validTypes(), e.getKey().getIntVal()),
+                        bestQueues.put(IntEnum.fromInt(QueueType.validTypes(), VulkanUtils.queueTypeToVk(e.getKey())),
                                 new QueueInfo(e.getValue(), null, 0));
                     } catch (Exception _) {}
                 }
@@ -238,7 +237,7 @@ public class LogicalDevice implements Disposable {
         for (var e : bestQueues.entrySet()) {
             PointerBuffer pQueue = stack.mallocPointer(1);
             VK14.vkGetDeviceQueue(device, e.getValue().queueFamilyIndex, 0, pQueue);
-            VkQueue queue = new VkQueue(pQueue.get(), device);
+            VkQueue queue = new VkQueue(pQueue.get(0), device);
             QueueType type = e.getKey();
 
             queues.add(new VulkanQueue(queue, e.getValue().queueFamilyIndex(), type));

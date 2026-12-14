@@ -3,15 +3,14 @@ package com.vke.api.rendering.abstraction.renderer;
 import com.vke.api.rendering.FrameCounter;
 import com.vke.api.rendering.abstraction.draw.VertexConsumerProvider;
 import com.vke.api.rendering.abstraction.light.LightManager;
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.FrameDataManager;
-import com.vke.api.rendering.abstraction.renderer.data.MaterialManager;
-import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
-import com.vke.api.rendering.abstraction.renderer.data.TextureManager;
+import com.vke.api.rendering2.renderer.data.MaterialManager;
+import com.vke.api.rendering2.renderer.RenderingEncoder;
+import com.vke.api.rendering2.renderer.textures.TextureManager;
 import com.vke.api.rendering.abstraction.renderer.swapchain.Swapchain;
 import com.vke.core.Context;
 import com.vke.core.ContextWrapper;
-import com.vke.core.rendering.vulkan.buffers.premade.slice.BufferSlice;
 
 import java.nio.ByteBuffer;
 

@@ -4,7 +4,7 @@ import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.DelayedDestroyer;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
 import com.vke.core.color.Color;

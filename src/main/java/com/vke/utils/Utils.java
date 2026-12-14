@@ -4,6 +4,7 @@ import com.vke.api.utils.OSType;
 import com.vke.utils.functionalinterface.FaultySupplier;
 import com.vke.utils.io.SegmentedPath;
 import com.vke.utils.iter.Iter;
+import com.vke.utils.iter.helpers.option.Option;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
@@ -401,6 +402,10 @@ public class Utils {
             return c.newInstance();
         } catch (Exception _) {}
         return null;
+    }
+
+    public static <T extends Enum<T>> Option<T> valueOfOption(Class<T> enumClass, String name) {
+        return Option.useIfNotFaulty(() -> Enum.valueOf(enumClass, name));
     }
 
     @SafeVarargs

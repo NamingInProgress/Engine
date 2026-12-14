@@ -1,11 +1,11 @@
-package com.vke.api.rendering.abstraction.renderer.commands;
+package com.vke.api.rendering2.renderer.commands;
 
 import com.vke.api.rendering.abstraction.BasicRenderAllocator;
 import com.vke.api.rendering.abstraction.renderer.RenderDevice;
 import com.vke.api.rendering.abstraction.renderer.data.IRenderAllocator;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
-import com.vke.api.rendering.abstraction.renderer.sync.Fence;
-import com.vke.api.rendering.abstraction.renderer.sync.Semaphore;
+import com.vke.api.rendering2.renderer.sync.Fence;
+import com.vke.api.rendering2.renderer.sync.Semaphore;
 import com.vke.utils.io.Disposable;
 
 public class ImmediateSubmit implements AutoCloseable, Disposable {

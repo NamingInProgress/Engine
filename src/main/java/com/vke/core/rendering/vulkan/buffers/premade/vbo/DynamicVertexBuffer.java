@@ -1,7 +1,7 @@
 package com.vke.core.rendering.vulkan.buffers.premade.vbo;
 
 import com.vke.api.rendering.abstraction.draw.Vertex;
-import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
+import com.vke.api.rendering2.renderer.RenderingEncoder;
 import com.vke.api.rendering.vulkan.buffer.VertexBuffer;
 import com.vke.core.rendering.bytesink.VulkanRenderingEncoder;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;

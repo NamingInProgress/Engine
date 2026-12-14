@@ -1,25 +1,13 @@
 package com.vke.test.ttf;
 
-import com.vke.api.assets.AssetHandle;
-import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
-import com.vke.api.rendering.abstraction.renderer.enums.LoadOp;
-import com.vke.api.rendering.abstraction.renderer.enums.StoreOp;
-import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
-import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.BufferResource;
-import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.ValueResource;
-import com.vke.core.color.RgbColor;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.core.rendering.font.TextRenderer;
 import com.vke.core.rendering.graph2.GraphContext;
 import com.vke.core.rendering.graph2.GraphTexture;
 import com.vke.core.rendering.graph2.RenderGraph;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
-import org.joml.Matrix4f;
-
-import java.io.IOException;
-import java.util.List;
 
 public class TTFRenderPass extends RenderPass {
 

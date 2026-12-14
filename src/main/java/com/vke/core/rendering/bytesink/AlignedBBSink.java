@@ -1,6 +1,6 @@
 package com.vke.core.rendering.bytesink;
 
-import com.vke.api.rendering.abstraction.renderer.data.ByteEncoder;
+import com.vke.api.rendering2.ByteEncoder;
 import com.vke.api.utils.AlignedByteBuffer;
 
 import java.util.Objects;

@@ -1,9 +1,8 @@
-package com.vke.api.rendering.abstraction.renderer.data;
+package com.vke.api.rendering2.renderer.textures;
 
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageAspect;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageViewType;
-import com.vke.api.rendering.abstraction.renderer.enums.texture.TextureType;
 import com.vke.utils.io.Disposable;
 
 import java.util.Objects;

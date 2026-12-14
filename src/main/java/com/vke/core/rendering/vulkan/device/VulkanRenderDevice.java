@@ -5,12 +5,12 @@ import com.vke.api.logger.LogLevel;
 import com.vke.api.logger.Logger;
 import com.vke.api.rendering.abstraction.BasicRenderAllocator;
 import com.vke.api.rendering.abstraction.renderer.RenderDevice;
-import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
-import com.vke.api.rendering.abstraction.renderer.commands.ImmediateSubmit;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
 import com.vke.api.rendering.abstraction.renderer.data.GpuBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.IRenderAllocator;
-import com.vke.api.rendering.abstraction.renderer.data.Sampler;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering2.renderer.textures.Sampler;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.BackendType;
 import com.vke.api.rendering.abstraction.renderer.enums.DeviceCapabilities;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
@@ -126,11 +126,11 @@ public class VulkanRenderDevice implements RenderDevice {
             e = new com.vke.core.rendering2.vulkan.device.VulkanRenderDevice(new com.vke.core.rendering2.vulkan.VulkanRenderSystem(context));
             this.instance = e.instance;
             this.debugMessenger = e.debugMessenger;
-            this.physicalDevice = new PhysicalDevice(e.physicalDevice.device);
+            this.physicalDevice = new PhysicalDevice(e.physicalDevice.getDevice());
 
             setupSurface();
             initLogicalDevice();
-            setupVmaAllocator();
+            this.vmaAllocator = e.vmaAllocator;
         } else {
             initInstance();
             setupDebugMessenger(this.instance, engine);
@@ -298,7 +298,7 @@ public class VulkanRenderDevice implements RenderDevice {
     }
 
     @Override
-    public VulkanSampler createSampler(Sampler.Description info) {
+    public VulkanSampler createSampler(Sampler.SamplerDesc info) {
         return new VulkanSampler(this.context, info);
     }
 

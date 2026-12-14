@@ -1,7 +1,7 @@
 package com.vke.core.rendering2.vulkan;
 
 import com.vke.api.logger.LogLevel;
-import com.vke.api.rendering2.vulkan.VkQueueType;
+import com.vke.api.rendering2.renderer.QueueType;
 import com.vke.core.Context;
 import com.vke.core.VkeProperties;
 import com.vke.core.rendering2.vulkan.device.VulkanDeviceFeatures;
@@ -263,10 +263,10 @@ public class VulkanUtils {
         return StringUtils.joinNiceLanguage(names.toArray(), true);
     }
 
-    public static Set<VkQueueType> getAvailableQueues(int flags) {
-        Set<VkQueueType> types = Collections.newSetFromMap(new EnumMap<>(VkQueueType.class));
-        for (VkQueueType value : VkQueueType.values()) {
-            if ((flags & value.getIntVal()) != 0) types.add(value);
+    public static Set<QueueType> getAvailableQueues(int flags) {
+        Set<QueueType> types = Collections.newSetFromMap(new EnumMap<>(QueueType.class));
+        for (QueueType value : QueueType.values()) {
+            if ((flags & VulkanUtils.queueTypeToVk(value)) != 0) types.add(value);
         }
         return types;
     }
@@ -291,11 +291,11 @@ public class VulkanUtils {
         return required;
     }
 
-    public static int scoreQueueFamily(Set<VkQueueType> availableTypes, VkQueueType requested, int queueCount) {
+    public static int scoreQueueFamily(Set<QueueType> availableTypes, QueueType requested, int queueCount) {
         return switch (requested) {
             case Graphics -> {
                 int score = 0;
-                if (!availableTypes.contains(VkQueueType.Compute))
+                if (!availableTypes.contains(QueueType.Compute))
                     score += 100;
 
                 score += queueCount * 5;
@@ -303,7 +303,7 @@ public class VulkanUtils {
             }
             case Compute -> {
                 int score = 0;
-                if (!availableTypes.contains(VkQueueType.Graphics))
+                if (!availableTypes.contains(QueueType.Graphics))
                     score += 500;
 
                 score += queueCount * 5;
@@ -311,15 +311,27 @@ public class VulkanUtils {
             }
             case Transfer -> {
                 int score = 0;
-                if (!availableTypes.contains(VkQueueType.Compute))
+                if (!availableTypes.contains(QueueType.Compute))
                     score += 250;
-                if (!availableTypes.contains(VkQueueType.Graphics))
+                if (!availableTypes.contains(QueueType.Graphics))
                     score += 250;
 
                 score += queueCount * 5;
                 yield score;
             }
             default -> 0;
+        };
+    }
+
+    public static int queueTypeToVk(QueueType qt) {
+        return switch (qt) {
+            case Graphics -> VK14.VK_QUEUE_GRAPHICS_BIT;
+            case Compute -> VK14.VK_QUEUE_COMPUTE_BIT;
+            case Transfer -> VK14.VK_QUEUE_TRANSFER_BIT;
+            case SparseBinding -> VK14.VK_QUEUE_SPARSE_BINDING_BIT;
+            case VideoDecode -> KHRVideoDecodeQueue.VK_QUEUE_VIDEO_DECODE_BIT_KHR;
+            case VideoEncode -> KHRVideoEncodeQueue.VK_QUEUE_VIDEO_ENCODE_BIT_KHR;
+            case OpticalFlowNV -> NVOpticalFlow.VK_QUEUE_OPTICAL_FLOW_BIT_NV;
         };
     }
 }

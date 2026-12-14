@@ -5,7 +5,7 @@ import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.draw.MeshVertexFactory;
 import com.vke.api.rendering.abstraction.renderer.RenderResourceManager;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
-import com.vke.api.rendering.abstraction.renderer.data.StaticMesh;
+import com.vke.api.rendering2.renderer.mesh.StaticMesh;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.core.Context;
 import com.vke.core.Identifier;
