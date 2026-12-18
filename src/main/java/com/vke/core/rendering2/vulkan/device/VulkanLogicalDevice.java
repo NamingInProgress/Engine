@@ -85,12 +85,12 @@ public class VulkanLogicalDevice implements Disposable {
                     .pQueueCreateInfos(queueCreateInfos);
 
             PointerBuffer pLogicalDevice = stack.mallocPointer(1);
-            int err = VK14.vkCreateDevice(device.physicalDevice.getDevice(), createInfo, null, pLogicalDevice);
+            int err = VK14.vkCreateDevice(device.getPhysicalVkDevice(), createInfo, null, pLogicalDevice);
             if (err != VK14.VK_SUCCESS) {
                 sys.throwException(new IllegalStateException("Failed to create logical device. Error code: " + err), HERE);
             }
 
-            vk = new VkDevice(pLogicalDevice.get(0), device.physicalDevice.getDevice(), createInfo);
+            vk = new VkDevice(pLogicalDevice.get(0), device.getPhysicalVkDevice(), createInfo);
         }
     }
     private void initQueues() {
@@ -104,6 +104,32 @@ public class VulkanLogicalDevice implements Disposable {
 
                 queues.put(e.getKey(), queue);
             }
+        }
+    }
+
+    public VulkanQueue choosePresentQueue(long surface) {
+        VulkanQueue graphics = getQueue(QueueType.Graphics);
+        VkPhysicalDevice phys = device.getPhysicalVkDevice();
+
+        int[] pOut = new int[] { 0 };
+        if (VulkanUtils.isPresentSupported(pOut, phys, graphics, surface)) {
+            return graphics;
+        } else {
+            VulkanQueue best = null;
+            int maxScore = 0;
+            for (VulkanQueue q : queues.values()) {
+                int score = 1;
+                if (!VulkanUtils.isPresentSupported(pOut, phys, q, surface)) continue;
+
+                if (q.getQueueType() == QueueType.Graphics) score += 250;
+
+                if (score > maxScore) {
+                    best = q;
+                    maxScore = score;
+                }
+            }
+
+            return best;
         }
     }
 

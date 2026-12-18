@@ -1,6 +1,7 @@
 package com.vke.core.rendering.vulkan.sync;
 
 import com.vke.api.rendering2.renderer.sync.Semaphore;
+import com.vke.api.rendering2.renderer.sync.SemaphoreType;
 import com.vke.core.rendering.vulkan.device.LogicalDevice;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import org.lwjgl.system.MemoryStack;
@@ -68,5 +69,10 @@ public class VulkanSemaphore implements Semaphore {
     @Override
     public void free() {
         VK14.vkDestroySemaphore(device.getDevice(), handle, null);
+    }
+
+    @Override
+    public SemaphoreType getType() {
+        return SemaphoreType.Binary;
     }
 }

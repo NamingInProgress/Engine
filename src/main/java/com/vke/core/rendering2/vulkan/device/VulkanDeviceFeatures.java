@@ -106,6 +106,7 @@ public class VulkanDeviceFeatures implements Disposable {
         base.features().wideLines(true);
         base.features().fillModeNonSolid(true);
 
+        f12.timelineSemaphore(true);
         f12.bufferDeviceAddress(true);
         f12.descriptorIndexing(true);
         f12.runtimeDescriptorArray(true);

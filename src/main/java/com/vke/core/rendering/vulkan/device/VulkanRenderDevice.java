@@ -123,7 +123,7 @@ public class VulkanRenderDevice implements RenderDevice {
         this.eventBus = context.service(Services.EVENT_BUS);
 
         if (VkeProperties.useExperimentalVulkan2(context)) {
-            e = new com.vke.core.rendering2.vulkan.device.VulkanRenderDevice(new com.vke.core.rendering2.vulkan.VulkanRenderSystem(context));
+            //e = new com.vke.core.rendering2.vulkan.device.VulkanRenderDevice(new com.vke.core.rendering2.vulkan.VulkanRenderSystem(context));
             this.instance = e.instance;
             this.debugMessenger = e.debugMessenger;
             this.physicalDevice = new PhysicalDevice(e.physicalDevice.getDevice());
@@ -280,7 +280,7 @@ public class VulkanRenderDevice implements RenderDevice {
 
     @Override
     public BackendType backend() {
-        return BackendType.VULKAN;
+        return BackendType.Vulkan;
     }
 
     @Override

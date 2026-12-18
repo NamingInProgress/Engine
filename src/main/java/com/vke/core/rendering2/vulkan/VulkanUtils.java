@@ -2,16 +2,24 @@ package com.vke.core.rendering2.vulkan;
 
 import com.vke.api.logger.LogLevel;
 import com.vke.api.rendering2.renderer.QueueType;
+import com.vke.api.rendering2.renderer.data.BufferUsage;
+import com.vke.api.rendering2.renderer.data.MemoryUsage;
+import com.vke.api.rendering2.renderer.swapchain.VSyncMode;
+import com.vke.api.rendering2.renderer.textures.ImageUsage;
 import com.vke.core.Context;
 import com.vke.core.VkeProperties;
+import com.vke.core.rendering.vulkan.createInfos.VkPresentMode;
 import com.vke.core.rendering2.vulkan.device.VulkanDeviceFeatures;
 import com.vke.core.rendering2.vulkan.device.VulkanPhysicalDevice;
+import com.vke.core.rendering2.vulkan.device.VulkanQueue;
 import com.vke.core.rendering2.vulkan.device.VulkanRenderDevice;
+import com.vke.core.rendering2.vulkan.window.VulkanSurface;
 import com.vke.utils.StringUtils;
 import com.vke.utils.Utils;
 import com.vke.utils.console.ColorStringBuilder;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.util.vma.Vma;
 import org.lwjgl.vulkan.*;
 
 import java.nio.ByteBuffer;
@@ -217,7 +225,7 @@ public class VulkanUtils {
             int missing = required & (~i);
 
             if (missing != 0) {
-                VulkanRenderer.LOGGER.warn("Custom property %s is missing VKE required queue family bits this bits will be merged", VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
+                VulkanRenderer.LOGGER.warn("VKE property %s is missing VKE required queue family bits. The bits will be merged", VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
                 i |= required;
                 ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, i);
             }
@@ -332,6 +340,210 @@ public class VulkanUtils {
             case VideoDecode -> KHRVideoDecodeQueue.VK_QUEUE_VIDEO_DECODE_BIT_KHR;
             case VideoEncode -> KHRVideoEncodeQueue.VK_QUEUE_VIDEO_ENCODE_BIT_KHR;
             case OpticalFlowNV -> NVOpticalFlow.VK_QUEUE_OPTICAL_FLOW_BIT_NV;
+        };
+    }
+
+    public static int getMemoryUsageFlags(EnumSet<MemoryUsage> usage) {
+        int flags = 0;
+        for (MemoryUsage memoryUsage : usage) {
+            flags |= memoryUsageToVk(memoryUsage);
+        }
+        return flags;
+    }
+
+    public static int memoryUsageToVk(MemoryUsage usage) {
+        return switch (usage) {
+            case Unknown -> Vma.VMA_MEMORY_USAGE_UNKNOWN;
+            case GpuOnly -> Vma.VMA_MEMORY_USAGE_GPU_ONLY;
+            case CpuOnly -> Vma.VMA_MEMORY_USAGE_CPU_ONLY;
+            case CpuToGpu -> Vma.VMA_MEMORY_USAGE_CPU_TO_GPU;
+            case GpuToCpu -> Vma.VMA_MEMORY_USAGE_GPU_TO_CPU;
+            case GpuLazilyAllocated -> Vma.VMA_MEMORY_USAGE_GPU_LAZILY_ALLOCATED;
+            case Auto -> Vma.VMA_MEMORY_USAGE_AUTO;
+            case AutoPreferDevice -> Vma.VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+            case AutoPreferHost -> Vma.VMA_MEMORY_USAGE_AUTO_PREFER_HOST;
+        };
+    }
+
+    public static int getBufferUsageFlags(EnumSet<BufferUsage> usage) {
+        int flags = 0;
+        for (BufferUsage bufferUsage : usage) {
+            flags |= bufferUsageToVk(bufferUsage);
+        }
+        return flags;
+    }
+
+    public static int bufferUsageToVk(BufferUsage usage) {
+        return switch (usage) {
+            case TransferSrc -> VK14.VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+            case TransferDst -> VK14.VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+            case UniformTexel -> VK14.VK_BUFFER_USAGE_UNIFORM_TEXEL_BUFFER_BIT;
+            case StorageTexel -> VK14.VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT;
+            case UBO -> VK14.VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+            case SSBO -> VK14.VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+            case IBO -> VK14.VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+            case VBO -> VK14.VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+            case Indirect -> VK14.VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
+            case DeviceAddress -> VK14.VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+        };
+    }
+
+    public static int vmaFlagsFromMemoryUsage(EnumSet<MemoryUsage> usages) {
+        int flags = 0;
+        for (MemoryUsage usage : usages) {
+            flags |= switch (usage) {
+                case CpuOnly, GpuToCpu-> Vma.VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT;
+                case CpuToGpu -> Vma.VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
+                default -> 0;
+            };
+        }
+        return flags;
+    }
+
+    public static void debugName(VulkanRenderSystem sys, String name, long vk, int objectType) {
+        VulkanRenderDevice dev = sys.device();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VkDebugUtilsObjectNameInfoEXT info = VkDebugUtilsObjectNameInfoEXT.calloc(stack)
+                    .sType$Default()
+                    .objectType(objectType)
+                    .objectHandle(vk)
+                    .pObjectName(stack.UTF8(name));
+
+            dev.checkVk(
+                    EXTDebugUtils.vkSetDebugUtilsObjectNameEXT(dev.getLogicalDevice().getDevice(), info),
+                    new IllegalStateException("Failed to name object " + objectType),
+                    "VulkanUtils"
+            );
+        }
+    }
+
+    private static int resetAndGetFIF(Context ctx) {
+        ctx.setProperty(VkeProperties.VULKAN_FRAMES_IN_FLIGHT, 3);
+        return ctx.getProperty(VkeProperties.VULKAN_FRAMES_IN_FLIGHT);
+    }
+
+    public static int ensureValidFrameInFlightCount(Context ctx) {
+        Object obj = ctx.getProperty(VkeProperties.VULKAN_FRAMES_IN_FLIGHT);
+        if (obj == null) {
+            return resetAndGetFIF(ctx);
+        }
+
+        if (obj instanceof Integer i) {
+            if (i < 0 || i >= 5) {
+                VulkanRenderer.LOGGER.warn("VKE property %s was set to an invalid value (%d). It will be reset to the default (3)",
+                        VkeProperties.VULKAN_FRAMES_IN_FLIGHT, i);
+                return resetAndGetFIF(ctx);
+            }
+
+            if (i != 3) {
+                VulkanRenderer.LOGGER.info("Using custom number of frames in flight (%d)", i);
+            }
+
+            return i;
+        } else {
+            VulkanRenderer.LOGGER.warn("VKE Property %s was set to an incorrect type (%s) and will be reset", VkeProperties.VULKAN_FRAMES_IN_FLIGHT, obj.getClass().getSimpleName());
+            return resetAndGetFIF(ctx);
+        }
+    }
+
+    public static VkSurfaceFormatKHR chooseFormat(VkSurfaceFormatKHR.Buffer formats) {
+        for (VkSurfaceFormatKHR format : formats) {
+            if (format.format() == VK14.VK_FORMAT_B8G8R8A8_SRGB && format.colorSpace() == KHRSurface.VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) return format;
+        }
+
+        VulkanRenderer.LOGGER.warn("Could not find BGRA8 and SRGB format for swapchain. If the program crashes please include this message");
+        return formats.get(0);
+    }
+
+    public static int vsyncModeToVk(VSyncMode mode) {
+        return switch (mode) {
+            case Off -> VkPresentMode.VK_PRESENT_MODE_IMMEDIATE_KHR;
+            case On -> VkPresentMode.VK_PRESENT_MODE_FIFO_KHR;
+            case Adaptive -> VkPresentMode.VK_PRESENT_MODE_FIFO_RELAXED_KHR;
+            case TripleBuffering -> VkPresentMode.VK_PRESENT_MODE_MAILBOX_KHR;
+        };
+    }
+
+    public static VSyncMode choosePresentMode(IntBuffer pModes, VSyncMode vsync) {
+        int[] modes = Utils.acquireIntArrayFromBuffer(pModes);
+
+        if (vsync == VSyncMode.On) {
+            return vsync;
+        }
+
+        if (vsync == VSyncMode.Off) {
+            if (Utils.intsContain(modes, vsyncModeToVk(vsync))) {
+                return vsync;
+            }
+        }
+
+        if (vsync == VSyncMode.Adaptive) {
+            if (Utils.intsContain(modes, vsyncModeToVk(vsync))) {
+                return vsync;
+            }
+        }
+
+        if (vsync == VSyncMode.TripleBuffering) {
+            if (Utils.intsContain(modes, vsyncModeToVk(vsync))) {
+                return vsync;
+            }
+        }
+
+        return VSyncMode.On;
+    }
+
+    public static void clampExtent(VkExtent2D src, VkExtent2D min, VkExtent2D max) {
+        src.width(Math.clamp(src.width(), min.width(), max.width()));
+        src.height(Math.clamp(src.height(), min.height(), max.height()));
+    }
+
+    public static void chooseSwapchainExtent(VkExtent2D extent, VkSurfaceCapabilitiesKHR caps, VulkanSurface surface) {
+        VkExtent2D current = caps.currentExtent();
+        if (current.width() != -1 && current.height() != -1) {
+            extent.set(caps.currentExtent());
+            return;
+        }
+
+        extent.set(surface.window().getFbWidth(), surface.window().getFbHeight());
+        clampExtent(extent, caps.minImageExtent(), caps.maxImageExtent());
+    }
+
+    public static int chooseImageCount(VkSurfaceCapabilitiesKHR caps) {
+        int min = caps.minImageCount();
+        int max = caps.maxImageCount();
+
+        int desired = min + 1;
+
+        if (max > 0) {
+            desired = Math.min(desired, max);
+        }
+
+        return desired;
+    }
+
+    public static boolean isPresentSupported(int[] pOut, VkPhysicalDevice dev, VulkanQueue queue, long surface) {
+        KHRSurface.vkGetPhysicalDeviceSurfaceSupportKHR(dev, queue.getFamilyIndex(), surface, pOut);
+        return pOut[0] == 1;
+    }
+
+    public static int getImageUsageFlags(EnumSet<ImageUsage> usage) {
+        int flags = 0;
+        for (ImageUsage imageUsage : usage) {
+            flags |= imageUsageToVk(imageUsage);
+        }
+        return flags;
+    }
+
+    public static int imageUsageToVk(ImageUsage usage) {
+        return switch (usage) {
+            case TransferSrc -> VK14.VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+            case TransferDst -> VK14.VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+            case Sampled -> VK14.VK_IMAGE_USAGE_SAMPLED_BIT;
+            case Storage -> VK14.VK_IMAGE_USAGE_STORAGE_BIT;
+            case ColorAttachment -> VK14.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+            case DepthStencilAttachment -> VK14.VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+            case TransientAttachment -> VK14.VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
+            case InputAttachment -> VK14.VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
         };
     }
 }

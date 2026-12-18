@@ -1,10 +1,8 @@
 package com.vke.core.rendering.vulkan.sampler;
 
 import com.vke.api.rendering2.renderer.textures.Sampler;
-import com.vke.api.rendering.abstraction.renderer.enums.CompareOp;
-import com.vke.api.rendering.abstraction.renderer.enums.Filter;
-import com.vke.core.rendering.vulkan.device.VulkanRenderDevice;
-import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
+import com.vke.core.rendering2.vulkan.VulkanRenderSystem;
+import com.vke.core.rendering2.vulkan.device.VulkanRenderDevice;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK14;
 import org.lwjgl.vulkan.VkSamplerCreateInfo;
@@ -14,25 +12,19 @@ import java.util.Objects;
 
 public class VulkanSampler implements Sampler {
 
-    private long handle;
-
-    private final Filter magFilter, minFilter;
-    private final CompareOp compareOp;
+    private final long handle;
 
     private final VulkanRenderDevice device;
 
     public VulkanSampler(VulkanRenderSystem ctx, SamplerDesc desc) {
-        this.magFilter = desc.magFilter();
-        this.minFilter = desc.minFilter();
-        this.compareOp = desc.compareOp();
         this.device = ctx.device();
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
 
             VkSamplerCreateInfo info = VkSamplerCreateInfo.calloc(stack)
                     .sType$Default()
-                    .magFilter(magFilter.getIntVal())
-                    .minFilter(minFilter.getIntVal())
+                    .magFilter(desc.magFilter().getIntVal())
+                    .minFilter(desc.minFilter().getIntVal())
                     .addressModeU(desc.U().getIntVal())
                     .addressModeV(desc.V().getIntVal())
                     .addressModeW(desc.W().getIntVal())
@@ -44,25 +36,24 @@ public class VulkanSampler implements Sampler {
                 info.mipmapMode(desc.mipmapFilter().getIntVal());
             }
 
-            if (compareOp != null) {
+            if (desc.compareOp() != null) {
                 info.compareEnable(true);
-                info.compareOp(compareOp.getIntVal());
+                info.compareOp(desc.compareOp().getIntVal());
             }
 
             LongBuffer pSampler = stack.mallocLong(1);
-            VK14.vkCreateSampler(device.vkLogicalDevice(), info, null, pSampler);
+            VK14.vkCreateSampler(device.getVkDevice(), info, null, pSampler);
             this.handle = pSampler.get(0);
         }
     }
 
-    @Override
     public long getHandle() {
         return this.handle;
     }
 
     @Override
     public void free() {
-        VK14.vkDestroySampler(device.vkLogicalDevice(), handle, null);
+        VK14.vkDestroySampler(device.getVkDevice(), handle, null);
     }
 
     @Override

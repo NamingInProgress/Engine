@@ -12,11 +12,13 @@ public class VkeProperties {
     public static final String VULKAN_TRACE_LOGGER = "vke:vulkan-trace-logger";
     public static final String VULKAN_REQUIRED_QUEUE_FAMILY_BITS = "vke:vulkan-required-queue-family-bits";
     public static final String VULKAN_REQUIRED_DEVICE_FEATURES = "vke:vulkan-required-device-features";
+    public static final String VULKAN_FRAMES_IN_FLIGHT = "vke:vulkan-frame-in-flight-count";
     public static final String VULKAN_VALIDATION_LAYERS = "vke:vulkan-validation-layers";
     public static final String VULKAN_VALIDATION_SYNCHRONIZATION = "vke:vulkan-validation-synchronization";
     public static final String VULKAN_VALIDATION_BEST_PRACTICES = "vke:vulkan-validation-best-practices";
     public static final String VULKAN_VALIDATION_GPU_ASSISTED = "vke:vulkan-validation-gpu-assisted";
     public static final String VULKAN_VALIDATION_DEBUG_PRINTF = "vke:vulkan-validation-debug-printf";
+    public static final String VULKAN_NAME_OBJECTS = "vke:vulkan-name-objects";
 
     public static final String USE_EXPERIMENTAL_VULKAN_2 = "vke:use-experimental-vulkan-2";
 
@@ -66,6 +68,10 @@ public class VkeProperties {
 
     public static boolean useExperimentalVulkan2(Context context) {
         return context.hasProperty(USE_EXPERIMENTAL_VULKAN_2);
+    }
+
+    public static boolean vulkanNameObjects(Context context) {
+        return vulkanValidationLayers(context) && context.hasProperty(VULKAN_NAME_OBJECTS);
     }
 
     // endregion

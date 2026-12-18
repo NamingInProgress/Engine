@@ -325,4 +325,6 @@ public class GlfwWindow implements Window {
     public WindowId id() {
         return id;
     }
+
+    public long getHandle() { return this.handle; }
 }

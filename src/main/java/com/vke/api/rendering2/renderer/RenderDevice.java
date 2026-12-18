@@ -1,7 +1,6 @@
 package com.vke.api.rendering2.renderer;
 
 import com.vke.api.rendering.abstraction.renderer.enums.BackendType;
-import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
 import com.vke.api.rendering2.renderer.buffer.GpuBuffer;
 import com.vke.api.rendering2.renderer.commands.CommandBuffer;
 import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
@@ -16,7 +15,7 @@ import java.nio.ByteBuffer;
 
 public interface RenderDevice extends Disposable {
 
-    BackendType type();
+    String backendType();
     // DeviceCapabilities capabilities()
 
     /** Memory Alloc **/
@@ -40,7 +39,7 @@ public interface RenderDevice extends Disposable {
 
     /** Overloads **/
     default ImmediateSubmit immediateSubmit() {
-        return immediateSubmit(QueueType.TRANSFER);
+        return immediateSubmit(QueueType.Transfer);
     }
     default ImmediateSubmit immediateSubmit(QueueType qt) {
         return immediateSubmit(qt, false);

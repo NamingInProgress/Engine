@@ -8,7 +8,11 @@ import java.nio.ByteBuffer;
 import java.util.EnumSet;
 
 public interface GpuBuffer extends Disposable {
-    record Description(long size, EnumSet<BufferUsage> bufferUsage, EnumSet<MemoryUsage> memoryUsage) {}
+    record Description(long size, EnumSet<BufferUsage> bufferUsage, EnumSet<MemoryUsage> memoryUsage, boolean map) {
+        public Description(long size, EnumSet<BufferUsage> bufferUsage, EnumSet<MemoryUsage> memoryUsage) {
+            this(size, bufferUsage, memoryUsage, false);
+        }
+    }
 
     long size();
 
@@ -17,6 +21,7 @@ public interface GpuBuffer extends Disposable {
     boolean isHostVisible();
 
     GpuBufferView map(long offset, long size);
+    void unmap();
 
     default GpuBufferView map() {
         return map(0L, size());

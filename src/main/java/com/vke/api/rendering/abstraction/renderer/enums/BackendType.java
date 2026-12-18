@@ -1,8 +1,10 @@
 package com.vke.api.rendering.abstraction.renderer.enums;
 
 public enum BackendType {
-    VULKAN("Vulkan - VKE"),
-    OTHER("Other");
+    Vulkan("Vulkan - VKE"),
+    OpenGL("OpenGL"),
+    OpenGLES("OpenGLES"),
+    Other("Other");
 
     public final String name;
 

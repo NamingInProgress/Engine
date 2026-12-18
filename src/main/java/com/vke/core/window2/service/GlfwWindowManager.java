@@ -5,6 +5,7 @@ import com.vke.api.event2.EventListener;
 import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.logger.LogLevel;
 import com.vke.api.logger.Logger;
+import com.vke.api.rendering2.window.WindowRendererBridge;
 import com.vke.api.services2.ServiceImpl;
 import com.vke.api.utils.OSType;
 import com.vke.api.window2.Window;
@@ -13,6 +14,8 @@ import com.vke.core.VKEngine;
 import com.vke.core.VkeProperties;
 import com.vke.core.logger.LoggerFactory;
 import com.vke.core.rendering2.vulkan.VulkanEvents;
+import com.vke.core.rendering2.vulkan.VulkanRenderer;
+import com.vke.core.rendering2.vulkan.window.GlfwVulkanIntegration;
 import com.vke.core.services2.Services;
 import com.vke.core.window2.GlfwWindow;
 import com.vke.core.window2.WindowEvents;
@@ -32,6 +35,7 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
 
     private final HashMap<Window.WindowId, Window> windows = new HashMap<>();
     private final HashSet<Window.WindowId> visibleWindows = new HashSet<>();
+    private final HashMap<String, WindowRendererBridge> bridges = new HashMap<>();
 
     private final EventBus bus;
 
@@ -47,6 +51,8 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
         }
 
         bus.register(this);
+
+        this.registerBridge(VulkanRenderer.BACKEND, new GlfwVulkanIntegration());
     }
 
     @Override
@@ -84,6 +90,16 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
         } else {
             visibleWindows.add(event.window().id());
         }
+    }
+
+    @Override
+    public WindowRendererBridge getBridge(String rendererType) {
+        return bridges.get(rendererType);
+    }
+
+    @Override
+    public void registerBridge(String rendererType, WindowRendererBridge bridge) {
+        bridges.put(rendererType, bridge);
     }
 
     @Override

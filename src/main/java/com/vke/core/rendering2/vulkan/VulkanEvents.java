@@ -2,14 +2,18 @@ package com.vke.core.rendering2.vulkan;
 
 import com.vke.api.event2.CancellableEvent;
 import com.vke.api.event2.Event;
+import com.vke.api.rendering2.renderer.swapchain.VSyncMode;
 import com.vke.core.Context;
 import com.vke.core.rendering2.vulkan.device.VulkanPhysicalDevice;
+import com.vke.core.rendering2.vulkan.swapchain.VulkanSwapchain;
+import com.vke.core.rendering2.vulkan.window.VulkanSurface;
 import com.vke.utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.vulkan.VkAllocationCallbacks;
 
+import java.nio.IntBuffer;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.Set;
@@ -165,4 +169,45 @@ public class VulkanEvents {
         }
     }
     public record DeviceChosenEvent(VulkanPhysicalDevice device, long finalScore) implements Event { }
+
+    /** Swapchain **/
+    public record SwapchainCreateEvent(VulkanSwapchain swapchain, VulkanSurface surface, VSyncMode vsync) implements Event { }
+    public record SwapchainRecreatedEvent(VulkanSwapchain swapchain, VulkanSurface surface, VSyncMode vsync) implements Event { }
+    public record SwapchainDestryoedEvent(VulkanSwapchain swapchain, VulkanSurface surface) implements Event { }
+    public static final class SwapchainChoosePresentMode implements Event {
+        private final Context ctx;
+
+        private final IntBuffer pModes;
+        private final VSyncMode chosen;
+
+        private VSyncMode override = null;
+        private String setter;
+
+        public SwapchainChoosePresentMode(Context ctx, IntBuffer pModes, VSyncMode chosen) {
+            this.ctx = ctx;
+            this.pModes = pModes;
+            this.chosen = chosen;
+        }
+
+        public IntBuffer getPresentModes() {
+            return pModes;
+        }
+
+        public VSyncMode getChosenPresentMode() {
+            return chosen;
+        }
+
+        public void overrideMode(@NotNull String setter, VSyncMode presentMode) {
+            if (this.setter != null) {
+                ctx.throwException(new IllegalStateException("Present mode was already overriden by " + this.setter +
+                        " and it can not be replaced"), "SwapchainChoosePresentMode Vulkan Event");
+            }
+            this.setter = setter;
+            this.override = presentMode;
+        }
+
+        public VSyncMode getOverriden() {
+            return override;
+        }
+    }
 }

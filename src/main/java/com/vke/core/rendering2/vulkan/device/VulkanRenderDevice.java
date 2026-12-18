@@ -2,24 +2,35 @@ package com.vke.core.rendering2.vulkan.device;
 
 import com.vke.api.app.Version;
 import com.vke.api.event2.EventBus;
+import com.vke.api.rendering.abstraction.renderer.enums.BackendType;
+import com.vke.api.rendering2.renderer.QueueType;
+import com.vke.api.rendering2.renderer.RenderAllocator;
 import com.vke.api.rendering2.renderer.RenderDevice;
+import com.vke.api.rendering2.renderer.buffer.GpuBuffer;
+import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
+import com.vke.api.rendering2.renderer.shader.Shader;
+import com.vke.api.rendering2.renderer.shader.ShaderType;
+import com.vke.api.rendering2.renderer.textures.Sampler;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.core.EngineCreateInfo;
+import com.vke.core.FileIdentifier;
 import com.vke.core.VkeProperties;
 import com.vke.core.memory.AutoHeapAllocator;
-import com.vke.core.rendering2.vulkan.VulkanEvents;
-import com.vke.core.rendering2.vulkan.VulkanRenderSystem;
-import com.vke.core.rendering2.vulkan.VulkanRenderer;
-import com.vke.core.rendering2.vulkan.VulkanUtils;
+import com.vke.core.rendering.vulkan.sampler.VulkanSampler;
+import com.vke.core.rendering2.vulkan.*;
+import com.vke.core.rendering2.vulkan.buffer.VulkanGpuBuffer;
 import com.vke.core.services2.Services;
 import com.vke.utils.exception.Unreachable;
-import com.vke.utils.io.Disposable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.vma.Vma;
 import org.lwjgl.util.vma.VmaAllocatorCreateInfo;
 import org.lwjgl.util.vma.VmaVulkanFunctions;
 import org.lwjgl.vulkan.*;
 
+import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.util.ArrayList;
@@ -37,17 +48,17 @@ public class VulkanRenderDevice implements RenderDevice {
     private final VulkanRenderSystem sys;
     private final EventBus bus;
     private final AutoHeapAllocator alloc;
+    private final RenderAllocator renderAlloc;
 
     private final AtomicReference<DeviceHealth> health = new AtomicReference<>(DeviceHealth.Healthy);
-    // TODO: Make these not public, this is just for testing
-    public VkInstance instance;
-    public VkAllocationCallbacks pCallbacks;
-    public VulkanPhysicalDevice physicalDevice;
-    public VulkanLogicalDevice logicalDevice;
-    public long vmaAllocator;
+    private VkInstance instance;
+    private VkAllocationCallbacks pCallbacks;
+    private VulkanPhysicalDevice physicalDevice;
+    private VulkanLogicalDevice logicalDevice;
+    private long vmaAllocator;
 
-    public VkDebugUtilsMessengerCallbackEXT debugUtilsMessengerCallback;
-    public long debugMessenger;
+    private VkDebugUtilsMessengerCallbackEXT debugUtilsMessengerCallback;
+    private long debugMessenger;
 
     // TODO: REMOVE THIS ASAP BUT V22 APPARENTLY HAS A LIFE
     private final EngineCreateInfo eci;
@@ -56,6 +67,7 @@ public class VulkanRenderDevice implements RenderDevice {
         this.sys = sys;
         this.bus = sys.service(Services.EVENT_BUS);
         this.alloc = new AutoHeapAllocator();
+        this.renderAlloc = new RenderAllocator();
         this.eci = sys.getEngine().getCreateInfo();
 
         HashSet<String> deviceExtensions = new HashSet<>();
@@ -69,6 +81,7 @@ public class VulkanRenderDevice implements RenderDevice {
         setupVmaAllocator();
     }
 
+    // region Vulkan Init
     private void initializeInstance() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             HashSet<String> instanceExtensions = new HashSet<>();
@@ -255,13 +268,102 @@ public class VulkanRenderDevice implements RenderDevice {
             vmaAllocator = pVmaAlloc.get(0);
         }
     }
+    // endregion
 
+    public int checkVk(int err, Throwable t, String where) {
+        if (err == -4) {
+            health.set(DeviceHealth.Lost);
+            VulkanRenderer.LOGGER.fatal("Operation returned VkResult -4 (VK_ERROR_DEVICE_LOST)");
+        }
+        if (err < 0) {
+            sys.throwException(t, where);
+        }
+        return err;
+    }
+
+    public VkInstance getInstance() { return instance; }
     public VulkanPhysicalDevice getPhysicalDevice() {
         return this.physicalDevice;
+    }
+    public VulkanLogicalDevice getLogicalDevice() {
+        return logicalDevice;
+    }
+    public VkPhysicalDevice getPhysicalVkDevice() { return physicalDevice.getDevice(); }
+    public VkDevice getVkDevice() { return logicalDevice.getDevice(); }
+    public long getVmaAllocator() { return this.vmaAllocator; }
+
+    public VulkanQueue getQueue(QueueType qt) {
+        return logicalDevice.getQueue(qt);
+    }
+
+    @Override
+    public String backendType() {
+        return VulkanRenderer.BACKEND;
+    }
+
+    @Override
+    public VulkanGpuBuffer createBuffer(GpuBuffer.Description desc) {
+        return new VulkanGpuBuffer(sys, desc);
+    }
+
+    @Override
+    public Texture createTexture(Texture.TextureDesc desc) {
+        return null;
+    }
+
+    @Override
+    public Sampler createSampler(Sampler.SamplerDesc desc) {
+        return new VulkanSampler(sys, desc);
+    }
+
+    @Override
+    public Shader createShader(ShaderType type, FileIdentifier id) {
+        return null;
+    }
+
+    @Override
+    public ByteBuffer allocateManaged(int size) {
+        return alloc.alloc(size).getHeapObject();
+    }
+
+    @Override
+    public ByteBuffer allocate(int size) {
+        return MemoryUtil.memAlloc(size);
+    }
+
+    @Override
+    public void freeAllocation(ByteBuffer buf) {
+        MemoryUtil.memFree(buf);
+    }
+
+    @Override
+    public RenderAllocator allocator() {
+        return renderAlloc;
+    }
+
+    @Override
+    public void submit(QueueType type, CommandBuffer.SubmitInfo info) {
+
+    }
+
+    @Override
+    public ImmediateSubmit immediateSubmit(QueueType qt, boolean useSignalSemaphore, boolean useFence) {
+        return null;
+    }
+
+    @Override
+    public void waitIdle() {
+        VK14.vkDeviceWaitIdle(getVkDevice());
+    }
+
+    @Override
+    public void queueWaitIdle(QueueType type) {
+        VK14.vkQueueWaitIdle(getLogicalDevice().getQueue(type).getQueue());
     }
 
     @Override
     public void free() {
+        alloc.close();
         logicalDevice.free();
         if (debugUtilsMessengerCallback != null) {
             debugUtilsMessengerCallback.free();
@@ -269,4 +371,5 @@ public class VulkanRenderDevice implements RenderDevice {
         }
         VK14.vkDestroyInstance(instance, pCallbacks);
     }
+
 }
