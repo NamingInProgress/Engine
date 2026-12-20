@@ -1,8 +1,8 @@
-package com.vke.core.rendering.transform;
+package com.vke.core.geom.transform;
 
 import org.joml.Matrix4f;
 
-public class Translate implements LinearTransform{
+public class Translate implements LinearTransformation{
     private final Matrix4f mat;
 
     public Translate(float x, float y, float z) {
@@ -14,7 +14,7 @@ public class Translate implements LinearTransform{
     }
 
     @Override
-    public Matrix4f matrix() {
+    public Matrix4f getMatrix() {
         return mat;
     }
 }

@@ -1,0 +1,63 @@
+#include("vke:assets/global/shaders/vke_sets.gdef")
+
+struct Clip {
+    float xRadii[4];
+    float yRadii[4];
+    vec4 area;
+    int z;
+};
+
+layout (set = 2, binding = 0) readonly buffer Clips {
+    #DefaultSize(1024)
+    Clip clips[];
+} u_UiBgClipData;
+
+float sq(float f) {
+    return f * f;
+}
+
+//xy is local zw is global
+vec4 pos(int clipIdx, int vertexIndex) {
+    int mapped = vertexIndex;
+    float vi = float(mapped);
+
+    Clip c = u_UiBgClipData.clips[clipIdx];
+
+    //0-1
+    //| |
+    //3-2
+
+
+    float x = clamp((3.0 - vi) * vi, 0.0, 1.0);
+    float y = max(ceil(1.0 - ceil(vi * 0.5 + 0.1) + 0.1), 0.0);
+    vec2 local = vec2(x, y) * c.area.zw;
+    return vec4(local, c.area.xy + local);
+}
+
+Clip clipInstance(int clipIdx) {
+    return u_UiBgClipData.clips[clipIdx];
+}
+
+float clip(int clipIdx, vec2 local) {
+    Clip c = u_UiBgClipData.clips[clipIdx];
+    vec2 size = c.area.zw;
+    vec2 halfSize = size * 0.5;
+    vec2 center = local - halfSize;
+
+    int ix = int(step(0.0, center.x));
+    int iy = int(step(0.0, center.y));
+    int idx = ix + iy * 2;
+
+    vec2 r = clamp(vec2(c.xRadii[idx], c.yRadii[idx]), vec2(0.0), halfSize);
+
+    vec2 q = max(abs(center) - (halfSize - r), vec2(0.0));
+
+    vec2 safeR = max(r, vec2(1e-5));
+    vec2 activeMask = step(vec2(1e-5), r);
+    vec2 d = mix(vec2(2.0), q / safeR, activeMask);
+
+    float inCornerBox = step(1e-5, min(q.x, q.y));
+    float outsideEllipse = step(1.0, dot(d, d)) * inCornerBox;
+
+    return 1.0 - outsideEllipse;
+}

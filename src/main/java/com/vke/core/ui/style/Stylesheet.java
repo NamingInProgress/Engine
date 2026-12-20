@@ -1,10 +1,23 @@
 package com.vke.core.ui.style;
 
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
-import com.vke.core.color.Color;
-import com.vke.core.ui.vdom.Prop;
+import com.vke.core.ui.vdom.PropMod;
+import com.vke.core.ui.vdom.Props;
 
-public class Stylesheet {
-    public static Prop<Color> COLOR = new Prop<>("color", Prop.VISUAL);
-    public static Prop<Color> BG_COLOR = new Prop<>("bg-color", Prop.VISUAL);
+import java.util.ArrayList;
+import java.util.List;
+
+public class Stylesheet implements PropMod {
+    private final List<PropMod> mods = new ArrayList<>();
+
+    public Stylesheet with(PropMod mod) {
+        this.mods.add(mod);
+        return this;
+    }
+
+    @Override
+    public void apply(Props props) {
+        for (PropMod mod : mods) {
+            mod.apply(props);
+        }
+    }
 }

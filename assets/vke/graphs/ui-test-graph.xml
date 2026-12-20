@@ -1,0 +1,11 @@
+<render-graph name="ui-test-graph">
+    <passes>
+        <render-pass name="main" class="com.vke.impl.ui.UiTestScene$RP">
+            <outputs>
+                <texture name="colorOut"/>
+            </outputs>
+        </render-pass>
+
+        <image-to-screen source="main.colorOut"/>
+    </passes>
+</render-graph>

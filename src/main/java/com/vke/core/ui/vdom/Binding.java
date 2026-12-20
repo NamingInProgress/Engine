@@ -13,4 +13,15 @@ public sealed interface Binding<T> {
     static <T> Binding<T> of(T value) {
         return new Const<>(value);
     }
+
+    default T snapshot() {
+        return switch (this) {
+            case Binding.Const<T> v -> v.value;
+            case Binding.Reactive<T> v -> v.signal.get();
+        };
+    }
+
+    default boolean isReactive() {
+        return this instanceof Binding.Reactive<T>;
+    }
 }

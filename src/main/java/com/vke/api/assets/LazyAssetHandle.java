@@ -63,9 +63,18 @@ public class LazyAssetHandle<T> implements AssetHandle<T> {
         return cache.get();
     }
 
+    public void assumeSafe(Context context) {
+        if (cache == null) {
+            try {
+                acquire(context);
+            } catch (IOException ignore) {
+            }
+        }
+    }
+
     @Override
     public boolean isAvailable() {
-        return cache != null;
+        return cache != null && cache.isAvailable();
     }
 
     @Override

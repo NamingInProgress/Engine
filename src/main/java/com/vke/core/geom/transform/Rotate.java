@@ -1,9 +1,9 @@
-package com.vke.core.rendering.transform;
+package com.vke.core.geom.transform;
 
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
-public class Rotate implements LinearTransform {
+public class Rotate implements LinearTransformation {
     private final Matrix4f mat;
 
     public Rotate(float z) {
@@ -19,7 +19,7 @@ public class Rotate implements LinearTransform {
     }
 
     @Override
-    public Matrix4f matrix() {
+    public Matrix4f getMatrix() {
         return mat;
     }
 }

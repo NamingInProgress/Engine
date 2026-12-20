@@ -134,8 +134,8 @@ public class SceneManagerBaseImpl extends ScopedServiceImpl<SceneManagerScopedIm
         currentlyLoadedScene = loadingScene;
         try {
             loadingScene.loadBundles(xml.bundles, () -> {
-                scene.onLoad();
                 currentlyLoadedScene = scene;
+                scene.onLoad();
             });
         } catch (Exception e) {
             throw new SceneException(e);

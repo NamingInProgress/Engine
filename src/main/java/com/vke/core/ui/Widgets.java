@@ -1,4 +1,4 @@
-package com.vke.core.ui.widgets;
+package com.vke.core.ui;
 
 import com.vke.core.ui.signal.RSignal;
 import com.vke.core.ui.vdom.Binding;

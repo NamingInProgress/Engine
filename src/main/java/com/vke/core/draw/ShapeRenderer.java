@@ -2,12 +2,12 @@ package com.vke.core.draw;
 
 import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.draw.*;
-import com.vke.core.rendering.transform.MatrixStack;
+import com.vke.core.geom.transform.MatrixStack;
 import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("unchecked")
 public class ShapeRenderer<T extends Vertex> implements Drawable {
-    private static final float[] DEFAULT_UV = { 0,0,1,1 };
+    public static final float[] DEFAULT_UV = { 0,0,1,1 };
     private final VertexConsumer<T> consumer;
     private final VertexFactory<T> factory;
     private final MatrixStack matrixStack = new MatrixStack();

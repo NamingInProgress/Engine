@@ -1,8 +1,8 @@
-package com.vke.core.rendering.transform;
+package com.vke.core.geom.transform;
 
 import org.joml.Matrix4f;
 
-public class Shear implements LinearTransform {
+public class Shear implements LinearTransformation {
     private final Matrix4f mat;
 
     public Shear(float x, float y, float z) {
@@ -15,7 +15,7 @@ public class Shear implements LinearTransform {
     }
 
     @Override
-    public Matrix4f matrix() {
+    public Matrix4f getMatrix() {
         return mat;
     }
 }

@@ -8,24 +8,21 @@ import com.vke.api.rendering.abstraction.draw.Vertex;
 import com.vke.api.rendering.abstraction.draw.VertexConsumer;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering.abstraction.renderer.commands.CommandBuffer;
-import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.LoadOp;
 import com.vke.api.rendering.abstraction.renderer.enums.StoreOp;
-import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.BufferResource;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.FieldArrayResource;
 import com.vke.core.color.RgbColor;
 import com.vke.core.font.ttf.Glyph;
 import com.vke.core.font.ttf.GlyphPoint;
 import com.vke.core.rendering.graph2.GraphTexture;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
-import com.vke.core.rendering.transform.MatrixStack;
+import com.vke.core.geom.transform.MatrixStack;
 import com.vke.utils.exception.Unreachable;
 import org.joml.Vector2f;
 import pl.epsi.MakeVertex;
 import pl.epsi.Type;
 
 import java.io.IOException;
-import java.util.List;
 
 public class TextRenderer implements Drawable {
 

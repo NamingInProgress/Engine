@@ -1,0 +1,8 @@
+<scene class="com.vke.impl.ui.UiTestScene" render-graph="vke:ui-test-graph">
+    <bundles>
+        <bundle name="main"/>
+        <bundle name="ui"/>
+    </bundles>
+    <config>
+    </config>
+</scene>

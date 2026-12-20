@@ -1,0 +1,14 @@
+#version 450
+
+#include("vke:assets/ui/shaders/bg/bg.gdef")
+
+layout(location=0) in flat int clipIdx;
+layout(location=1) in flat vec4 color;
+layout(location=2) in vec2 local;
+
+layout(location=0) out vec4 outColor;
+
+void main() {
+    float clip = clip(clipIdx, local);
+    outColor = vec4(color.rgb, color.a * clip);
+}

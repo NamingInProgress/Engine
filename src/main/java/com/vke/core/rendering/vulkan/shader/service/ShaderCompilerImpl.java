@@ -83,7 +83,7 @@ public class ShaderCompilerImpl extends ServiceImpl implements ShaderCompiler {
         int status = Shaderc.shaderc_result_get_compilation_status(result);
         if (status != Shaderc.shaderc_compilation_status_success) {
             String error = Shaderc.shaderc_result_get_error_message(result);
-            throw new Exception(error);
+            throw new Exception(error.replaceAll("%", "%%"));
         }
         ByteBuffer buf = Shaderc.shaderc_result_get_bytes(result);
         long length = Shaderc.shaderc_result_get_length(result);
