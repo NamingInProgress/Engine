@@ -20,7 +20,7 @@ these, interfaces handle uploading the actual textures, commonly used frame data
 backed specific.
 
 The API abstraction layer handles resource creation, submitting commands. The average user should not have to interface with these classes at all. This layer provides abstractions
-over classes like `RenderDevice`, `Renderer`, `CommandBuffers` etc. They allow for drop-in replacements of the engine's included Vulkan Renderer.
+over classes like `RenderDevice`, `BackgroudnRenderer`, `CommandBuffers` etc. They allow for drop-in replacements of the engine's included Vulkan Renderer.
 
 The implementation level, this level is **backend specific**, and therefore should not be used in most cases. Interfacing with this layer in objects like the `Scene`
 will prevent the possibility of using a different rendering API. If a different rendering API is used and the user accesses class from a different implementation this **will** cause crashes.

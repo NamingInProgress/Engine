@@ -2,7 +2,7 @@
 
 #version 450
 
-#include("vke:assets/ui/shaders/bg/bg.gdef")
+#include("vke:assets/ui/shaders/ui/ui_sets.gdef")
 //137
 
 layout(location=0) in flat int clipIdx;
@@ -11,6 +11,7 @@ layout(location=2) in flat vec4 from;
 layout(location=3) in flat vec4 to;
 layout(location=4) in flat float angle;
 layout(location=5) in vec2 local;
+layout(location=6) in flat int stopOffset;
 
 layout(location=0) out vec4 outColor;
 
@@ -51,28 +52,27 @@ vec4 sampleGradient(float t) {
         return mix(from, to, t);
     }
 
-    ColorStop first = u_GradientBuffer.stops[0];
+    ColorStop first = u_GradientBuffer.stops[stopOffset];
     if (t <= first.pos) {
         return evalSegment(0.0, from, first.pos, first.color, t);
     }
 
     for (int i = 1; i < nStops; i++) {
-        ColorStop a = u_GradientBuffer.stops[i - 1];
-        ColorStop b = u_GradientBuffer.stops[i];
+        ColorStop a = u_GradientBuffer.stops[stopOffset + i - 1];
+        ColorStop b = u_GradientBuffer.stops[stopOffset + i];
         if (t <= b.pos) {
             return evalSegment(a.pos, a.color, b.pos, b.color, t);
         }
     }
 
-    ColorStop last = u_GradientBuffer.stops[nStops - 1];
+    ColorStop last = u_GradientBuffer.stops[stopOffset + nStops - 1];
     return evalSegment(last.pos, last.color, 1.0, to, t);
 }
 
 void main() {
     float clip = clip(clipIdx, local);
     if (clip <= 0.0) {
-        outColor = vec4(0.0);
-        return;
+        discard;
     }
 
     Clip ci = clipInstance(clipIdx);
@@ -80,5 +80,5 @@ void main() {
     float t = getGradientT(local, size, angle);
     vec4 color = sampleGradient(t);
 
-    outColor = color * clip;
+    outColor = vec4(color.rgb, color.a * clip);
 }

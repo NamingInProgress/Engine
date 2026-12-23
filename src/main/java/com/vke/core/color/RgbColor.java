@@ -2,11 +2,13 @@ package com.vke.core.color;
 
 import com.vke.api.rendering.abstraction.draw.SelfPuttable;
 import com.vke.api.rendering.abstraction.renderer.data.RenderingEncoder;
-import com.vke.core.rendering.vulkan.buffers.premade.slice.BufferSlice;
+import com.vke.core.ui.vdom.animation.Interpolatee;
+import com.vke.core.ui.vdom.animation.Interpolator;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 
-public class RgbColor extends Color implements SelfPuttable {
+public class RgbColor extends Color implements SelfPuttable, Interpolatee<RgbColor> {
 
     public static final RgbColor INVALID = new RgbColor(-1, -1, -1, -1);
     public static final RgbColor BLACK = new RgbColor(0, 0, 0);
@@ -116,6 +118,7 @@ public class RgbColor extends Color implements SelfPuttable {
     public static final RgbColor INDIAN_RED = new RgbColor(0.804f, 0.361f, 0.361f);
     public static final RgbColor LIGHT_CORAL = new RgbColor(0.941f, 0.502f, 0.502f);
     public static final RgbColor DARK_RED = new RgbColor(0.545f, 0.0f, 0.0f);
+    public static final RgbColor TRANSPARENT = new RgbColor(0, 0, 0, 0);
 
     private float[] components;
 
@@ -169,5 +172,26 @@ public class RgbColor extends Color implements SelfPuttable {
     @Override
     public void putSelf(RenderingEncoder buf) {
         buf.float4(r(), g(), b(), a());
+    }
+
+    @Override
+    public RgbColor interpolate(RgbColor target, float t) {
+        return null;
+    }
+
+    public static Interpolator<RgbColor> INTERPOLATOR = (base, target, potentialInstance, t) -> {
+        RgbColor result = potentialInstance;
+        if (result == null) {
+            result = new RgbColor(0, 0, 0, 0);
+        }
+        for (int i = 0; i < 4; i++) {
+            result.components[i] = Interpolator.FLOAT.interpolate(base.components[i], target.components[i], null, t);
+        }
+        return result;
+    };
+
+    @Override
+    public Interpolator<RgbColor> getInterpolator() {
+        return INTERPOLATOR;
     }
 }

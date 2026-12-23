@@ -5,8 +5,8 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 public class Transform implements LinearTransformation {
-    public static final Transform IDENTITY = new Transform();
     private static final Matrix4f IDENTITY_MATRIX = new Matrix4f();
+    public static final Transform IDENTITY = new Transform();
 
     private final Matrix4f matrix;
 
@@ -29,5 +29,9 @@ public class Transform implements LinearTransformation {
     @Override
     public Matrix4f getMatrix() {
         return matrix;
+    }
+
+    public Transform copy() {
+        return new Transform(new Matrix4f(matrix));
     }
 }

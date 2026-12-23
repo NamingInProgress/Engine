@@ -2,7 +2,7 @@
     <passes>
         <render-pass name="main" class="com.vke.impl.ui.UiTestScene$RP">
             <outputs>
-                <texture name="colorOut"/>
+                <texture name="colorOut" format="RGBA8_SRGB"/>
             </outputs>
         </render-pass>
 

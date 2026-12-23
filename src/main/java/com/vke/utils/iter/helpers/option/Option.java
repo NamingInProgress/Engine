@@ -16,12 +16,15 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public sealed interface Option<T> permits Some, None {
+    None<?> NONE = new None<>();
+
     static <T> Option<T> some(T some) {
         return new Some<>(some);
     }
 
+    @SuppressWarnings("unchecked")
     static <T> Option<T> none() {
-        return new None<>();
+        return (Option<T>) NONE;
     }
 
     static <T> Option<T> useIf(boolean condition, Supplier<T> value) {

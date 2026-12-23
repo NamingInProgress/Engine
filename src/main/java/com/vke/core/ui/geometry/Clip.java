@@ -38,10 +38,11 @@ public final class Clip {
 
     @SuppressWarnings("all fuck you intellij")
     public void putSelf(RenderingEncoder enc) {
-        enc.float4(tlX, trX, brX, blX);
-        enc.float4(tlY, trY, brY, blY);
+        enc.float4(tlX, trX, blX, brX);
+        enc.float4(tlY, trY, blY, brY);
         enc.float4(x, y, w, h);
-        enc.int1(z);
+        //TODO DODODODODODO
+        enc.int1(0);
     }
 
     public static Clip sameCirlce(float x, float y, float w, float h, float rad, int z) {

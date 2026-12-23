@@ -1,8 +1,9 @@
 package com.vke.core.ui.vdom;
 
 import com.vke.core.ui.signal.RSignal;
+import com.vke.utils.types.Into;
 
-public sealed interface Binding<T> {
+public sealed interface Binding<T> extends Into<Binding<T>> {
     record Const<T>(T value) implements Binding<T> {}
     record Reactive<T>(RSignal<T> signal) implements Binding<T> {}
 
@@ -23,5 +24,10 @@ public sealed interface Binding<T> {
 
     default boolean isReactive() {
         return this instanceof Binding.Reactive<T>;
+    }
+
+    @Override
+    default Binding<T> into() {
+        return this;
     }
 }

@@ -12,6 +12,16 @@ layout (set = 2, binding = 0) readonly buffer Clips {
     Clip clips[];
 } u_UiBgClipData;
 
+//#Static
+//layout (set = 2, binding = 1) readonly buffer Transforms {
+//    #DefaultSize(1024)
+//    mat4 transforms[];
+//} u_UiTransformData;
+
+layout (push_constant) uniform UiPush {
+    vec2 resolution;
+} p_UiPush;
+
 float sq(float f) {
     return f * f;
 }
@@ -38,6 +48,8 @@ Clip clipInstance(int clipIdx) {
     return u_UiBgClipData.clips[clipIdx];
 }
 
+const float SMALL_FLOAT = 1e-5;
+
 float clip(int clipIdx, vec2 local) {
     Clip c = u_UiBgClipData.clips[clipIdx];
     vec2 size = c.area.zw;
@@ -52,11 +64,11 @@ float clip(int clipIdx, vec2 local) {
 
     vec2 q = max(abs(center) - (halfSize - r), vec2(0.0));
 
-    vec2 safeR = max(r, vec2(1e-5));
-    vec2 activeMask = step(vec2(1e-5), r);
+    vec2 safeR = max(r, vec2(SMALL_FLOAT));
+    vec2 activeMask = step(vec2(SMALL_FLOAT), r);
     vec2 d = mix(vec2(2.0), q / safeR, activeMask);
 
-    float inCornerBox = step(1e-5, min(q.x, q.y));
+    float inCornerBox = step(SMALL_FLOAT, min(q.x, q.y));
     float outsideEllipse = step(1.0, dot(d, d)) * inCornerBox;
 
     return 1.0 - outsideEllipse;

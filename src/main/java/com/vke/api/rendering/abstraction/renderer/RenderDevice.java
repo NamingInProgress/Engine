@@ -17,11 +17,11 @@ import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.rendering.abstraction.renderer.shader.Shader;
 import com.vke.api.rendering.abstraction.renderer.swapchain.Swapchain;
 import com.vke.core.FileIdentifier;
-import com.vke.core.image.Bitmap;
-import com.vke.core.rendering.vulkan.texture.VulkanTexture;
 import com.vke.utils.io.Disposable;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.ByteBuffer;
 
 public interface RenderDevice extends Disposable {
@@ -34,6 +34,7 @@ public interface RenderDevice extends Disposable {
     Texture createTexture(Texture.TextureDesc info);
     Sampler createSampler(Sampler.Description info);
     Shader createShader(FileIdentifier identifier, ShaderType type) throws IOException;
+    Shader createShader(Reader reader, ShaderType type, @Nullable FileIdentifier desc) throws IOException;
 
     ByteBuffer allocateManaged(int size);
     ByteBuffer allocate(int size);

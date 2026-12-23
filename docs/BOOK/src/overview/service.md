@@ -29,7 +29,7 @@ These are some of the primary services driving the engine:
 
 | Service        | Type            | Description                                               |
 |:---------------|:----------------|:----------------------------------------------------------|
-| `Renderer`     | `PinnedService` | The primary Vulkan rendering pipeline.                    |
+| `BackgroudnRenderer`     | `PinnedService` | The primary Vulkan rendering pipeline.                    |
 | `InputManager` | `Service`       | Handles keyboard, mouse, and controller inputs.           |
 | `AssetManager` | `PinnedService` | Manages loading, caching, and unloading of engine assets. |
 

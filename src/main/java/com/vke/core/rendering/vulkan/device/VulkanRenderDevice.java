@@ -50,6 +50,7 @@ import com.vke.core.services2.Services;
 import com.vke.utils.exception.Unreachable;
 import com.vke.utils.io.ByteBufferBackedInputStream;
 import com.vke.utils.tuple.Pair;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFWVulkan;
 import org.lwjgl.system.MemoryStack;
@@ -61,6 +62,8 @@ import org.lwjgl.vulkan.*;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.ByteBuffer;
 import java.nio.LongBuffer;
 import java.nio.charset.StandardCharsets;
@@ -289,15 +292,20 @@ public class VulkanRenderDevice implements RenderDevice {
 
     @Override
     public VulkanShader createShader(FileIdentifier identifier, ShaderType shaderType) throws IOException {
-        Pair<String, ShaderPreprocessor.ShaderMetadata> processed = ShaderPreprocessor.getInstance(getRenderer()).process(identifier);
-        byte[] bytes = processed.v1.getBytes(StandardCharsets.UTF_8);
+        InputStream stream = identifier.openInputStream();
+        return this.createShader(new InputStreamReader(stream, StandardCharsets.UTF_8), shaderType, identifier);
+    }
 
+    @Override
+    public VulkanShader createShader(Reader reader, ShaderType shaderType, @Nullable FileIdentifier desc) throws IOException {
+        FileIdentifier identifier = desc;
+        if (identifier == null) {
+            identifier = FileIdentifier.of("<generated>");
+        }
+        Pair<String, ShaderPreprocessor.ShaderMetadata> processed = ShaderPreprocessor.getInstance(getRenderer()).process(reader, identifier);
+        byte[] bytes = processed.v1.getBytes(StandardCharsets.UTF_8);
         ByteBuffer spirv;
         try {
-            if (identifier.equals(FileIdentifier.of("./assets:vke:assets/global/shaders/deferred/light_pass.fsh"))) {
-                System.out.println();
-            }
-
             spirv = engine.<ShaderCompiler>service(Services.SHADER_COMPILER).compileGlslToSpirV(bytes, shaderType, identifier);
         } catch (Exception e) {
             engine.throwException(e, "Compile Shader");

@@ -4,13 +4,24 @@ import com.vke.core.ui.signal.RSignal;
 import com.vke.core.ui.vdom.Binding;
 import com.vke.core.ui.vdom.Props;
 import com.vke.core.ui.vdom.PropMod;
-import com.vke.core.ui.vdom.VirtualWidget;
+import com.vke.core.ui.vdom.widget.BasicVirtualWidget;
+import com.vke.core.ui.vdom.widget.VirtualWidget;
+import com.vke.core.ui.widgets.Label;
 import com.vke.utils.iter.Iter;
+import com.vke.utils.types.Into;
 
 import java.util.List;
 import java.util.function.Function;
 
 public class Widgets {
+    public static PropMod keyed(Object key) {
+        return new PropMod.SetKey(key);
+    }
+
+    public static PropMod unkeyed() {
+        return new PropMod.SetKey(null);
+    }
+
     public static Binding<List<VirtualWidget>> each(List<VirtualWidget> items) {
         return new Binding.Const<>(items);
     }
@@ -31,9 +42,10 @@ public class Widgets {
         return label(Binding.of(text), mods);
     }
 
-    public static VirtualWidget label(Binding<String> text, PropMod... mods) {
+    public static VirtualWidget label(Into<Binding<String>> text, PropMod... mods) {
         Props props = new Props(mods);
-        return null;
+        props.put(Label.TEXT, text.into());
+        return new BasicVirtualWidget(Label.TYPE, props);
     }
 
     public static VirtualWidget row(List<VirtualWidget> items, PropMod... mods) {

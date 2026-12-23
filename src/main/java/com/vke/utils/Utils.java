@@ -4,6 +4,8 @@ import com.vke.api.utils.OSType;
 import com.vke.utils.functionalinterface.FaultySupplier;
 import com.vke.utils.io.SegmentedPath;
 import com.vke.utils.iter.Iter;
+import com.vke.utils.iter.helpers.option.Option;
+import com.vke.utils.iter.helpers.option.Some;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 

@@ -7,6 +7,9 @@ import com.vke.utils.functionalinterface.TriConsumer;
 import com.vke.utils.tuple.Pair;
 
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public class ShaderPreprocessor {
@@ -24,10 +27,10 @@ public class ShaderPreprocessor {
         this.renderer = renderer;
     }
 
-    public Pair<String, ShaderMetadata> process(FileIdentifier ident) throws IOException {
+    public Pair<String, ShaderMetadata> process(Reader reader, FileIdentifier desc) throws IOException {
         ShaderMetadata meta = new ShaderMetadata(new HashMap<>(), new ArrayList<>(), new HashMap<>());
 
-        String source = processFile(ident, meta, new HashSet<>());
+        String source = processFile(reader, desc, meta, new HashSet<>());
 
         meta.defaultRuntimeSizes.put("textures", renderer.getBindlessTexturesCount());
         meta.defaultRuntimeSizes.put("materialTextures", renderer.getBindlessTexturesCount());
@@ -48,12 +51,12 @@ public class ShaderPreprocessor {
         }
     }
 
-    private String processFile(FileIdentifier ident, ShaderMetadata meta, Set<FileIdentifier> includeStack) throws IOException {
-        if (!includeStack.add(ident)) {
-            throw new IllegalStateException("Circular shader include: " + ident);
+    private String processFile(Reader reader, FileIdentifier desc, ShaderMetadata meta, Set<FileIdentifier> includeStack) throws IOException {
+        if (!includeStack.add(desc)) {
+            throw new IllegalStateException("Circular shader include: " + reader);
         }
 
-        String code = Utils.readStringFromInputStream(ident.openInputStream());
+        String code = reader.readAllAsString();
 
         SPPLexer lexer = new SPPLexer(code.toCharArray());
 
@@ -97,7 +100,7 @@ public class ShaderPreprocessor {
             sb.replace(mod.start, mod.end, mod.text);
         }
 
-        includeStack.remove(ident);
+        includeStack.remove(reader);
 
         return sb.toString();
     }
@@ -158,8 +161,8 @@ public class ShaderPreprocessor {
         SPPLexer.SPPToken close = consume(remove, expectAfter(lexer, SPPLexer.TokenType.RPAREN));
 
         FileIdentifier included = resolveInclude(path);
-
-        String result = processFile(included, meta, includeStack);
+        Reader reader = new InputStreamReader(included.openInputStream(), StandardCharsets.UTF_8);
+        String result = processFile(reader, included, meta, includeStack);
 
         return new Replacement(close.end, "\n" + result + "\n");
     }

@@ -1,10 +1,10 @@
 <pipeline topology="TRIANGLES" cullMode="NONE" polygonMode="FILL" lineWidth="1">
     <shaders>
-        <vertexsh src="shaders/bg/gradient.vsh" />
-        <fragment src="shaders/bg/gradient.fsh" />
+        <vertexsh src="shaders/ui/bg/gradient.vsh" />
+        <fragment src="shaders/ui/bg/gradient.fsh" />
     </shaders>
     <attachments>
-        <color blendEnable="true" />
+        <color blendEnable="true" format="RGBA8_SRGB" />
         <depth format="DEPTH32F" depthCompareOperation="LESS" depthTestEnable="true" />
     </attachments>
 </pipeline>
