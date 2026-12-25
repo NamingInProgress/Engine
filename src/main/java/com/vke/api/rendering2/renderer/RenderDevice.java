@@ -1,11 +1,12 @@
 package com.vke.api.rendering2.renderer;
 
-import com.vke.api.rendering.abstraction.renderer.enums.BackendType;
 import com.vke.api.rendering2.renderer.buffer.GpuBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.ImmediateSubmit;
 import com.vke.api.rendering2.renderer.commands.CommandBuffer;
-import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
 import com.vke.api.rendering2.renderer.shader.Shader;
 import com.vke.api.rendering2.renderer.shader.ShaderType;
+import com.vke.api.rendering2.renderer.sync.Fence;
+import com.vke.api.rendering2.renderer.sync.Semaphore;
 import com.vke.api.rendering2.renderer.textures.Sampler;
 import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.core.FileIdentifier;
@@ -32,7 +33,7 @@ public interface RenderDevice extends Disposable {
     RenderAllocator allocator();
 
     /** Submit Operations **/
-    void submit(QueueType type, CommandBuffer.SubmitInfo info);
+    void submit(QueueType type, Fence fence, CommandBuffer[] cmds, Semaphore[] waitSemaphores, Semaphore[] signalSemaphores);
     ImmediateSubmit immediateSubmit(QueueType qt, boolean useSignalSemaphore, boolean useFence);
     void waitIdle();
     void queueWaitIdle(QueueType type);

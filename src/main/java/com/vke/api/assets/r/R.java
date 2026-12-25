@@ -8,7 +8,7 @@ import com.vke.api.rendering.pbr.Material;
 import com.vke.core.audio.source.AudioClip;
 import com.vke.core.image.Bitmap;
 import com.vke.core.mesh.MeshPrefab;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;
 import com.vke.api.rendering.abstraction.renderer.shader.Shader;
 import com.vke.core.language.Language;

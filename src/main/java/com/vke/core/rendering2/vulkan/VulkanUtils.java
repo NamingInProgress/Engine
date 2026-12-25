@@ -1,11 +1,15 @@
 package com.vke.core.rendering2.vulkan;
 
 import com.vke.api.logger.LogLevel;
+import com.vke.api.rendering2.renderer.Format;
 import com.vke.api.rendering2.renderer.QueueType;
+import com.vke.api.rendering2.renderer.commands.CommandBufferLevel;
 import com.vke.api.rendering2.renderer.data.BufferUsage;
 import com.vke.api.rendering2.renderer.data.MemoryUsage;
 import com.vke.api.rendering2.renderer.swapchain.VSyncMode;
-import com.vke.api.rendering2.renderer.textures.ImageUsage;
+import com.vke.api.rendering2.renderer.sync.AccessType;
+import com.vke.api.rendering2.renderer.sync.PipelineStage;
+import com.vke.api.rendering2.renderer.textures.*;
 import com.vke.core.Context;
 import com.vke.core.VkeProperties;
 import com.vke.core.rendering.vulkan.createInfos.VkPresentMode;
@@ -109,7 +113,7 @@ public class VulkanUtils {
             availableQueueTypes |= vkqfp2.queueFamilyProperties().queueFlags();
         }
 
-        int req = VulkanUtils.ensureValidQueueFamilyBits(ctx);
+        int req = ctx.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
         int missing = req & (~availableQueueTypes);
 
         if (missing != 0) {
@@ -124,7 +128,7 @@ public class VulkanUtils {
                     StringUtils.joinNiceLanguage(missingExt.toArray(), true);
         }
 
-        VulkanDeviceFeatures requiredFeatures = VulkanUtils.ensureValidDeviceFeatures(ctx);
+        VulkanDeviceFeatures requiredFeatures = ctx.getProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES);
         if (!requiredFeatures.supports(device)) {
             return "Device does not support required features.";
         }
@@ -213,34 +217,6 @@ public class VulkanUtils {
         };
     }
 
-    public static int ensureValidQueueFamilyBits(Context ctx) {
-        int required = VulkanRenderDevice.REQUIRED_QUEUE_FAMILY_BITS;
-        Object reqQueueFamilyBits = ctx.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
-        if (reqQueueFamilyBits == null) {
-            ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, required);
-            return required;
-        }
-
-        if (reqQueueFamilyBits instanceof Integer i) {
-            int missing = required & (~i);
-
-            if (missing != 0) {
-                VulkanRenderer.LOGGER.warn("VKE property %s is missing VKE required queue family bits. The bits will be merged", VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
-                i |= required;
-                ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, i);
-            }
-
-            if (i != required) {
-                VulkanRenderer.LOGGER.info("Using additional required queue family bits. This may exclude certain GPUs from being chosen");
-            }
-        } else {
-            VulkanRenderer.LOGGER.warn("VKE Property %s was set to an incorrect type (%s) and will be reset", VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, reqQueueFamilyBits.getClass().getSimpleName());
-            ctx.setProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, required);
-        }
-
-        return ctx.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
-    }
-
     public static String queueFlagsToString(int flags) {
         ArrayList<String> names = new ArrayList<>();
 
@@ -277,26 +253,6 @@ public class VulkanUtils {
             if ((flags & VulkanUtils.queueTypeToVk(value)) != 0) types.add(value);
         }
         return types;
-    }
-
-    public static VulkanDeviceFeatures ensureValidDeviceFeatures(Context ctx) {
-        Object a = ctx.getProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES);
-        VulkanDeviceFeatures required = VulkanDeviceFeatures.getInstance(ctx);
-        required.setup();
-
-        if (a == null) {
-            ctx.setProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES, required);
-            return required;
-        }
-
-        if (!(a instanceof VulkanDeviceFeatures)) {
-            VulkanRenderer.LOGGER.warn("VKE Property %s was set to an incorrect type (%s) and will be reset",
-                    VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES, a.getClass().getSimpleName());
-            ctx.setProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES, required);
-            return required;
-        }
-
-        return required;
     }
 
     public static int scoreQueueFamily(Set<QueueType> availableTypes, QueueType requested, int queueCount) {
@@ -388,7 +344,7 @@ public class VulkanUtils {
         };
     }
 
-    public static int vmaFlagsFromMemoryUsage(EnumSet<MemoryUsage> usages) {
+    public static int getVmaMemoryUsageFlags(EnumSet<MemoryUsage> usages) {
         int flags = 0;
         for (MemoryUsage usage : usages) {
             flags |= switch (usage) {
@@ -414,35 +370,6 @@ public class VulkanUtils {
                     new IllegalStateException("Failed to name object " + objectType),
                     "VulkanUtils"
             );
-        }
-    }
-
-    private static int resetAndGetFIF(Context ctx) {
-        ctx.setProperty(VkeProperties.VULKAN_FRAMES_IN_FLIGHT, 3);
-        return ctx.getProperty(VkeProperties.VULKAN_FRAMES_IN_FLIGHT);
-    }
-
-    public static int ensureValidFrameInFlightCount(Context ctx) {
-        Object obj = ctx.getProperty(VkeProperties.VULKAN_FRAMES_IN_FLIGHT);
-        if (obj == null) {
-            return resetAndGetFIF(ctx);
-        }
-
-        if (obj instanceof Integer i) {
-            if (i < 0 || i >= 5) {
-                VulkanRenderer.LOGGER.warn("VKE property %s was set to an invalid value (%d). It will be reset to the default (3)",
-                        VkeProperties.VULKAN_FRAMES_IN_FLIGHT, i);
-                return resetAndGetFIF(ctx);
-            }
-
-            if (i != 3) {
-                VulkanRenderer.LOGGER.info("Using custom number of frames in flight (%d)", i);
-            }
-
-            return i;
-        } else {
-            VulkanRenderer.LOGGER.warn("VKE Property %s was set to an incorrect type (%s) and will be reset", VkeProperties.VULKAN_FRAMES_IN_FLIGHT, obj.getClass().getSimpleName());
-            return resetAndGetFIF(ctx);
         }
     }
 
@@ -544,6 +471,270 @@ public class VulkanUtils {
             case DepthStencilAttachment -> VK14.VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
             case TransientAttachment -> VK14.VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
             case InputAttachment -> VK14.VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
+        };
+    }
+
+    public static EnumSet<ImageAspect> aspectFromFormat(Format format) {
+        if (!format.isDepth() && !format.isStencil()) {
+            return EnumSet.of(ImageAspect.Color);
+        } else if (format.isDepth()) {
+            EnumSet<ImageAspect> aspect = EnumSet.of(ImageAspect.Depth);
+            if (format.isStencil()) {
+                aspect.add(ImageAspect.Stencil);
+            }
+            return aspect;
+        } else {
+            return EnumSet.of(ImageAspect.Stencil);
+        }
+    }
+
+    public static int textureTypeToVk(TextureType t) {
+        return switch (t) {
+            case Tex1D -> VK14.VK_IMAGE_TYPE_1D;
+            case Tex2D -> VK14.VK_IMAGE_TYPE_2D;
+            case Tex3D -> VK14.VK_IMAGE_TYPE_3D;
+        };
+    }
+
+    public static int formatToVk(Format f) {
+        return switch (f) {
+            case UNDEFINED -> VK14.VK_FORMAT_UNDEFINED;
+            case R8 -> VK14.VK_FORMAT_R8_UNORM;
+            case RG8 -> VK14.VK_FORMAT_R8G8_UNORM;
+            case RGB8 -> VK14.VK_FORMAT_R8G8B8_UNORM;
+            case RGBA8 -> VK14.VK_FORMAT_R8G8B8A8_UNORM;
+            case R8_SRGB -> VK14.VK_FORMAT_R8_SRGB;
+            case RG8_SRGB -> VK14.VK_FORMAT_R8G8_SRGB;
+            case RGB8_SRGB -> VK14.VK_FORMAT_R8G8B8_SRGB;
+            case RGBA8_SRGB -> VK14.VK_FORMAT_R8G8B8A8_SRGB;
+            case BGRA8 -> VK14.VK_FORMAT_B8G8R8A8_UNORM;
+            case BGRA8_SRGB -> VK14.VK_FORMAT_B8G8R8A8_SRGB;
+            case R16F -> VK14.VK_FORMAT_R16_SFLOAT;
+            case RG16F -> VK14.VK_FORMAT_R16G16_SFLOAT;
+            case RGB16F -> VK14.VK_FORMAT_R16G16B16_SFLOAT;
+            case RGBA16F -> VK14.VK_FORMAT_R16G16B16A16_SFLOAT;
+            case R32F -> VK14.VK_FORMAT_R32_SFLOAT;
+            case RG32F -> VK14.VK_FORMAT_R32G32_SFLOAT;
+            case RGB32F -> VK14.VK_FORMAT_R32G32B32_SFLOAT;
+            case RGBA32F -> VK14.VK_FORMAT_R32G32B32A32_SFLOAT;
+            case R64F -> VK14.VK_FORMAT_R64_SFLOAT;
+            case RG64F -> VK14.VK_FORMAT_R64G64_SFLOAT;
+            case RGB64F -> VK14.VK_FORMAT_R64G64B64_SFLOAT;
+            case RGBA64F -> VK14.VK_FORMAT_R64G64B64A64_SFLOAT;
+            case R8UI -> VK14.VK_FORMAT_R8_UINT;
+            case RG8UI -> VK14.VK_FORMAT_R8G8_UINT;
+            case RGB8UI -> VK14.VK_FORMAT_R8G8B8_UINT;
+            case RGBA8UI -> VK14.VK_FORMAT_R8G8B8A8_UINT;
+            case R16UI -> VK14.VK_FORMAT_R16_UINT;
+            case RG16UI -> VK14.VK_FORMAT_R16G16_UINT;
+            case RGB16UI -> VK14.VK_FORMAT_R16G16B16_UINT;
+            case RGBA16UI -> VK14.VK_FORMAT_R16G16B16A16_UINT;
+            case R32UI -> VK14.VK_FORMAT_R32_UINT;
+            case RG32UI -> VK14.VK_FORMAT_R32G32_UINT;
+            case RGB32UI -> VK14.VK_FORMAT_R32G32B32_UINT;
+            case RGBA32UI -> VK14.VK_FORMAT_R32G32B32A32_UINT;
+            case R64UI -> VK14.VK_FORMAT_R64_UINT;
+            case RG64UI -> VK14.VK_FORMAT_R64G64_UINT;
+            case RGB64UI -> VK14.VK_FORMAT_R64G64B64_UINT;
+            case RGBA64UI -> VK14.VK_FORMAT_R64G64B64A64_UINT;
+            case R8I -> VK14.VK_FORMAT_R8_SINT;
+            case RG8I -> VK14.VK_FORMAT_R8G8_SINT;
+            case RGB8I -> VK14.VK_FORMAT_R8G8B8_SINT;
+            case RGBA8I -> VK14.VK_FORMAT_R8G8B8A8_SINT;
+            case R16I -> VK14.VK_FORMAT_R16_SINT;
+            case RG16I -> VK14.VK_FORMAT_R16G16_SINT;
+            case RGB16I -> VK14.VK_FORMAT_R16G16B16_SINT;
+            case RGBA16I -> VK14.VK_FORMAT_R16G16B16A16_SINT;
+            case R32I -> VK14.VK_FORMAT_R32_SINT;
+            case RG32I -> VK14.VK_FORMAT_R32G32_SINT;
+            case RGB32I -> VK14.VK_FORMAT_R32G32B32_SINT;
+            case RGBA32I -> VK14.VK_FORMAT_R32G32B32A32_SINT;
+            case R64I -> VK14.VK_FORMAT_R64_SINT;
+            case RG64I -> VK14.VK_FORMAT_R64G64_SINT;
+            case RGB64I -> VK14.VK_FORMAT_R64G64B64_SINT;
+            case RGBA64I -> VK14.VK_FORMAT_R64G64B64A64_SINT;
+            case DEPTH16 -> VK14.VK_FORMAT_D16_UNORM;
+            case DEPTH32F -> VK14.VK_FORMAT_D32_SFLOAT;
+            case DEPTH24_STENCIL8 -> VK14.VK_FORMAT_D24_UNORM_S8_UINT;
+            case DEPTH32F_STENCIL8 -> VK14.VK_FORMAT_D32_SFLOAT_S8_UINT;
+            case STENCIL8 -> VK14.VK_FORMAT_S8_UINT;
+        };
+    }
+    public static Format vkToFormat(int vk) {
+        return switch (vk) {
+            case VK14.VK_FORMAT_UNDEFINED -> Format.UNDEFINED;
+            case VK14.VK_FORMAT_R8_UNORM -> Format.R8;
+            case VK14.VK_FORMAT_R8G8_UNORM -> Format.RG8;
+            case VK14.VK_FORMAT_R8G8B8_UNORM -> Format.RGB8;
+            case VK14.VK_FORMAT_R8G8B8A8_UNORM -> Format.RGBA8;
+            case VK14.VK_FORMAT_R8_SRGB -> Format.R8_SRGB;
+            case VK14.VK_FORMAT_R8G8_SRGB -> Format.RG8_SRGB;
+            case VK14.VK_FORMAT_R8G8B8_SRGB -> Format.RGB8_SRGB;
+            case VK14.VK_FORMAT_R8G8B8A8_SRGB -> Format.RGBA8_SRGB;
+            case VK14.VK_FORMAT_B8G8R8A8_UNORM -> Format.BGRA8;
+            case VK14.VK_FORMAT_B8G8R8A8_SRGB -> Format.BGRA8_SRGB;
+            case VK14.VK_FORMAT_R16_SFLOAT -> Format.R16F;
+            case VK14.VK_FORMAT_R16G16_SFLOAT -> Format.RG16F;
+            case VK14.VK_FORMAT_R16G16B16_SFLOAT -> Format.RGB16F;
+            case VK14.VK_FORMAT_R16G16B16A16_SFLOAT -> Format.RGBA16F;
+            case VK14.VK_FORMAT_R32_SFLOAT -> Format.R32F;
+            case VK14.VK_FORMAT_R32G32_SFLOAT -> Format.RG32F;
+            case VK14.VK_FORMAT_R32G32B32_SFLOAT -> Format.RGB32F;
+            case VK14.VK_FORMAT_R32G32B32A32_SFLOAT -> Format.RGBA32F;
+            case VK14.VK_FORMAT_R64_SFLOAT -> Format.R64F;
+            case VK14.VK_FORMAT_R64G64_SFLOAT -> Format.RG64F;
+            case VK14.VK_FORMAT_R64G64B64_SFLOAT -> Format.RGB64F;
+            case VK14.VK_FORMAT_R64G64B64A64_SFLOAT -> Format.RGBA64F;
+            case VK14.VK_FORMAT_R8_UINT -> Format.R8UI;
+            case VK14.VK_FORMAT_R8G8_UINT -> Format.RG8UI;
+            case VK14.VK_FORMAT_R8G8B8_UINT -> Format.RGB8UI;
+            case VK14.VK_FORMAT_R8G8B8A8_UINT -> Format.RGBA8UI;
+            case VK14.VK_FORMAT_R16_UINT -> Format.R16UI;
+            case VK14.VK_FORMAT_R16G16_UINT -> Format.RG16UI;
+            case VK14.VK_FORMAT_R16G16B16_UINT -> Format.RGB16UI;
+            case VK14.VK_FORMAT_R16G16B16A16_UINT -> Format.RGBA16UI;
+            case VK14.VK_FORMAT_R32_UINT -> Format.R32UI;
+            case VK14.VK_FORMAT_R32G32_UINT -> Format.RG32UI;
+            case VK14.VK_FORMAT_R32G32B32_UINT -> Format.RGB32UI;
+            case VK14.VK_FORMAT_R32G32B32A32_UINT -> Format.RGBA32UI;
+            case VK14.VK_FORMAT_R64_UINT -> Format.R64UI;
+            case VK14.VK_FORMAT_R64G64_UINT -> Format.RG64UI;
+            case VK14.VK_FORMAT_R64G64B64_UINT -> Format.RGB64UI;
+            case VK14.VK_FORMAT_R64G64B64A64_UINT -> Format.RGBA64UI;
+            case VK14.VK_FORMAT_R8_SINT -> Format.R8I;
+            case VK14.VK_FORMAT_R8G8_SINT -> Format.RG8I;
+            case VK14.VK_FORMAT_R8G8B8_SINT -> Format.RGB8I;
+            case VK14.VK_FORMAT_R8G8B8A8_SINT -> Format.RGBA8I;
+            case VK14.VK_FORMAT_R16_SINT -> Format.R16I;
+            case VK14.VK_FORMAT_R16G16_SINT -> Format.RG16I;
+            case VK14.VK_FORMAT_R16G16B16_SINT -> Format.RGB16I;
+            case VK14.VK_FORMAT_R16G16B16A16_SINT -> Format.RGBA16I;
+            case VK14.VK_FORMAT_R32_SINT -> Format.R32I;
+            case VK14.VK_FORMAT_R32G32_SINT -> Format.RG32I;
+            case VK14.VK_FORMAT_R32G32B32_SINT -> Format.RGB32I;
+            case VK14.VK_FORMAT_R32G32B32A32_SINT -> Format.RGBA32I;
+            case VK14.VK_FORMAT_R64_SINT -> Format.R64I;
+            case VK14.VK_FORMAT_R64G64_SINT -> Format.RG64I;
+            case VK14.VK_FORMAT_R64G64B64_SINT -> Format.RGB64I;
+            case VK14.VK_FORMAT_R64G64B64A64_SINT -> Format.RGBA64I;
+            case VK14.VK_FORMAT_D16_UNORM -> Format.DEPTH16;
+            case VK14.VK_FORMAT_D32_SFLOAT -> Format.DEPTH32F;
+            case VK14.VK_FORMAT_D24_UNORM_S8_UINT -> Format.DEPTH24_STENCIL8;
+            case VK14.VK_FORMAT_D32_SFLOAT_S8_UINT -> Format.DEPTH32F_STENCIL8;
+            case VK14.VK_FORMAT_S8_UINT -> Format.STENCIL8;
+            default -> throw new IllegalArgumentException("Unknown vulkan format: " + vk);
+        };
+    }
+
+    public static int sampleCountToVk(SampleCount sc) {
+        return switch (sc) {
+            case X1 -> VK14.VK_SAMPLE_COUNT_1_BIT;
+            case X2 -> VK14.VK_SAMPLE_COUNT_2_BIT;
+            case X4 -> VK14.VK_SAMPLE_COUNT_4_BIT;
+            case X8 -> VK14.VK_SAMPLE_COUNT_8_BIT;
+            case X16 -> VK14.VK_SAMPLE_COUNT_16_BIT;
+            case X32 -> VK14.VK_SAMPLE_COUNT_32_BIT;
+            case X64 -> VK14.VK_SAMPLE_COUNT_64_BIT;
+        };
+    }
+
+    public static int imageTilingToVk(ImageTiling t) {
+        return switch (t) {
+            case Optimal -> VK14.VK_IMAGE_TILING_OPTIMAL;
+            case Linear -> VK14.VK_IMAGE_TILING_LINEAR;
+        };
+    }
+
+    public static long getPipelineStageFlags(EnumSet<PipelineStage> stage) {
+        long flags = 0;
+        for (PipelineStage s : stage) {
+            flags |= pipelineStageToVk(s);
+        }
+        return flags;
+    }
+
+    public static long pipelineStageToVk(PipelineStage s) {
+        return switch (s) {
+            case None -> VK14.VK_PIPELINE_STAGE_2_NONE;
+            case VertexShader -> VK14.VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
+            case FragmentShader -> VK14.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
+            case ComputeShader -> VK14.VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+            case GeometryShader -> VK14.VK_PIPELINE_STAGE_2_GEOMETRY_SHADER_BIT;
+            case TessellationControlShader -> VK14.VK_PIPELINE_STAGE_2_TESSELLATION_CONTROL_SHADER_BIT;
+            case TessellationEvaluatioinShader -> VK14.VK_PIPELINE_STAGE_2_TESSELLATION_EVALUATION_SHADER_BIT;
+            case ColorAttachmentOutput -> VK14.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+            case EarlyFragmentTests -> VK14.VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT;
+            case LateFragmentTests -> VK14.VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
+            case Transfer -> VK14.VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+            case DrawIndirect -> VK14.VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT;
+            case VertexInput -> VK14.VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT;
+            case Host -> VK14.VK_PIPELINE_STAGE_2_HOST_BIT;
+            case AllCommands -> VK14.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+        };
+    }
+
+    public static long getAccessTypeFlags(EnumSet<AccessType> access) {
+        long flags = 0;
+        for (AccessType a : access) {
+            flags |= accessTypeToVk(a);
+        }
+        return flags;
+    }
+
+    public static long accessTypeToVk(AccessType a) {
+        return switch (a) {
+            case None -> VK14.VK_ACCESS_2_NONE;
+            case ShaderRead -> VK14.VK_ACCESS_2_SHADER_READ_BIT;
+            case ShaderWrite -> VK14.VK_ACCESS_2_SHADER_WRITE_BIT;
+            case ColorAttachmentRead -> VK14.VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT;
+            case ColorAttachmentWrite -> VK14.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+            case DepthStencilAttachmentRead -> VK14.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
+            case DepthStencilAttachmentWrite -> VK14.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+            case TransferRead -> VK14.VK_ACCESS_2_TRANSFER_READ_BIT;
+            case TransferWrite -> VK14.VK_ACCESS_2_TRANSFER_WRITE_BIT;
+            case IndirectCommandRead -> VK14.VK_ACCESS_2_INDIRECT_COMMAND_READ_BIT;
+            case VertexAttributeRead -> VK14.VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT;
+            case IndexRead -> VK14.VK_ACCESS_2_INDEX_READ_BIT;
+            case HostRead -> VK14.VK_ACCESS_2_HOST_READ_BIT;
+            case HostWrite -> VK14.VK_ACCESS_2_HOST_WRITE_BIT;
+        };
+    }
+
+    public static int commandBufferLevelToVk(CommandBufferLevel l) {
+        return switch (l) {
+            case Primary -> VK14.VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+            case Secondary -> VK14.VK_COMMAND_BUFFER_LEVEL_SECONDARY;
+        };
+    }
+
+    public static int imageLayoutToVk(ImageLayout l) {
+        return switch (l) {
+            case Undefined -> VK14.VK_IMAGE_LAYOUT_UNDEFINED;
+            case General -> VK14.VK_IMAGE_LAYOUT_GENERAL;
+            case ColorAttachment -> VK14.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+            case DepthStencilAttachment -> VK14.VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+            case DepthStencilReadOnly -> VK14.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL;
+            case ShaderReadonly -> VK14.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+            case TransferSrc -> VK14.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+            case TransferDst -> VK14.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+            case Present -> KHRSwapchain.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+        };
+    }
+
+    public static int getAspectMask(EnumSet<ImageAspect> aspect) {
+        int flags = 0;
+        for (ImageAspect a : aspect) {
+            flags |= aspectToVk(a);
+        }
+        return flags;
+    }
+
+    public static int aspectToVk(ImageAspect a) {
+        return switch (a) {
+            case Color -> VK14.VK_IMAGE_ASPECT_COLOR_BIT;
+            case Depth -> VK14.VK_IMAGE_ASPECT_DEPTH_BIT;
+            case Stencil -> VK14.VK_IMAGE_ASPECT_STENCIL_BIT;
+            case Metadata -> VK14.VK_IMAGE_ASPECT_METADATA_BIT;
         };
     }
 }

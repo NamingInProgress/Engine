@@ -2,7 +2,7 @@ package com.vke.core.rendering.vulkan.swapchain;
 
 import com.vke.api.event2.EventBus;
 import com.vke.api.rendering.abstraction.renderer.IntEnum;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.*;
 import com.vke.api.rendering.abstraction.renderer.swapchain.Swapchain;
 import com.vke.api.rendering2.renderer.sync.Semaphore;

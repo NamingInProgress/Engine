@@ -1,5 +1,6 @@
 package com.vke.core.window2.service;
 
+import com.vke.api.rendering2.window.WindowRendererBridge;
 import com.vke.api.services2.ServiceAPI;
 import com.vke.api.services2.ServiceImpl;
 import com.vke.api.window2.Window;
@@ -14,6 +15,16 @@ public class WindowManagerAPI extends ServiceAPI implements WindowManager {
 
     private GlfwWindowManager getImpl() {
         return getImplementation();
+    }
+
+    @Override
+    public WindowRendererBridge getBridge(String rendererType) {
+        return getImpl().getBridge(rendererType);
+    }
+
+    @Override
+    public void registerBridge(String rendererType, WindowRendererBridge bridge) {
+        getImpl().registerBridge(rendererType, bridge);
     }
 
     @Override
@@ -34,6 +45,16 @@ public class WindowManagerAPI extends ServiceAPI implements WindowManager {
     @Override
     public Iter<Window> getWindows() {
         return getImpl().getWindows();
+    }
+
+    @Override
+    public boolean isWindowValid(Window.WindowId id) {
+        return getImpl().isWindowValid(id);
+    }
+
+    @Override
+    public boolean shouldClose() {
+        return getImpl().shouldClose();
     }
 
 }

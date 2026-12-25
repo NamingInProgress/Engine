@@ -14,6 +14,7 @@ public interface Window {
     OpenWindowState getOpenState();
     void setOpenState(OpenWindowState state);
 
+    boolean canRender();
 
     int getFbWidth();
     int getFbHeight();

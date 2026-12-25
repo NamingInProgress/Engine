@@ -6,14 +6,19 @@ import com.vke.api.rendering2.renderer.QueueType;
 import com.vke.api.rendering2.renderer.swapchain.Swapchain;
 import com.vke.api.rendering2.renderer.swapchain.VSyncMode;
 import com.vke.api.rendering2.renderer.sync.Semaphore;
+import com.vke.api.rendering2.renderer.sync.SemaphoreType;
+import com.vke.api.rendering2.renderer.textures.ImageAspect;
 import com.vke.api.rendering2.renderer.textures.ImageUsage;
 import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering2.renderer.textures.TextureType;
+import com.vke.core.VkeProperties;
 import com.vke.core.rendering2.vulkan.VulkanEvents;
 import com.vke.core.rendering2.vulkan.VulkanRenderSystem;
 import com.vke.core.rendering2.vulkan.VulkanUtils;
 import com.vke.core.rendering2.vulkan.device.VulkanQueue;
 import com.vke.core.rendering2.vulkan.device.VulkanRenderDevice;
 import com.vke.core.rendering2.vulkan.sync.VulkanSemaphore;
+import com.vke.core.rendering2.vulkan.texture.VulkanTexture;
 import com.vke.core.rendering2.vulkan.window.VulkanSurface;
 import com.vke.core.services2.Services;
 import org.lwjgl.system.MemoryStack;
@@ -37,7 +42,12 @@ public class VulkanSwapchain implements Swapchain {
     private VSyncMode vsync;
     private int currentImageIndex;
 
+    private VulkanTexture[] images;
     private int width, height;
+
+    private int imageCount;
+
+    private VulkanSemaphore[] renderFinished;
 
     public VulkanSwapchain(VulkanRenderSystem sys, VulkanSurface surface, VSyncMode vsync) {
         this.sys = sys;
@@ -68,6 +78,7 @@ public class VulkanSwapchain implements Swapchain {
             KHRSurface.vkGetPhysicalDeviceSurfacePresentModesKHR(dev, s, pPresentModeCount, null);
 
             IntBuffer pPresentModes = stack.mallocInt(pPresentModeCount.get(0));
+            System.out.println("PRESENT MODES: " + pPresentModeCount.get(0));
             KHRSurface.vkGetPhysicalDeviceSurfacePresentModesKHR(dev, s, pPresentModes, pPresentModes);
 
 
@@ -77,11 +88,13 @@ public class VulkanSwapchain implements Swapchain {
             presentMode = choosePresentModeEvent.getOverriden() == null ? presentMode : choosePresentModeEvent.getOverriden();
             this.vsync = presentMode;
 
+            System.out.println("Present mode: " + presentMode);
+
             VkSurfaceFormatKHR format = VulkanUtils.chooseFormat(pFormats);
             VkExtent2D extent = VkExtent2D.calloc(stack);
             VulkanUtils.chooseSwapchainExtent(extent, pCaps, surface);
 
-            int imageCount = VulkanUtils.chooseImageCount(pCaps);
+            imageCount = VulkanUtils.chooseImageCount(pCaps);
 
             EnumSet<ImageUsage> imageUsage = EnumSet.of(ImageUsage.ColorAttachment, ImageUsage.TransferDst, ImageUsage.Sampled);
 
@@ -97,8 +110,8 @@ public class VulkanSwapchain implements Swapchain {
                     .compositeAlpha(KHRSurface.VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
                     .presentMode(VulkanUtils.vsyncModeToVk(presentMode))
                     .oldSwapchain(oldHandle)
-                    .clipped(true)
-                    .imageSharingMode(VK14.VK_SHARING_MODE_EXCLUSIVE);
+                    .imageExtent(extent)
+                    .clipped(true);
 
             VulkanQueue graphicsQueue = device.getQueue(QueueType.Graphics);
             VulkanQueue presentQueue = surface.presentQueue();
@@ -108,11 +121,13 @@ public class VulkanSwapchain implements Swapchain {
 
                 ci.queueFamilyIndexCount(2);
                 ci.pQueueFamilyIndices(indices);
+                ci.imageSharingMode(VK14.VK_SHARING_MODE_CONCURRENT);
             } else {
                 IntBuffer index = stack.ints(graphicsQueue.getFamilyIndex());
 
                 ci.queueFamilyIndexCount(1);
                 ci.pQueueFamilyIndices(index);
+                ci.imageSharingMode(VK14.VK_SHARING_MODE_EXCLUSIVE);
             }
 
             LongBuffer pSwapchain = stack.mallocLong(1);
@@ -127,19 +142,46 @@ public class VulkanSwapchain implements Swapchain {
             this.width = extent.width();
             this.height = extent.height();
 
-            createImages(imageUsage);
+            createImages(imageUsage, VulkanUtils.vkToFormat(format.format()));
+
+            renderFinished = new VulkanSemaphore[imageCount];
+            for (int i = 0; i < renderFinished.length; i++) {
+                renderFinished[i] = new VulkanSemaphore(sys);
+            }
         }
     }
 
-    private void createImages(EnumSet<ImageUsage> imageUsage) {
+    private void createImages(EnumSet<ImageUsage> imageUsage, Format format) {
         VkDevice dev = device.getVkDevice();
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer pColorImageCount = stack.mallocInt(1);
             KHRSwapchain.vkGetSwapchainImagesKHR(dev, handle, pColorImageCount, null);
 
-            LongBuffer pImages = stack.mallocLong(pColorImageCount.get(0));
+            int imageCount = pColorImageCount.get(0);
+            LongBuffer pImages = stack.mallocLong(imageCount);
             KHRSwapchain.vkGetSwapchainImagesKHR(dev, handle, pColorImageCount, pImages);
+
+            images = new VulkanTexture[imageCount];
+
+            for (int i = 0; i < imageCount; i++) {
+                VulkanTexture image = new VulkanTexture(sys, pImages.get(i),
+                        Texture.TextureDesc.builder()
+                                .width(width)
+                                .height(height)
+                                .format(format)
+                                .type(TextureType.Tex2D)
+                                .usage(imageUsage)
+                                .build(),
+                        EnumSet.of(ImageAspect.Color));
+                image.defaultView(); // Preload the image view
+
+                if (VkeProperties.vulkanNameObjects(sys)) {
+                    VulkanUtils.debugName(sys, "Swapchain Image #" + i, image.getHandle(), VK14.VK_OBJECT_TYPE_IMAGE);
+                }
+
+                this.images[i] = image;
+            }
         }
     }
 
@@ -154,7 +196,7 @@ public class VulkanSwapchain implements Swapchain {
     }
 
     @Override
-    public int acquireNextImage(Semaphore imageAvailable) {
+    public boolean acquireNextImage(Semaphore imageAvailable) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkAcquireNextImageInfoKHR acquireInfo = VkAcquireNextImageInfoKHR.calloc(stack)
                     .sType$Default()
@@ -164,18 +206,24 @@ public class VulkanSwapchain implements Swapchain {
                     .semaphore(((VulkanSemaphore) imageAvailable).getHandle());
             IntBuffer pNextImageIndex = stack.mallocInt(1);
 
-            int err = device.checkVk(
-                    KHRSwapchain.vkAcquireNextImage2KHR(device.getVkDevice(), acquireInfo, pNextImageIndex),
+            int err = KHRSwapchain.vkAcquireNextImage2KHR(device.getVkDevice(), acquireInfo, pNextImageIndex);
+
+            if (err == KHRSwapchain.VK_ERROR_OUT_OF_DATE_KHR) {
+                recreate();
+                return false;
+            }
+
+            int a = device.checkVk(
+                    err,
                     new IllegalStateException("Failed to acquire image"),
                     HERE
             );
 
-            if (err != VK14.VK_SUCCESS && err != KHRSwapchain.VK_SUBOPTIMAL_KHR) {
-                return err;
+            if (a == VK14.VK_SUCCESS || a == KHRSwapchain.VK_SUBOPTIMAL_KHR) {
+                currentImageIndex = pNextImageIndex.get(0);
+                return true;
             }
-
-            currentImageIndex = pNextImageIndex.get(0);
-            return currentImageIndex;
+            return false;
         }
     }
 
@@ -217,17 +265,31 @@ public class VulkanSwapchain implements Swapchain {
     }
 
     @Override
-    public Texture renderTexture() {
-        return null;
+    public VulkanTexture renderTexture() {
+        return images[currentImageIndex];
     }
 
     @Override
-    public Texture[] allTextures() {
-        return new Texture[0];
+    public VulkanTexture[] allTextures() {
+        return images;
+    }
+
+    @Override
+    public VulkanSemaphore getRenderFinished() {
+        return renderFinished[currentImageIndex];
+    }
+
+    public long getHandle() {
+        return handle;
+    }
+
+    public VulkanSurface getSurface() {
+        return surface;
     }
 
     @Override
     public void free() {
-
+        surface.free();
+        // TODO: FRee
     }
 }

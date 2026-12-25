@@ -1,4 +1,4 @@
-package com.vke.api.rendering2.renderer.textures;
+package com.vke.api.rendering.abstraction.renderer.data;
 
 /**
  * Manages the currently registered textures in the global uniform array on the GPU.<br><br>

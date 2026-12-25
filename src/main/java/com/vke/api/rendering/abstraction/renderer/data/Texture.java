@@ -1,0 +1,205 @@
+package com.vke.api.rendering.abstraction.renderer.data;
+
+import com.vke.api.rendering.abstraction.draw.QuadTexture;
+import com.vke.api.rendering.abstraction.renderer.enums.buffer.MemoryUsage;
+import com.vke.api.rendering.abstraction.renderer.enums.texture.*;
+import com.vke.core.image.Bitmap;
+import com.vke.api.rendering2.Extent2D;
+import com.vke.api.rendering2.Extent3D;
+import com.vke.utils.Utils;
+import com.vke.utils.io.Disposable;
+
+import java.util.Objects;
+import java.util.function.Consumer;
+
+public interface Texture extends Disposable, QuadTexture {
+    class TextureDesc {
+
+        public final int width, height, depth;
+        public final int mipLevels;
+        public final int arrayLayers;
+
+        public final Format format;
+        public final ImageUsage usage;
+        public final SampleCount samples;
+        public final TextureType type;
+        public final MemoryUsage memUsage;
+        public final ImageTiling tiling;
+
+        public final boolean generateMips;
+        public final boolean cubeMap;
+
+        public final Extent3D extent;
+
+        public TextureDesc(int width, int height, int depth, int mipLevels, int arrayLayers, Format format, ImageUsage usage,
+                           SampleCount samples, TextureType type, MemoryUsage memUsage, ImageTiling tiling, boolean generateMips, boolean cubeMap) {
+            this.width = width;
+            this.height = height;
+            this.depth = depth;
+            this.mipLevels = mipLevels;
+            this.arrayLayers = arrayLayers;
+            this.format = format;
+            this.usage = usage;
+            this.samples = samples;
+            this.type = type;
+            this.memUsage = memUsage;
+            this.tiling = tiling;
+            this.generateMips = generateMips;
+            this.extent = new Extent3D(width, height, depth);
+            this.cubeMap = cubeMap;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (o == null || getClass() != o.getClass()) return false;
+            TextureDesc that = (TextureDesc) o;
+            return width == that.width && height == that.height && depth == that.depth && mipLevels == that.mipLevels && arrayLayers == that.arrayLayers && generateMips == that.generateMips && cubeMap == that.cubeMap && format == that.format && Objects.equals(usage, that.usage) && samples == that.samples && type == that.type && Objects.equals(memUsage, that.memUsage) && tiling == that.tiling && Objects.equals(extent, that.extent);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(width, height, depth, mipLevels, arrayLayers, format, usage, samples, type, memUsage, tiling, generateMips, cubeMap, extent);
+        }
+
+        public static TextureDescriptorBuilder builder() { return new TextureDescriptorBuilder(); }
+    }
+
+    class TextureDescriptorBuilder {
+        private int width, height, depth = 1;
+        private int mipLevels = 1;
+        private int arrayLayers = 1;
+
+        private Format format;
+        private ImageUsage usage;
+        private SampleCount samples = SampleCount.X1;
+        private TextureType type;
+        private MemoryUsage memUsage = MemoryUsage.Bits.GPU_ONLY.into();
+        private ImageTiling tiling = ImageTiling.OPTIMAL;
+
+        private boolean generateMips = false;
+        private boolean cubeMap = false;
+
+        public TextureDescriptorBuilder width(int width) {
+            this.width = width;
+            return this;
+        }
+
+        public TextureDescriptorBuilder height(int height) {
+            this.height = height;
+            return this;
+        }
+
+        public TextureDescriptorBuilder depth(int depth) {
+            this.depth = depth;
+            return this;
+        }
+
+        public TextureDescriptorBuilder mipLevels(int mipLevels) {
+            this.mipLevels = mipLevels;
+            return this;
+        }
+
+        public TextureDescriptorBuilder arrayLayers(int arrayLayers) {
+            this.arrayLayers = arrayLayers;
+            return this;
+        }
+
+        public TextureDescriptorBuilder format(Format format) {
+            if (format == null) return this;
+            this.format = format;
+            return this;
+        }
+
+        public TextureDescriptorBuilder usage(ImageUsage usage) {
+            this.usage = usage;
+            return this;
+        }
+
+        public TextureDescriptorBuilder sampleCount(SampleCount samples) {
+            this.samples = samples;
+            return this;
+        }
+
+        public TextureDescriptorBuilder type(TextureType type) {
+            this.type = type;
+            return this;
+        }
+
+        public TextureDescriptorBuilder memoryUsage(MemoryUsage memUsage) {
+            this.memUsage = memUsage;
+            return this;
+        }
+
+        public TextureDescriptorBuilder tiling(ImageTiling tiling) {
+            this.tiling = tiling;
+            return this;
+        }
+
+        public TextureDescriptorBuilder generateMips(boolean generateMips) {
+            this.generateMips = generateMips;
+            return this;
+        }
+
+        public TextureDescriptorBuilder cubeMap(boolean cubeMap) {
+            this.cubeMap = cubeMap;
+            return this;
+        }
+
+        public TextureDescriptorBuilder size(Extent2D ext) {
+            this.width = ext.width;
+            this.height = ext.height;
+            return this;
+        }
+
+        public TextureDescriptorBuilder size(Extent3D ext) {
+            this.width = ext.width;
+            this.height = ext.height;
+            this.depth = ext.depth;
+            return this;
+        }
+
+        public TextureDesc build() {
+            String missing = Utils.findNullCulprit(width, "width", height, "height", format, "format", usage, "usage", type, "type");
+            if (missing != null) {
+                throw new IllegalStateException("Cannot build image without all the parameters, missing: " + missing);
+            }
+            return new TextureDesc(width, height, depth, mipLevels, arrayLayers,
+                    format, usage, samples, type, memUsage, tiling, generateMips, cubeMap);
+        }
+
+    }
+
+    float[] DEFAULT_UVWH = new float[]{ 0, 0, 1, 1 };
+
+    Texture upload(Bitmap pixels);
+
+    default int width() { return description().width; }
+    default int height() { return description().height; }
+    default int depth() { return description().depth; }
+
+    default int width(int mip) { return (int) (description().width / Math.pow(2, mip)); }
+    default int height(int mip) { return (int) (description().height / Math.pow(2, mip)); }
+    default int depth(int mip) { return (int) (description().depth / Math.pow(2, mip)); }
+
+    default int mipLevels() { return description().mipLevels; }
+    default int arrayLayers() { return description().arrayLayers; }
+
+    default Format format() { return description().format; }
+
+    ImageView defaultView();
+    ImageView getView(ImageView.ImageViewDesc description);
+    ImageView getView(Consumer<ImageView.ImageViewDescriptionBuilder> consumer);
+    ImageView getViewManaged(Consumer<ImageView.ImageViewDescriptionBuilder> consumer);
+    TextureDesc description();
+
+    void useInShader();
+    void useInShader(CommandBuffer cmd);
+
+    @Override
+    default com.vke.api.rendering2.renderer.textures.Texture texture() {
+        return null;
+    }
+
+    @Override
+    default float[] uvFor() { return DEFAULT_UVWH; }
+}

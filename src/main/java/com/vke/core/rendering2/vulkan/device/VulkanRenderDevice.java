@@ -2,15 +2,16 @@ package com.vke.core.rendering2.vulkan.device;
 
 import com.vke.api.app.Version;
 import com.vke.api.event2.EventBus;
-import com.vke.api.rendering.abstraction.renderer.enums.BackendType;
 import com.vke.api.rendering2.renderer.QueueType;
 import com.vke.api.rendering2.renderer.RenderAllocator;
 import com.vke.api.rendering2.renderer.RenderDevice;
 import com.vke.api.rendering2.renderer.buffer.GpuBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.ImmediateSubmit;
 import com.vke.api.rendering2.renderer.commands.CommandBuffer;
-import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
 import com.vke.api.rendering2.renderer.shader.Shader;
 import com.vke.api.rendering2.renderer.shader.ShaderType;
+import com.vke.api.rendering2.renderer.sync.Fence;
+import com.vke.api.rendering2.renderer.sync.Semaphore;
 import com.vke.api.rendering2.renderer.textures.Sampler;
 import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.core.EngineCreateInfo;
@@ -20,7 +21,12 @@ import com.vke.core.memory.AutoHeapAllocator;
 import com.vke.core.rendering.vulkan.sampler.VulkanSampler;
 import com.vke.core.rendering2.vulkan.*;
 import com.vke.core.rendering2.vulkan.buffer.VulkanGpuBuffer;
+import com.vke.core.rendering2.vulkan.command.VulkanCmdBuffers;
+import com.vke.core.rendering2.vulkan.sync.VulkanFence;
+import com.vke.core.rendering2.vulkan.sync.VulkanSemaphore;
+import com.vke.core.rendering2.vulkan.texture.VulkanTexture;
 import com.vke.core.services2.Services;
+import com.vke.utils.Utils;
 import com.vke.utils.exception.Unreachable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
@@ -194,6 +200,25 @@ public class VulkanRenderDevice implements RenderDevice {
 
         ArrayList<VulkanPhysicalDevice> allDevices = new ArrayList<>();
 
+        int requiredQueueFamilyBits = VulkanRenderDevice.REQUIRED_QUEUE_FAMILY_BITS;
+        Utils.getPropertyOrDefault(sys, VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES, VulkanDeviceFeatures.getInstance(sys));
+        Utils.getPropertyOrDefault(sys, VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS, requiredQueueFamilyBits, (i) -> {
+            int missing = requiredQueueFamilyBits & (~i);
+
+            if (missing != 0) {
+                VulkanRenderer.LOGGER.warn("VKE property %s is missing VKE required queue family bits. The bits will be merged", VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
+                i |= requiredQueueFamilyBits;
+                return i;
+            }
+
+            if (i != requiredQueueFamilyBits) {
+                VulkanRenderer.LOGGER.info("Using additional required queue family bits. This may exclude certain GPUs from being chosen");
+            }
+            return null;
+        });
+        sys.blockProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES);
+        sys.blockProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
+
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer count = stack.mallocInt(1);
             VK14.vkEnumeratePhysicalDevices(instance, count, null);
@@ -307,12 +332,12 @@ public class VulkanRenderDevice implements RenderDevice {
     }
 
     @Override
-    public Texture createTexture(Texture.TextureDesc desc) {
+    public VulkanTexture createTexture(Texture.TextureDesc desc) {
         return null;
     }
 
     @Override
-    public Sampler createSampler(Sampler.SamplerDesc desc) {
+    public VulkanSampler createSampler(Sampler.SamplerDesc desc) {
         return new VulkanSampler(sys, desc);
     }
 
@@ -342,9 +367,44 @@ public class VulkanRenderDevice implements RenderDevice {
     }
 
     @Override
-    public void submit(QueueType type, CommandBuffer.SubmitInfo info) {
+    public void submit(QueueType type, Fence fence, CommandBuffer[] cmds, Semaphore[] waitSemaphores, Semaphore[] signalSemaphores) {
+        if (cmds.length != waitSemaphores.length || cmds.length != signalSemaphores.length)
+            sys.throwException(new IllegalStateException("Lengths do not math"), HERE);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VkCommandBufferSubmitInfo.Buffer cmdBuf = VkCommandBufferSubmitInfo.calloc(cmds.length, stack);
+            VkSemaphoreSubmitInfo.Buffer waitBuf = VkSemaphoreSubmitInfo.calloc(waitSemaphores.length, stack);
+            VkSemaphoreSubmitInfo.Buffer signalBuf = VkSemaphoreSubmitInfo.calloc(signalSemaphores.length, stack);
 
+            for (int i = 0; i < cmds.length; i++) {
+                cmdBuf.get(i)
+                        .sType$Default()
+                        .commandBuffer(((VulkanCmdBuffers) cmds[i]).getHandle());
+                waitBuf.get(i)
+                        .sType$Default()
+                        .semaphore(((VulkanSemaphore) waitSemaphores[i]).getHandle())
+                        .stageMask(VK14.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
+                signalBuf.get(i)
+                        .sType$Default()
+                        .semaphore(((VulkanSemaphore) signalSemaphores[i]).getHandle())
+                        .stageMask(VK14.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
+            }
+
+            VkSubmitInfo2.Buffer submitInfo = VkSubmitInfo2.calloc(1, stack);
+            submitInfo.get(0)
+                    .sType$Default()
+                    .pCommandBufferInfos(cmdBuf)
+                    .pWaitSemaphoreInfos(waitBuf)
+                    .pSignalSemaphoreInfos(signalBuf);
+
+            VkQueue queue = getQueue(type).getQueue();
+            checkVk(
+                    VK14.vkQueueSubmit2(queue, submitInfo, fence == null ? VK14.VK_NULL_HANDLE : ((VulkanFence) fence).getHandle()),
+                    new IllegalStateException("Failed to submit queue"),
+                    HERE
+            );
+        }
     }
+
 
     @Override
     public ImmediateSubmit immediateSubmit(QueueType qt, boolean useSignalSemaphore, boolean useFence) {

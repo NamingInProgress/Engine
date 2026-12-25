@@ -1,4 +1,4 @@
-package com.vke.api.rendering2.renderer;
+package com.vke.api.rendering2.service;
 
 import com.vke.api.rendering2.RenderSystem;
 import com.vke.utils.io.Disposable;

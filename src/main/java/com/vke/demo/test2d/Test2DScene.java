@@ -3,7 +3,7 @@ package com.vke.demo.test2d;
 import com.vke.Main;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.Renderer;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.scene.Scene;
 import com.vke.core.Context;
 import com.vke.core.Identifier;

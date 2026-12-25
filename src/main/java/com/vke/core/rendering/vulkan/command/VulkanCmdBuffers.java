@@ -2,9 +2,9 @@ package com.vke.core.rendering.vulkan.command;
 
 import com.carrotsearch.hppc.IntArrayList;
 import com.vke.api.assets.AssetHandle;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.GpuBuffer;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.LoadOp;
 import com.vke.api.rendering.abstraction.renderer.enums.StoreOp;
 import com.vke.api.rendering.abstraction.renderer.pipeline.Pipeline;

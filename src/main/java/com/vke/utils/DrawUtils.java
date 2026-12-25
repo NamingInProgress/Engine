@@ -2,7 +2,7 @@ package com.vke.utils;
 
 import com.vke.api.rendering.abstraction.draw.Vertex;
 import com.vke.api.rendering.abstraction.draw.VertexConsumer;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
 import com.vke.core.color.RgbColor;
 import org.joml.Vector3f;
 

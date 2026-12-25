@@ -1,7 +1,7 @@
 package com.vke.core.rendering.rp2.queue;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
 
 public abstract class RenderQueueExecutor<T> {

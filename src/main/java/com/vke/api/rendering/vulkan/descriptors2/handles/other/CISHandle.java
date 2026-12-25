@@ -1,6 +1,6 @@
 package com.vke.api.rendering.vulkan.descriptors2.handles.other;
 
-import com.vke.api.rendering2.renderer.textures.ImageView;
+import com.vke.api.rendering.abstraction.renderer.data.ImageView;
 import com.vke.api.rendering2.renderer.textures.Sampler;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.other.CISResource;
 import com.vke.api.rendering.vulkan.descriptors.DescriptorType;

@@ -1,15 +1,15 @@
 package com.vke.api.rendering.abstraction.renderer;
 
-import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
+import com.vke.api.rendering.abstraction.renderer.data.ImmediateSubmit;
 import com.vke.api.rendering.abstraction.renderer.data.IRenderAllocator;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
 import com.vke.api.rendering.abstraction.renderer.pipeline.ComputePipeline;
 import com.vke.api.rendering.vulkan.pipeline.ComputePipelineData;
 import com.vke.api.rendering.vulkan.pipeline.RenderPipelineData;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.GpuBuffer;
 import com.vke.api.rendering2.renderer.textures.Sampler;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.BackendType;
 import com.vke.api.rendering.abstraction.renderer.enums.DeviceCapabilities;
 import com.vke.api.rendering.abstraction.renderer.enums.ShaderType;

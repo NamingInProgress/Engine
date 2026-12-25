@@ -47,7 +47,7 @@ public class VulkanGpuBuffer implements GpuBuffer {
                     .size(size)
                     .usage(VulkanUtils.getBufferUsageFlags(desc.bufferUsage()));
 
-            int flags = VulkanUtils.vmaFlagsFromMemoryUsage(desc.memoryUsage());
+            int flags = VulkanUtils.getVmaMemoryUsageFlags(desc.memoryUsage());
 
             if (desc.map()) {
                 flags |= Vma.VMA_ALLOCATION_CREATE_MAPPED_BIT;

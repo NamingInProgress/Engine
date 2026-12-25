@@ -4,7 +4,7 @@ import com.vke.api.assets.AssetMeta;
 import com.vke.api.assets.ConfiguredAssetMeta;
 import com.vke.api.assets.Protocols;
 import com.vke.api.parsing.xml.node.XmlNode;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.*;
 import com.vke.core.assets2.AssetContext;
 import com.vke.core.assets2.convert.AssetConverter;

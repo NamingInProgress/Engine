@@ -24,7 +24,10 @@ public class VulkanDeviceFeatures implements Disposable {
     private static VulkanDeviceFeatures instance;
 
     public static VulkanDeviceFeatures getInstance(Context ctx) {
-        if (instance == null) instance = new VulkanDeviceFeatures(ctx);
+        if (instance == null) {
+            instance = new VulkanDeviceFeatures(ctx);
+            instance.setup();
+        }
         return instance;
     }
 

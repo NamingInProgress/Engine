@@ -44,21 +44,7 @@ public class LogicalDevice implements Disposable {
         this.engine = engine;
 
         try(MemoryStack stack = MemoryStack.stackPush()) {
-            if (!VkeProperties.useExperimentalVulkan2(engine)) {
-                initLogicalDevice(stack, engine, vulkanCreateInfo.gpuExtensions, logicalDeviceCreateInfo.physicalDeviceWrapper);
-            } else {
-                var d = VulkanRenderDevice.e.logicalDevice;
-                device = d.getDevice();
-                for (var e : d.bestQueues.entrySet()) {
-                    if (e.getKey() == com.vke.api.rendering2.renderer.QueueType.Graphics) {
-                        bestQueues.put(QueueType.PRESENT, new QueueInfo(e.getValue(), null, 0));
-                    }
-                    try {
-                        bestQueues.put(IntEnum.fromInt(QueueType.validTypes(), VulkanUtils.queueTypeToVk(e.getKey())),
-                                new QueueInfo(e.getValue(), null, 0));
-                    } catch (Exception _) {}
-                }
-            }
+            initLogicalDevice(stack, engine, vulkanCreateInfo.gpuExtensions, logicalDeviceCreateInfo.physicalDeviceWrapper);
             initQueues(stack);
         }
     }

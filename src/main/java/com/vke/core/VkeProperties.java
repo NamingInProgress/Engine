@@ -1,6 +1,11 @@
 package com.vke.core;
 
+import com.vke.api.logger.Logger;
+import com.vke.core.logger.LoggerFactory;
+
 public class VkeProperties {
+
+    public static final Logger LOGGER = LoggerFactory.get("VkeProperties");
 
     public static final String WM_TRACE_LOGGER = "vke:wm-trace-logger";
 
@@ -9,10 +14,12 @@ public class VkeProperties {
 
     public static final String EVENT_BUS_TRACE_LOGGER = "vke:evt-trace-logger";
 
+    public static final String ENGINE_SHUTDOWN_POLICY = "vke:engine-shutdown-policy";
+    public static final String ENGINE_FRAMES_IN_FLIGHT = "vke:engine-frame-in-flight-count";
+
     public static final String VULKAN_TRACE_LOGGER = "vke:vulkan-trace-logger";
     public static final String VULKAN_REQUIRED_QUEUE_FAMILY_BITS = "vke:vulkan-required-queue-family-bits";
     public static final String VULKAN_REQUIRED_DEVICE_FEATURES = "vke:vulkan-required-device-features";
-    public static final String VULKAN_FRAMES_IN_FLIGHT = "vke:vulkan-frame-in-flight-count";
     public static final String VULKAN_VALIDATION_LAYERS = "vke:vulkan-validation-layers";
     public static final String VULKAN_VALIDATION_SYNCHRONIZATION = "vke:vulkan-validation-synchronization";
     public static final String VULKAN_VALIDATION_BEST_PRACTICES = "vke:vulkan-validation-best-practices";

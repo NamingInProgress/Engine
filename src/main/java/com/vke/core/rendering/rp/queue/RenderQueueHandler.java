@@ -8,7 +8,7 @@ import com.vke.api.parsing.schema.XmlSchema;
 import com.vke.api.parsing.xml.XmlDocument;
 import com.vke.api.parsing.xml.XmlParser;
 import com.vke.api.parsing.xml.node.XmlNode;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
 import com.vke.core.Context;
 import com.vke.core.FileIdentifier;
 import com.vke.core.Identifier;

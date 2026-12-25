@@ -1,3 +1,5 @@
 package com.vke.api.rendering2.window;
 
-public interface Surface { }
+import com.vke.utils.io.Disposable;
+
+public interface Surface extends Disposable { }

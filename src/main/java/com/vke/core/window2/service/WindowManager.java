@@ -14,4 +14,7 @@ public interface WindowManager extends PinnedService {
     void destroyWindow(Window.WindowId id);
     Window getWindow(Window.WindowId id);
     Iter<Window> getWindows();
+
+    boolean isWindowValid(Window.WindowId id);
+    boolean shouldClose();
 }

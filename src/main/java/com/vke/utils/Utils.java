@@ -1,6 +1,8 @@
 package com.vke.utils;
 
 import com.vke.api.utils.OSType;
+import com.vke.core.Context;
+import com.vke.core.VkeProperties;
 import com.vke.utils.functionalinterface.FaultySupplier;
 import com.vke.utils.io.SegmentedPath;
 import com.vke.utils.iter.Iter;
@@ -18,6 +20,7 @@ import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.*;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -411,5 +414,33 @@ public class Utils {
     @SafeVarargs
     public static <T> T[] arr(T... arr) {
         return arr;
+    }
+
+    public static <T> T getPropertyOrDefault(Context ctx, String name, T def) {
+        return getPropertyOrDefault(ctx, name, def, (_) -> null);
+    }
+
+    public static <T> T getPropertyOrDefault(Context ctx, String name, T def, Function<T, T> validator) {
+        Object property = ctx.getProperty(name);
+        if (property == null) {
+            ctx.setProperty(name, def);
+            return def;
+        }
+
+        if (property.getClass() == def.getClass()) {
+            @SuppressWarnings("unchecked") // Safety Note: there is a comparison a line above bruh
+            T validated = validator.apply((T) property);
+            if (validated == null) {
+                return (T) property;
+            } else {
+                VkeProperties.LOGGER.warn("VKE Property %s was set to an invalid value (%s). It will be reset to the default", name, property);
+                ctx.setProperty(name, def);
+                return def;
+            }
+        } else {
+            VkeProperties.LOGGER.warn("VKE Property %s was set to an incorrect type (%s) and will be reset", name, property.getClass().getSimpleName());
+            ctx.setProperty(name, def);
+            return def;
+        }
     }
 }

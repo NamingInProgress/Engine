@@ -19,6 +19,10 @@ public class VulkanSemaphore implements Semaphore {
     private final SemaphoreType semaphoreType;
     private final long handle;
 
+    public VulkanSemaphore(VulkanRenderSystem sys) {
+        this(sys, SemaphoreType.Binary);
+    }
+
     public VulkanSemaphore(VulkanRenderSystem sys, SemaphoreType semaphoreType) {
         this.device = sys.device();
         this.semaphoreType = semaphoreType;

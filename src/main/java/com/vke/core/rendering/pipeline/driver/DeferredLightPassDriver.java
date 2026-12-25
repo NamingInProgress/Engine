@@ -2,8 +2,8 @@ package com.vke.core.rendering.pipeline.driver;
 
 import com.vke.api.assets.AssetHandle;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering2.renderer.textures.ImageView;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.ImageView;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.pipeline.driver.MaterialPipelineDriver;
 import com.vke.api.rendering.abstraction.renderer.pipeline.Pipeline;
 import com.vke.api.rendering.abstraction.renderer.pipeline.RenderPipeline;

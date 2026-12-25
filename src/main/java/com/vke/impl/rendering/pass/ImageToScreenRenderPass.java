@@ -2,8 +2,8 @@ package com.vke.impl.rendering.pass;
 
 import com.vke.api.parsing.xml.node.XmlNode;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.Format;
 import com.vke.core.rendering.graph2.GraphContext;
 import com.vke.core.rendering.graph2.RenderGraph;

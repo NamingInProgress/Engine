@@ -3,7 +3,9 @@ package com.vke.core;
 import com.vke.api.app.App;
 import com.vke.api.app.Version;
 import com.vke.api.event2.EventBus;
-import com.vke.api.rendering.abstraction.renderer.Renderer;
+//import com.vke.api.rendering.abstraction.renderer.Renderer;
+import com.vke.api.rendering2.renderer.swapchain.VSyncMode;
+import com.vke.api.rendering2.service.Renderer;
 import com.vke.api.window2.Window;
 import com.vke.api.window2.WindowConfig;
 import com.vke.core.framable.service.FramableManager;
@@ -14,7 +16,9 @@ import com.vke.api.registry.VKERegistries;
 import com.vke.core.event.events.lifetime.AppLifecycleEvents;
 import com.vke.core.logger.SOUT;
 import com.vke.core.logger.LoggerFactory;
+import com.vke.core.profiler.AppTimer;
 import com.vke.core.profiler.service.Profiler;
+import com.vke.core.rendering2.target.service.RenderTargetManager;
 import com.vke.core.services2.ServiceManager;
 import com.vke.core.profiler.DummyProfilerImpl;
 import com.vke.core.services2.Services;
@@ -23,7 +27,6 @@ import com.vke.core.window2.service.WindowManager;
 import com.vke.impl.event.EngineLifecycleEvents;
 import com.vke.utils.iter.Iter;
 import org.lwjgl.glfw.GLFW;
-import org.lwjgl.system.Configuration;
 
 import java.util.*;
 
@@ -51,6 +54,7 @@ public class VKEngine extends Context {
     private final List<String> namespaces;
 
     private final Map<String, Object> properties = new HashMap<>();
+    private final Set<String> blockedProperties = new HashSet<>();
 
     public VKEngine(EngineCreateInfo createInfo) {
         super(Namespace.of(VKE_NAMESPACE));
@@ -84,7 +88,7 @@ public class VKEngine extends Context {
 
         framableManager.registerFramable(app);
 
-        this.window = windowManager.createWindow(new WindowConfig("BEAR test!"));
+//        this.window = windowManager.createWindow(new WindowConfig("BEAR test!"));
 
         this.app = app;
         AppLifecycleEvents.PreLoad event = new AppLifecycleEvents.PreLoad(app);
@@ -97,6 +101,10 @@ public class VKEngine extends Context {
         //needs some basic intitialization done like window and assets
         renderer = service(Services.RENDERER);
 
+        RenderTargetManager rtm = service(Services.RENDER_TARGET_MANAGER);
+        var target = rtm.createWindowTarget(WindowConfig.defaults(), VSyncMode.Off);
+        target.setEnabled(true);
+        this.window = windowManager.getWindow(target.windowId());
         this.window.show();
 
         while (!GLFW.glfwWindowShouldClose(window.id().value())) {
@@ -107,7 +115,7 @@ public class VKEngine extends Context {
             glfwPollEvents();
         }
 
-        renderer.beforeTerminate();
+//        renderer.beforeTerminate();
         free();
     }
 
@@ -164,12 +172,17 @@ public class VKEngine extends Context {
 
     @Override
     public void setProperty(String name, Object value) {
+        if (blockedProperties.contains(name)) throw new IllegalStateException("Property %s has been blocked from changing".formatted(name));
         properties.put(name, value);
     }
 
     @Override
     public <T> T getProperty(String name) {
         return (T) properties.get(name);
+    }
+
+    public void blockProperty(String name) {
+        blockedProperties.add(name);
     }
 
     private void registerSerializers() {

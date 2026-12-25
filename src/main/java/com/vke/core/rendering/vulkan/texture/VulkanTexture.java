@@ -1,8 +1,8 @@
 package com.vke.core.rendering.vulkan.texture;
 
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
-import com.vke.api.rendering2.renderer.textures.ImageView;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.ImageView;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.texture.ImageAspect;
 import com.vke.api.rendering.vulkan.ImageState;
 import com.vke.api.rendering.vulkan.memory.VulkanImageBarrier;

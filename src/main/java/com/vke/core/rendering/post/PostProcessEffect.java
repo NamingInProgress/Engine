@@ -1,8 +1,8 @@
 package com.vke.core.rendering.post;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.core.Identifier;
 import com.vke.core.rendering.graph2.GraphContext;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;

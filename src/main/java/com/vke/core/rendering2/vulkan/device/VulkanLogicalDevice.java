@@ -1,6 +1,7 @@
 package com.vke.core.rendering2.vulkan.device;
 
 import com.vke.api.rendering2.renderer.QueueType;
+import com.vke.core.VkeProperties;
 import com.vke.core.file.deflate.decompress.BitUtils;
 import com.vke.core.rendering2.vulkan.VulkanRenderSystem;
 import com.vke.core.rendering2.vulkan.VulkanUtils;
@@ -36,7 +37,7 @@ public class VulkanLogicalDevice implements Disposable {
     }
 
     private void initDevice(Set<String> devExts) {
-        int requestedBits = VulkanUtils.ensureValidQueueFamilyBits(sys);
+        int requestedBits = sys.getProperty(VkeProperties.VULKAN_REQUIRED_QUEUE_FAMILY_BITS);
 
         Set<QueueType> requestedQueues = VulkanUtils.getAvailableQueues(requestedBits);
         Map<QueueType, Integer> bestScores = new EnumMap<>(QueueType.class);
@@ -75,7 +76,7 @@ public class VulkanLogicalDevice implements Disposable {
                         .pQueuePriorities(priorities);
             }
 
-            VulkanDeviceFeatures features = VulkanUtils.ensureValidDeviceFeatures(sys);
+            VulkanDeviceFeatures features = sys.getProperty(VkeProperties.VULKAN_REQUIRED_DEVICE_FEATURES);
             PointerBuffer extensions = StringUtils.wrap(stack, devExts);
 
             VkDeviceCreateInfo createInfo = VkDeviceCreateInfo.calloc(stack)

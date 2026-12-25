@@ -2,9 +2,9 @@ package com.vke.core.rendering.vulkan.buffers.premade.slice;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
 import com.vke.api.rendering2.renderer.RenderingEncoder;
-import com.vke.api.rendering2.renderer.textures.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.buffer.PackingType;
 import com.vke.api.rendering.pbr.Material;
+import com.vke.api.rendering2.renderer.textures.Texture;
 import org.jetbrains.annotations.Nullable;
 import org.joml.*;
 import org.lwjgl.system.MemoryUtil;
@@ -117,7 +117,7 @@ public class BufferSlice implements RenderingEncoder {
     }
     
     public void sampler2D(RenderSystem sys, @Nullable Texture texture) {
-        int1(sys.textureManager().texture(texture));
+//        int1(sys.textureManager().texture(texture));
     }
     
     public void material(RenderSystem sys, @Nullable Material material) {

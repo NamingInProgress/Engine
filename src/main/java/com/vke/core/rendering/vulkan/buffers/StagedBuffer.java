@@ -1,6 +1,6 @@
 package com.vke.core.rendering.vulkan.buffers;
 
-import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
+import com.vke.api.rendering.abstraction.renderer.data.ImmediateSubmit;
 import com.vke.api.rendering.abstraction.renderer.data.GpuBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.IRenderAllocator;
 import com.vke.api.rendering.vulkan.buffer.CpuBuffer;

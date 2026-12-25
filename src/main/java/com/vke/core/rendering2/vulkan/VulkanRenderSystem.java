@@ -13,7 +13,15 @@ public class VulkanRenderSystem extends RenderSystem {
     }
 
     @Override
+    public VulkanRenderer renderer() {
+        return renderer;
+    }
+
+    @Override
     public VulkanRenderDevice device() {
         return renderer.device;
     }
+
+    @Override
+    public FrameCounter frameCounter() { return renderer.frameCounter; }
 }

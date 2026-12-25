@@ -1,6 +1,6 @@
 package com.vke.core.rendering.vulkan.command;
 
-import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
+import com.vke.api.rendering.abstraction.renderer.data.ImmediateSubmit;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
 import com.vke.core.rendering.vulkan.sync.VulkanFence;

@@ -29,6 +29,8 @@ public class GlfwWindow implements Window {
 
     private final EventBus bus;
 
+    private boolean shown;
+
     public GlfwWindow(Context ctx, long handle, WindowId id, WindowConfig conf) {
         this.handle = handle;
         this.id = id;
@@ -74,6 +76,8 @@ public class GlfwWindow implements Window {
         fh = pHeight[0];
 
         state = currentGlfwState();
+
+        if (conf.autoShow()) this.show();
     }
 
     private void setupCallbacks() {
@@ -153,6 +157,7 @@ public class GlfwWindow implements Window {
     public void show() {
         if (bus.fire(new WindowEvents.WindowShowEvent(this))) return;
         GLFW.glfwShowWindow(handle);
+        this.shown = true;
         bus.fire(new WindowEvents.WindowShownEvent(this));
     }
 
@@ -215,6 +220,11 @@ public class GlfwWindow implements Window {
             }
         }
         updateState(state);
+    }
+
+    @Override
+    public boolean canRender() {
+        return this.shown && state != OpenWindowState.Minimized;
     }
 
     @Override

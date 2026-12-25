@@ -1,5 +1,6 @@
 package com.vke.core.services2;
 
+import com.vke.api.rendering2.service.RendererAPI;
 import com.vke.core.EngineCreateInfo;
 import com.vke.core.VKEngine;
 import com.vke.core.assets2.service.AssetManagerAPI;
@@ -31,6 +32,9 @@ import com.vke.core.rendering.post.service.PostProcessManagerAPI;
 import com.vke.core.rendering.post.service.PostProcessManagerBaseImpl;
 import com.vke.core.rendering.reflection2.service.ShaderReflector2API;
 import com.vke.core.rendering.reflection2.service.ShaderReflector2Impl;
+import com.vke.core.rendering2.target.service.RenderTargetManagerAPI;
+import com.vke.core.rendering2.vulkan.VulkanRenderer;
+import com.vke.core.rendering2.vulkan.target.service.VulkanRenderTargetManager;
 import com.vke.core.scene.service.SceneManagerAPI;
 import com.vke.core.profiler.service.ProfilerImpl;
 import com.vke.core.scene.service.SceneManagerBaseImpl;
@@ -39,7 +43,6 @@ import com.vke.core.vkz.service.VkzImpl;
 import com.vke.core.rendering.vulkan.service.VulkanRendererAPI;
 import com.vke.core.rendering.vulkan.shader.service.ShaderCompilerAPI;
 import com.vke.core.rendering.vulkan.shader.service.ShaderCompilerImpl;
-import com.vke.core.rendering.vulkan.service.VulkanRenderer;
 import com.vke.core.window2.service.GlfwWindowManager;
 import com.vke.core.window2.service.WindowManagerAPI;
 
@@ -65,10 +68,12 @@ public class Services {
     public static final String HIERARCHY = "hir";
     public static final String COLOR = "col";
     public static final String DEBUG = "dbg";
+    public static final String RENDER_TARGET_MANAGER = "rtm";
 
     public static void init(ServiceManager manager, VKEngine engine) {
         EngineCreateInfo createInfo = engine.getCreateInfo();
-        manager.registerNewService(RENDERER, new VulkanRendererAPI(new VulkanRenderer(engine, createInfo)));
+//        manager.registerNewService(RENDERER, new VulkanRendererAPI(new VulkanRenderer(engine, createInfo)));
+        manager.registerNewService(RENDERER, new RendererAPI(new VulkanRenderer(engine)));
         manager.registerNewService(SHADER_COMPILER, new ShaderCompilerAPI(new ShaderCompilerImpl(engine)));
         manager.registerNewService(PROFILER, new ProfilerAPI(new ProfilerImpl(engine)));
         manager.registerNewService(EVENT_BUS, new EventBusAPI(new EventBusImpl(engine)));
@@ -88,6 +93,7 @@ public class Services {
         manager.registerNewService(ECS, new EcsManagerAPI(new EcsManagerImpl(engine)));
         manager.registerNewService(COLOR, new ColorManagerAPI(new ColorManagerImpl(engine)));
         manager.registerNewService(HIERARCHY, new HierarchyManagerAPI(new HierarchyManagerImpl(engine)));
+        manager.registerNewService(RENDER_TARGET_MANAGER, new RenderTargetManagerAPI(new VulkanRenderTargetManager(engine)));
     }
 
 }

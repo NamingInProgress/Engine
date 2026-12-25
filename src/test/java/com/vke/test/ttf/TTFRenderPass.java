@@ -1,8 +1,8 @@
 package com.vke.test.ttf;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.core.rendering.font.TextRenderer;
 import com.vke.core.rendering.graph2.GraphContext;
 import com.vke.core.rendering.graph2.GraphTexture;

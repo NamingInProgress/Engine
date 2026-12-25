@@ -1,5 +1,6 @@
 package com.vke;
 
+import com.vke.api.app.App;
 import com.vke.api.event2.EventBus;
 import com.vke.api.parsing.schema.SchemaMismatchException;
 import com.vke.api.window.WindowCreateInfo;
@@ -8,6 +9,7 @@ import com.vke.core.VKEngine;
 import com.vke.core.VkeProperties;
 import com.vke.core.logger.CoreLogger;
 import com.vke.core.logger.LoggerFactory;
+import com.vke.core.profiler.AppTimer;
 import com.vke.core.rendering.vulkan.debug.DebugMemoryTrackingFeature;
 import com.vke.core.rendering2.vulkan.VulkanUtils;
 import com.vke.core.scene.SceneApp;
@@ -60,7 +62,32 @@ public class Main {
 //        engine.setProperty(VkeProperties.VULKAN_VALIDATION_GPU_ASSISTED);
 //        engine.setProperty(VkeProperties.VULKAN_VALIDATION_SYNCHRONIZATION);
         STOPWATCH.start();
-        engine.start(new SceneApp("main"));
+//        engine.start(new SceneApp("main"));
+        engine.start(new App() {
+            private AppTimer timer;
+            @Override
+            public void onInit(VKEngine engine) {
+                timer = new AppTimer();
+            }
+
+            @Override
+            public void onDraw() {
+                if (timer.onFrameComplete(AppTimer.DEFAULT_TEST_INTERVAL_BEING_THE_DURATION_OF_9192631770_PERIODS_OF_THE_RADIATION_CORRESPONDING_TO_THE_TRANSITION_BETWEEN_THE_TWO_HYPERFINE_LEVELS_OF_THE_GROUND_STATE_OF_THE_CAESIUM_133_ATOM_EXPRESSED_IN_MILLISECONDS)) {
+                    System.out.println(timer.fps());
+                }
+                timer.onFrameStart();
+            }
+
+            @Override
+            public String getName() {
+                return "";
+            }
+
+            @Override
+            public void free() {
+
+            }
+        });
 //        RenderDoc.free();
     }
 }

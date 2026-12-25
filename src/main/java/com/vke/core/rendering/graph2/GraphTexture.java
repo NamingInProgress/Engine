@@ -1,7 +1,7 @@
 package com.vke.core.rendering.graph2;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.core.rendering.graph2.renderpass.RenderPass;
 
 public class GraphTexture {

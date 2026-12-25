@@ -9,7 +9,12 @@ public interface Swapchain extends Disposable {
     int width();
     int height();
 
-    int acquireNextImage(Semaphore imageAvailable);
+    /**
+     * Acquire the next available image from the swapchain
+     * @param imageAvailable Semaphore to signal when the image is ready
+     * @return True if the operation succeds, false otherwise
+     */
+    boolean acquireNextImage(Semaphore imageAvailable);
 
     void present(Semaphore renderingFinished);
 
@@ -24,4 +29,5 @@ public interface Swapchain extends Disposable {
     Texture renderTexture();
     Texture[] allTextures();
 
+    Semaphore getRenderFinished();
 }

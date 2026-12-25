@@ -5,12 +5,12 @@ import com.vke.api.logger.LogLevel;
 import com.vke.api.logger.Logger;
 import com.vke.api.rendering.abstraction.BasicRenderAllocator;
 import com.vke.api.rendering.abstraction.renderer.RenderDevice;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
-import com.vke.api.rendering2.renderer.commands.ImmediateSubmit;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.ImmediateSubmit;
 import com.vke.api.rendering.abstraction.renderer.data.GpuBuffer;
 import com.vke.api.rendering.abstraction.renderer.data.IRenderAllocator;
 import com.vke.api.rendering2.renderer.textures.Sampler;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.BackendType;
 import com.vke.api.rendering.abstraction.renderer.enums.DeviceCapabilities;
 import com.vke.api.rendering.abstraction.renderer.enums.QueueType;
@@ -122,23 +122,12 @@ public class VulkanRenderDevice implements RenderDevice {
         this.logger = LoggerFactory.get("Vulkan Setup");
         this.eventBus = context.service(Services.EVENT_BUS);
 
-        if (VkeProperties.useExperimentalVulkan2(context)) {
-            //e = new com.vke.core.rendering2.vulkan.device.VulkanRenderDevice(new com.vke.core.rendering2.vulkan.VulkanRenderSystem(context));
-            this.instance = e.instance;
-            this.debugMessenger = e.debugMessenger;
-            this.physicalDevice = new PhysicalDevice(e.physicalDevice.getDevice());
-
-            setupSurface();
-            initLogicalDevice();
-            this.vmaAllocator = e.vmaAllocator;
-        } else {
-            initInstance();
-            setupDebugMessenger(this.instance, engine);
-            setupSurface();
-            setupPhysicalDevice();
-            initLogicalDevice();
-            setupVmaAllocator();
-        }
+        initInstance();
+        setupDebugMessenger(this.instance, engine);
+        setupSurface();
+        setupPhysicalDevice();
+        initLogicalDevice();
+        setupVmaAllocator();
 
         cachedCapabilities = physicalDevice.getDeviceCapabilities();
         this.graphicsQueue = logicalDevice.getQueue(QueueType.GRAPHICS);
@@ -299,7 +288,8 @@ public class VulkanRenderDevice implements RenderDevice {
 
     @Override
     public VulkanSampler createSampler(Sampler.SamplerDesc info) {
-        return new VulkanSampler(this.context, info);
+        //return new VulkanSampler(this.context, info);
+        return null;
     }
 
     @Override

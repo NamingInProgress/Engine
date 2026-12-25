@@ -69,6 +69,10 @@ public abstract class Context implements Namespace {
         };
     }
 
+    public void blockProperty(String name) {
+        getEngine().blockProperty(name);
+    }
+
     @SuppressWarnings("unchecked")
     public <T extends Service> T service(String key) {
         Service service = getEngine().getServiceManager().service(key);

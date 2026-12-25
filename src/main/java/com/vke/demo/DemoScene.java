@@ -7,6 +7,7 @@ import com.vke.core.Context;
 import com.vke.core.Identifier;
 import com.vke.core.color.RgbColor;
 import com.vke.core.ecs.CRef;
+import com.vke.core.rendering2.target.service.RenderTargetManager;
 import com.vke.impl.gameobject.controller.FreecamController;
 import com.vke.core.game.object.GameObject;
 import com.vke.core.input.PressableState;

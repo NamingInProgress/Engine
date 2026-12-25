@@ -1,6 +1,6 @@
 package com.vke.core.rendering.vulkan.pipeline;
 
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering.abstraction.renderer.enums.ShaderType;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.ShaderResource;
 import com.vke.api.rendering.vulkan.descriptors.info.DescriptorSetLayout;

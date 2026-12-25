@@ -10,6 +10,7 @@ import com.vke.api.services2.ServiceImpl;
 import com.vke.api.utils.OSType;
 import com.vke.api.window2.Window;
 import com.vke.api.window2.WindowConfig;
+import com.vke.core.EngineShutdownPolicy;
 import com.vke.core.VKEngine;
 import com.vke.core.VkeProperties;
 import com.vke.core.logger.LoggerFactory;
@@ -31,24 +32,20 @@ import java.util.*;
 public class GlfwWindowManager extends ServiceImpl implements WindowManager, EventListener {
 
     private static final String HERE = "GlfwWindowManager";
-    public static Logger LOGGER;
+    public static Logger LOGGER = LoggerFactory.get("Glfw Window Manager");
 
     private final HashMap<Window.WindowId, Window> windows = new HashMap<>();
     private final HashSet<Window.WindowId> visibleWindows = new HashSet<>();
     private final HashMap<String, WindowRendererBridge> bridges = new HashMap<>();
+    private Window firstWindow; // This is engine internal only for the exit policy
 
     private final EventBus bus;
+
+    private EngineShutdownPolicy shutdownPolicy;
 
     public GlfwWindowManager(VKEngine engine) {
         super(Services.WINDOW_MANAGER, engine);
         this.bus = engine.service(Services.EVENT_BUS);
-
-        LOGGER = LoggerFactory.get("Glfw Window Manager");
-        if (VkeProperties.wmTraceLogger(engine)) {
-            LOGGER.minimumLogLevel(LogLevel.TRACE);
-        } else {
-            LOGGER.minimumLogLevel(LogLevel.DEBUG);
-        }
 
         bus.register(this);
 
@@ -57,6 +54,15 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
 
     @Override
     protected void onInitialize() {
+        if (VkeProperties.wmTraceLogger(engine)) {
+            LOGGER.minimumLogLevel(LogLevel.TRACE);
+        } else {
+            LOGGER.minimumLogLevel(LogLevel.DEBUG);
+        }
+
+        this.shutdownPolicy = Utils.getPropertyOrDefault(engine, VkeProperties.ENGINE_SHUTDOWN_POLICY, EngineShutdownPolicy.FirstWindowClosed);
+        engine.blockProperty(VkeProperties.ENGINE_SHUTDOWN_POLICY);
+
         LOGGER.info("Initializing GLFW Window Manager");
 
         if (Utils.getOSType() == OSType.LINUX) {
@@ -76,7 +82,7 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
     @SubscribeEvent
     public void onWindowShown(WindowEvents.WindowShownEvent event) {
         visibleWindows.add(event.window().id());
-    }
+    } // TODO: Fix
 
     @SubscribeEvent
     public void onVulkanInstanceCollection(VulkanEvents.InstanceExtensionCollectionEvent e) {
@@ -134,6 +140,8 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
             window.setOpenState(Window.OpenWindowState.Fullscreen);
         }
 
+        if (firstWindow == null) firstWindow = window;
+
         return window;
     }
 
@@ -170,6 +178,20 @@ public class GlfwWindowManager extends ServiceImpl implements WindowManager, Eve
     @Override
     public synchronized Iter<Window> getWindows() {
         return Iter.of(windows.values());
+    }
+
+    @Override
+    public boolean isWindowValid(Window.WindowId id) {
+        return windows.containsKey(id);
+    }
+
+    @Override
+    public boolean shouldClose() {
+        if (shutdownPolicy == EngineShutdownPolicy.AllWindowsClosed) {
+            return windows.isEmpty();
+        } else {
+            return isWindowValid(firstWindow.id());
+        }
     }
 
     @Override

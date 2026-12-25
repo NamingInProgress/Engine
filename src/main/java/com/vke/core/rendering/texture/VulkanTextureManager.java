@@ -4,8 +4,8 @@ import com.vke.api.event2.EventBus;
 import com.vke.api.event2.EventListener;
 import com.vke.api.event2.SubscribeEvent;
 import com.vke.api.rendering2.renderer.textures.Sampler;
-import com.vke.api.rendering2.renderer.textures.Texture;
-import com.vke.api.rendering2.renderer.textures.TextureManager;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.TextureManager;
 import com.vke.api.rendering.vulkan.descriptors2.handles.other.array.CISArrayHandle;
 import com.vke.core.assets2.AssetEvents;
 import com.vke.core.rendering.Samplers;
@@ -89,8 +89,8 @@ public class VulkanTextureManager implements TextureManager, EventListener {
         // TODO: implement
     }
 
-    @Override
-    public void withSampler(Sampler sampler) {
-        this.sampler = sampler;
-    }
+//    @Override
+//    public void withSampler(Sampler sampler) {
+//        this.sampler = sampler;
+//    }
 }

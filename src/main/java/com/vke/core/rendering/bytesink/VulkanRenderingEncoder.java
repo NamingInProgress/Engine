@@ -1,6 +1,6 @@
 package com.vke.core.rendering.bytesink;
 
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.api.rendering2.renderer.RenderingEncoder;
 import com.vke.api.rendering.pbr.Material;
 import com.vke.core.rendering.vulkan.service.VulkanRenderSystem;
@@ -38,9 +38,14 @@ public class VulkanRenderingEncoder implements RenderingEncoder {
         buffer.putDouble(x);
     }
 
+//    @Override
+//    public void sampler2D(@Nullable Texture texture) {
+//        buffer.putInt(vkCtx.textureManager().texture(texture));
+//    }
+
     @Override
-    public void sampler2D(@Nullable Texture texture) {
-        buffer.putInt(vkCtx.textureManager().texture(texture));
+    public void sampler2D(com.vke.api.rendering2.renderer.textures.@Nullable Texture texture) {
+
     }
 
     @Override

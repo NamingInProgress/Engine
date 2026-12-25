@@ -4,7 +4,7 @@ import com.vke.api.assets.AssetHandle;
 import com.vke.api.assets.LazyAssetHandle;
 import com.vke.api.assets.r.R;
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering2.renderer.textures.Texture;
+import com.vke.api.rendering.abstraction.renderer.data.Texture;
 import com.vke.core.color.RgbColor;
 import com.vke.core.rendering.vulkan.buffers.premade.slice.BufferSlice;
 
@@ -83,13 +83,13 @@ public class BaseLayer extends MaterialLayer {
 
     @Override
     public void putSelf(RenderSystem sys, BufferSlice encoder) throws IOException {
-        encoder.sampler2D(sys, albedo.acquire(sys));
-        encoder.sampler2D(sys, normal.acquire(sys));
-        encoder.sampler2D(sys, metallic.acquire(sys));
-        encoder.sampler2D(sys, roughness.acquire(sys));
-        encoder.sampler2D(sys, occlusionTexture.acquire(sys));
-        encoder.sampler2D(sys, emissive.acquire(sys));
-        encoder.sampler2D(sys, specular.acquire(sys));
+//        encoder.sampler2D(sys, albedo.acquire(sys));
+//        encoder.sampler2D(sys, normal.acquire(sys));
+//        encoder.sampler2D(sys, metallic.acquire(sys));
+//        encoder.sampler2D(sys, roughness.acquire(sys));
+//        encoder.sampler2D(sys, occlusionTexture.acquire(sys));
+//        encoder.sampler2D(sys, emissive.acquire(sys));
+//        encoder.sampler2D(sys, specular.acquire(sys));
 
         encoder.float1(normalScale);
         encoder.float1(metallicScale);

@@ -1,7 +1,7 @@
 package com.vke.impl.rendering.queue;
 
 import com.vke.api.rendering.abstraction.renderer.RenderSystem;
-import com.vke.api.rendering2.renderer.commands.CommandBuffer;
+import com.vke.api.rendering.abstraction.renderer.data.CommandBuffer;
 import com.vke.api.rendering.abstraction.renderer.pipeline.resource.buf.FieldArrayResource;
 import com.vke.core.rendering.font.TextRenderer;
 import com.vke.core.rendering.graph2.GraphTexture;
